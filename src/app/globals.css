@@ -1,0 +1,17 @@
+@import "tailwindcss";
+
+:root {
+  --sadewo-bg: #F6F4EF;
+  --sadewo-surface: #FFFFFF;
+  --sadewo-forest: #1E2723;
+  --sadewo-forest-soft: #2D4036;
+  --sadewo-sage: #E5EDE9;
+  --sadewo-sand: #ECE8DF;
+  --sadewo-terracotta: #A85534;
+}
+
+body {
+  background-color: var(--sadewo-bg);
+  color: var(--sadewo-forest);
+  font-family: ui-sans-serif, system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+}
