@@ -181,24 +181,24 @@ export default function StokPrediksiPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#B05532]">
+        <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
           Modul 03 • Penghitung Stok & Perkiraan Penjualan
         </p>
         <h1 className="mt-1 text-2xl font-extrabold">Stok Terpadu & Prediksi 7 Hari</h1>
-        <p className="text-xs text-[#1B2420]/70 sm:text-sm">
+        <p className="text-xs text-slate-900/70 sm:text-sm">
           Satukan catatan kasir, Shopee, dan Tokopedia supaya AI otomatis menghitung kebutuhan belanja stok minggu depan.
         </p>
       </div>
 
-      {msg && <div className="rounded-2xl bg-[#E4EDE8] px-4 py-3 text-xs font-bold text-[#2B3F35]">{msg}</div>}
+      {msg && <div className="rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-700">{msg}</div>}
       {error && <div className="rounded-2xl bg-red-50 px-4 py-3 text-xs font-bold text-red-700">{error}</div>}
 
       {/* Kotak AI Pembaca Catatan Jualan Bebas */}
-      <div className="rounded-3xl bg-[#1B2420] p-5 text-white shadow-md">
-        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#D9A577]">
+      <div className="rounded-3xl bg-slate-900 p-5 text-white shadow-md">
+        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-400">
           <Sparkles className="h-4 w-4" /> AI Pencatat Transaksi Otomatis (Bahasa Bebas)
         </div>
-        <p className="mt-1 text-xs text-[#E4EDE8]/80">
+        <p className="mt-1 text-xs text-slate-200/80">
           Ketik atau tempel laporan jualan harian seperti chat biasa — AI otomatis cocokkan produk, potong stok, dan hitung profit.
         </p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
@@ -212,7 +212,7 @@ export default function StokPrediksiPage() {
             type="button"
             onClick={handleAiParseNote}
             disabled={busy}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B05532] px-5 py-3 text-xs font-extrabold text-white hover:bg-[#994728] disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-xs font-extrabold text-white hover:bg-emerald-700 disabled:opacity-60"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             Rapikan dengan AI
@@ -221,13 +221,13 @@ export default function StokPrediksiPage() {
       </div>
 
       {/* Daftar Stok Responsif: Kartu di HP, Tabel di Desktop */}
-      <div className="rounded-3xl border border-[#1B2420]/10 bg-white p-5 sm:p-6">
+      <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6">
         <h2 className="mb-4 text-base font-extrabold">Analisis & Prediksi Kebutuhan Stok</h2>
 
         {/* Mobile Cards */}
         <div className="space-y-3 md:hidden">
           {forecast.map((row) => (
-            <div key={row.product_id} className="rounded-2xl bg-[#F6F4EF] p-4">
+            <div key={row.product_id} className="rounded-2xl bg-slate-50 p-4">
               <div className="flex items-start justify-between gap-2">
                 <div>
                   <p className="text-sm font-extrabold">{row.product_name}</p>
@@ -241,7 +241,7 @@ export default function StokPrediksiPage() {
                       ? "bg-amber-100 text-amber-800"
                       : row.stock_status === "KURANG_LAKU"
                       ? "bg-neutral-200 text-neutral-700"
-                      : "bg-[#E4EDE8] text-[#2B3F35]"
+                      : "bg-emerald-50 text-emerald-700"
                   }`}
                 >
                   {row.stock_status.replace("_", " ")}
@@ -258,7 +258,7 @@ export default function StokPrediksiPage() {
                 </div>
                 <div className="rounded-xl bg-white p-2">
                   <p className="text-[10px] text-neutral-500">Saran Beli</p>
-                  <p className="font-extrabold text-[#B05532]">
+                  <p className="font-extrabold text-emerald-700">
                     {row.recommended_restock_qty > 0 ? `+${row.recommended_restock_qty}` : "Aman"}
                   </p>
                 </div>
@@ -266,7 +266,7 @@ export default function StokPrediksiPage() {
               <button
                 type="button"
                 onClick={() => handleQuickRestock(row.product_id, Math.max(row.recommended_restock_qty, 10))}
-                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#2B3F35] py-2 text-xs font-bold text-white"
+                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-emerald-600 py-2 text-xs font-bold text-white"
               >
                 <PackagePlus className="h-3.5 w-3.5" />
                 Restok Cepat +{Math.max(row.recommended_restock_qty, 10)} {row.unit}
@@ -299,7 +299,7 @@ export default function StokPrediksiPage() {
                   <td className="py-3 font-semibold">{row.stock_qty} {row.unit}</td>
                   <td className="py-3">{row.sold_last_14_days} {row.unit}</td>
                   <td className="py-3 font-semibold">{row.forecast_next_7d} {row.unit}</td>
-                  <td className="py-3 font-extrabold text-[#B05532]">
+                  <td className="py-3 font-extrabold text-emerald-700">
                     {row.recommended_restock_qty > 0 ? `+${row.recommended_restock_qty} ${row.unit}` : "-"}
                   </td>
                   <td className="py-3">
@@ -311,7 +311,7 @@ export default function StokPrediksiPage() {
                           ? "bg-amber-100 text-amber-800"
                           : row.stock_status === "KURANG_LAKU"
                           ? "bg-neutral-200 text-neutral-700"
-                          : "bg-[#E4EDE8] text-[#2B3F35]"
+                          : "bg-emerald-50 text-emerald-700"
                       }`}
                     >
                       {row.stock_status.replace("_", " ")}
@@ -321,7 +321,7 @@ export default function StokPrediksiPage() {
                     <button
                       type="button"
                       onClick={() => handleQuickRestock(row.product_id, Math.max(row.recommended_restock_qty, 10))}
-                      className="inline-flex items-center gap-1 rounded-lg bg-[#E4EDE8] px-3 py-1.5 text-xs font-bold text-[#2B3F35] hover:bg-[#d5e5dd]"
+                      className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-3 py-1.5 text-xs font-bold text-emerald-700 hover:bg-[#d5e5dd]"
                     >
                       <PackagePlus className="h-3.5 w-3.5" /> +{Math.max(row.recommended_restock_qty, 10)}
                     </button>
@@ -335,9 +335,9 @@ export default function StokPrediksiPage() {
 
       {/* 3 Form Aksi */}
       <div className="grid gap-5 lg:grid-cols-3">
-        <form onSubmit={handleRecordTx} className="space-y-3 rounded-3xl border border-[#1B2420]/10 bg-white p-5">
+        <form onSubmit={handleRecordTx} className="space-y-3 rounded-3xl border border-slate-200/80 bg-white p-5">
           <h3 className="flex items-center gap-2 text-sm font-extrabold">
-            <ShoppingCart className="h-4 w-4 text-[#B05532]" /> Catat Penjualan Manual
+            <ShoppingCart className="h-4 w-4 text-emerald-700" /> Catat Penjualan Manual
           </h3>
           <select
             value={tx.product_id}
@@ -385,15 +385,15 @@ export default function StokPrediksiPage() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-[#1B2420] py-2.5 text-xs font-extrabold text-white hover:bg-[#2B3F35]"
+            className="w-full rounded-xl bg-slate-900 py-2.5 text-xs font-extrabold text-white hover:bg-slate-800"
           >
             Simpan Transaksi
           </button>
         </form>
 
-        <form onSubmit={handleAddProduct} className="space-y-3 rounded-3xl border border-[#1B2420]/10 bg-white p-5">
+        <form onSubmit={handleAddProduct} className="space-y-3 rounded-3xl border border-slate-200/80 bg-white p-5">
           <h3 className="flex items-center gap-2 text-sm font-extrabold">
-            <Plus className="h-4 w-4 text-[#2B3F35]" /> Tambah Produk Baru
+            <Plus className="h-4 w-4 text-emerald-700" /> Tambah Produk Baru
           </h3>
           <div className="grid grid-cols-2 gap-2">
             <input
@@ -444,15 +444,15 @@ export default function StokPrediksiPage() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-[#2B3F35] py-2.5 text-xs font-extrabold text-white hover:bg-[#1B2420]"
+            className="w-full rounded-xl bg-emerald-600 py-2.5 text-xs font-extrabold text-white hover:bg-slate-900"
           >
             Tambah ke Katalog
           </button>
         </form>
 
-        <div className="space-y-3 rounded-3xl border border-[#1B2420]/10 bg-white p-5">
+        <div className="space-y-3 rounded-3xl border border-slate-200/80 bg-white p-5">
           <h3 className="flex items-center gap-2 text-sm font-extrabold">
-            <Upload className="h-4 w-4 text-[#B05532]" /> Impor CSV Kasir / Marketplace
+            <Upload className="h-4 w-4 text-emerald-700" /> Impor CSV Kasir / Marketplace
           </h3>
           <p className="text-[11px] text-neutral-500">Format: <code>sku,channel,qty,payment_method</code></p>
           <textarea
@@ -465,7 +465,7 @@ export default function StokPrediksiPage() {
             type="button"
             onClick={handleImportCsv}
             disabled={busy}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#B05532] py-2.5 text-xs font-extrabold text-white hover:bg-[#994728]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-700"
           >
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
             Impor CSV & Hitung Ulang
@@ -475,18 +475,18 @@ export default function StokPrediksiPage() {
 
       {/* Riwayat Transaksi Terbaru */}
       {recentTx.length > 0 && (
-        <div className="rounded-3xl border border-[#1B2420]/10 bg-white p-5 sm:p-6">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6">
           <h3 className="text-sm font-extrabold">Riwayat Transaksi Terbaru</h3>
           <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
             {recentTx.slice(0, 6).map((t) => (
-              <div key={t.id} className="flex items-center justify-between rounded-xl bg-[#F6F4EF] px-3.5 py-2.5 text-xs">
+              <div key={t.id} className="flex items-center justify-between rounded-xl bg-slate-50 px-3.5 py-2.5 text-xs">
                 <div>
                   <p className="font-bold">{t.invoice_code}</p>
-                  <p className="text-[10px] uppercase text-[#B05532] font-bold">{t.channel} • {t.payment_method}</p>
+                  <p className="text-[10px] uppercase text-emerald-700 font-bold">{t.channel} • {t.payment_method}</p>
                 </div>
                 <div className="text-right">
                   <p className="font-extrabold">{formatRupiah(t.total_amount)}</p>
-                  <p className="text-[10px] text-[#2B3F35]">Untung {formatRupiah(t.total_profit)}</p>
+                  <p className="text-[10px] text-emerald-700">Untung {formatRupiah(t.total_profit)}</p>
                 </div>
               </div>
             ))}

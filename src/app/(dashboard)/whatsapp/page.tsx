@@ -95,21 +95,21 @@ export default function WhatsAppPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#B05532]">
+        <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
           Modul 04 • Pengirim Promo & Balas Chat WA Otomatis
         </p>
         <h1 className="mt-1 text-2xl font-extrabold">CRM Pelanggan & Bot WhatsApp 24 Jam</h1>
-        <p className="text-xs text-[#1B2420]/70 sm:text-sm">
+        <p className="text-xs text-slate-900/70 sm:text-sm">
           Kelompokkan pembeli, biarkan AI menulis pesan promo sesuai segmen, kirim 1 klik via WhatsApp, dan uji bot 24 jam.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
         {/* Kiri: Segmen Pelanggan & AI Generator Pesan */}
-        <div className="space-y-4 rounded-3xl border border-[#1B2420]/10 bg-white p-5 sm:p-6">
+        <div className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-extrabold">
-              <MessageCircle className="h-4 w-4 text-[#2B3F35]" /> Promo WA per Segmen
+              <MessageCircle className="h-4 w-4 text-emerald-700" /> Promo WA per Segmen
             </h2>
             <select
               value={filterSeg}
@@ -131,7 +131,7 @@ export default function WhatsAppPage() {
                 type="button"
                 onClick={handleAiDraft}
                 disabled={draftLoading}
-                className="inline-flex items-center gap-1 rounded-lg bg-[#E4EDE8] px-2.5 py-1 text-[11px] font-extrabold text-[#2B3F35] hover:bg-[#d5e4dc]"
+                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 hover:bg-[#d5e4dc]"
               >
                 {draftLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
                 Buatkan Pesan AI
@@ -150,11 +150,11 @@ export default function WhatsAppPage() {
               const personalText = promoMsg.replace("{nama}", c.name);
               const waLink = `https://wa.me/${c.whatsapp_number}?text=${encodeURIComponent(personalText)}`;
               return (
-                <div key={c.id} className="flex items-center justify-between gap-2 rounded-2xl bg-[#F6F4EF] px-4 py-3">
+                <div key={c.id} className="flex items-center justify-between gap-2 rounded-2xl bg-slate-50 px-4 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold">
                       {c.name}{" "}
-                      <span className="ml-1 rounded-full bg-[#E4EDE8] px-2 py-0.5 text-[10px] uppercase text-[#2B3F35]">
+                      <span className="ml-1 rounded-full bg-emerald-50 px-2 py-0.5 text-[10px] uppercase text-emerald-700">
                         {c.segment}
                       </span>
                     </p>
@@ -166,7 +166,7 @@ export default function WhatsAppPage() {
                     href={waLink}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#2B3F35] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#1B2420]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-emerald-600 px-3 py-2 text-xs font-extrabold text-white hover:bg-slate-900"
                   >
                     Kirim <ExternalLink className="h-3 w-3" />
                   </a>
@@ -202,7 +202,7 @@ export default function WhatsAppPage() {
             </select>
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#1B2420] px-3 py-2 text-xs font-bold text-white"
+              className="inline-flex items-center justify-center gap-1 rounded-xl bg-slate-900 px-3 py-2 text-xs font-bold text-white"
             >
               <UserPlus className="h-3.5 w-3.5" /> Tambah
             </button>
@@ -210,7 +210,7 @@ export default function WhatsAppPage() {
         </div>
 
         {/* Kanan: Simulator Layar WhatsApp Asli */}
-        <div className="flex flex-col overflow-hidden rounded-3xl border border-[#1B2420]/10 bg-white shadow-xs">
+        <div className="flex flex-col overflow-hidden rounded-3xl border border-slate-200/80 bg-white shadow-xs">
           <div className="flex items-center justify-between bg-[#075E54] px-5 py-3.5 text-white">
             <div className="flex items-center gap-2.5">
               <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
@@ -233,7 +233,7 @@ export default function WhatsAppPage() {
               <div key={i} className={`flex ${m.from === "buyer" ? "justify-end" : "justify-start"}`}>
                 <div
                   className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-xs ${
-                    m.from === "buyer" ? "bg-[#DCF8C6] text-[#1B2420]" : "bg-white text-[#1B2420]"
+                    m.from === "buyer" ? "bg-[#DCF8C6] text-slate-900" : "bg-white text-slate-900"
                   }`}
                 >
                   <p>{m.text}</p>
@@ -249,7 +249,7 @@ export default function WhatsAppPage() {
                 key={sample}
                 type="button"
                 onClick={() => sendBuyerMessage(sample)}
-                className="rounded-full bg-[#E4EDE8] px-3 py-1 text-[11px] font-bold text-[#2B3F35] hover:bg-[#d5e4dc]"
+                className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 hover:bg-[#d5e4dc]"
               >
                 {sample}
               </button>
@@ -261,7 +261,7 @@ export default function WhatsAppPage() {
               e.preventDefault();
               sendBuyerMessage(chatInput);
             }}
-            className="flex gap-2 border-t bg-[#F6F4EF] p-3"
+            className="flex gap-2 border-t bg-slate-50 p-3"
           >
             <input
               value={chatInput}

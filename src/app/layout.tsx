@@ -1,15 +1,23 @@
 import type { Metadata, Viewport } from "next";
+import { Plus_Jakarta_Sans } from "next/font/google";
 import "./globals.css";
 
+const jakarta = Plus_Jakarta_Sans({
+  subsets: ["latin"],
+  weight: ["400", "500", "600", "700", "800"],
+  variable: "--font-jakarta",
+  display: "swap",
+});
+
 export const metadata: Metadata = {
-  title: "SADEWO — Asisten Pintar AI untuk UMKM Indonesia",
+  title: "SADEWO — Asisten Bisnis AI untuk UMKM Indonesia",
   description:
-    "Platform SaaS berbasis AI untuk semua UMKM Indonesia: bikin iklan & jadwal konten 7 hari otomatis, satukan catatan kasir & marketplace, prediksi stok, dan jaga pelanggan WhatsApp 24 jam.",
+    "Platform SaaS berbasis AI untuk semua UMKM Indonesia: studio poster & iklan AI canggih, prediksi stok otomatis, kasir terpadu, dan asisten WhatsApp 24 jam.",
   manifest: "/manifest.json",
   appleWebApp: {
     capable: true,
-    statusBarStyle: "black-translucent",
-    title: "SADEWO",
+    statusBarStyle: "default",
+    title: "SADEWO AI",
   },
 };
 
@@ -17,7 +25,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#1B2420",
+  themeColor: "#0F172A",
 };
 
 export default function RootLayout({
@@ -26,8 +34,8 @@ export default function RootLayout({
   children: React.ReactNode;
 }>) {
   return (
-    <html lang="id" className="scroll-smooth">
-      <body className="min-h-screen bg-[#F6F4EF] text-[#1B2420] antialiased selection:bg-[#B05532] selection:text-white">
+    <html lang="id" className={`${jakarta.variable} scroll-smooth`}>
+      <body className="min-h-screen bg-[#F8FAFC] font-sans text-slate-900 antialiased selection:bg-emerald-600 selection:text-white">
         {children}
       </body>
     </html>

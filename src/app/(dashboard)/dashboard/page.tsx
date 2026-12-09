@@ -73,7 +73,7 @@ export default function DashboardPage() {
   if (loading) {
     return (
       <div className="space-y-4 animate-pulse">
-        <div className="h-24 rounded-3xl bg-[#ECE7DD]" />
+        <div className="h-24 rounded-3xl bg-slate-100" />
         <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
           {[1, 2, 3, 4].map((n) => (
             <div key={n} className="h-28 rounded-2xl bg-white" />
@@ -93,13 +93,13 @@ export default function DashboardPage() {
       {/* Header & Tombol Aksi Cepat Mobile-Friendly */}
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-[#B05532]">
+          <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
             {getGreeting()} • Dasbor Pemilik Toko
           </p>
           <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
             {data?.store?.name || "Toko UMKM"}
           </h1>
-          <p className="mt-0.5 text-xs text-[#1B2420]/70 sm:text-sm">
+          <p className="mt-0.5 text-xs text-slate-900/70 sm:text-sm">
             Pantau uang masuk, barang paling laris, dan 3 langkah pintar dari AI hari ini.
           </p>
         </div>
@@ -107,23 +107,23 @@ export default function DashboardPage() {
         <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0">
           <Link
             href="/stok-prediksi"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold text-[#1B2420] border border-[#1B2420]/10 hover:bg-[#ECE7DD]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold text-slate-900 border border-slate-200/80 hover:bg-slate-100"
           >
-            <PlusCircle className="h-4 w-4 text-[#2B3F35]" />
+            <PlusCircle className="h-4 w-4 text-emerald-700" />
             Catat Jualan
           </Link>
           <Link
             href="/whatsapp"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold text-[#1B2420] border border-[#1B2420]/10 hover:bg-[#ECE7DD]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold text-slate-900 border border-slate-200/80 hover:bg-slate-100"
           >
-            <MessageCircle className="h-4 w-4 text-[#2B3F35]" />
+            <MessageCircle className="h-4 w-4 text-emerald-700" />
             Promo WA
           </Link>
           <Link
             href="/studio-iklan"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1B2420] px-4 py-2.5 text-xs font-extrabold text-white shadow-xs hover:bg-[#2B3F35]"
+            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-extrabold text-white shadow-xs hover:bg-slate-800"
           >
-            <Sparkles className="h-4 w-4 text-[#D9A577]" />
+            <Sparkles className="h-4 w-4 text-emerald-400" />
             Iklan AI 7 Hari
           </Link>
         </div>
@@ -131,17 +131,17 @@ export default function DashboardPage() {
 
       {/* PANEL UTAMA AI-FIRST: 3 Rekomendasi Harian Otomatis */}
       {tips.length > 0 && (
-        <div className="rounded-3xl bg-[#1B2420] p-5 text-[#F6F4EF] shadow-md sm:p-6">
+        <div className="rounded-3xl bg-slate-900 p-5 text-[#F6F4EF] shadow-md sm:p-6">
           <div className="flex items-center justify-between gap-2">
             <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-[#B05532] text-white">
+              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white">
                 <Bot className="h-4 w-4" />
               </div>
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-[#D9A577] sm:text-sm">
+              <h2 className="text-xs font-extrabold uppercase tracking-wider text-emerald-400 sm:text-sm">
                 3 Aksi Pintar SADEWO AI Hari Ini
               </h2>
             </div>
-            <span className="hidden rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-[#E4EDE8] sm:inline-block">
+            <span className="hidden rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-slate-200 sm:inline-block">
               Analisis Otomatis
             </span>
           </div>
@@ -154,11 +154,11 @@ export default function DashboardPage() {
               >
                 <div>
                   <p className="text-sm font-extrabold text-white">{tip.title}</p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-[#E4EDE8]/80">{tip.detail}</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-200/80">{tip.detail}</p>
                 </div>
                 <Link
                   href={tip.actionHref || "/dashboard"}
-                  className="mt-3.5 inline-flex items-center gap-1 text-xs font-extrabold text-[#D9A577] hover:underline"
+                  className="mt-3.5 inline-flex items-center gap-1 text-xs font-extrabold text-emerald-400 hover:underline"
                 >
                   {tip.actionLabel || "Kerjakan Sekarang"} <ArrowRight className="h-3.5 w-3.5" />
                 </Link>
@@ -170,61 +170,61 @@ export default function DashboardPage() {
 
       {/* 4 KPI Cards (2 kolom rapi di HP, 4 kolom di Desktop) */}
       <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-[#1B2420]/10 bg-white p-4 sm:p-5">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
           <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500">
             <span>Uang Masuk (30 Hr)</span>
-            <Wallet className="h-4 w-4 text-[#2B3F35]" />
+            <Wallet className="h-4 w-4 text-emerald-700" />
           </div>
           <p className="mt-2 text-lg font-extrabold sm:text-2xl">{formatRupiah(data?.kpi?.revenue30d || 0)}</p>
           <p className="mt-1 text-[11px] text-neutral-500">Hari ini: {formatRupiah(data?.kpi?.revenueToday || 0)}</p>
         </div>
 
-        <div className="rounded-2xl bg-[#E4EDE8] p-4 sm:p-5">
-          <div className="flex items-center justify-between text-[11px] font-bold text-[#2B3F35]">
+        <div className="rounded-2xl bg-emerald-50 p-4 sm:p-5">
+          <div className="flex items-center justify-between text-[11px] font-bold text-emerald-700">
             <span>Untung Bersih</span>
-            <TrendingUp className="h-4 w-4 text-[#2B3F35]" />
+            <TrendingUp className="h-4 w-4 text-emerald-700" />
           </div>
-          <p className="mt-2 text-lg font-extrabold text-[#1B2420] sm:text-2xl">
+          <p className="mt-2 text-lg font-extrabold text-slate-900 sm:text-2xl">
             {formatRupiah(data?.kpi?.profit30d || 0)}
           </p>
-          <p className="mt-1 text-[11px] text-[#2B3F35]">Otomatis dari jual − modal</p>
+          <p className="mt-1 text-[11px] text-emerald-700">Otomatis dari jual − modal</p>
         </div>
 
-        <div className="rounded-2xl border border-[#1B2420]/10 bg-white p-4 sm:p-5">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
           <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500">
             <span>Nota & Pembeli</span>
-            <ShoppingBag className="h-4 w-4 text-[#B05532]" />
+            <ShoppingBag className="h-4 w-4 text-emerald-700" />
           </div>
           <p className="mt-2 text-lg font-extrabold sm:text-2xl">{data?.kpi?.txCount30d || 0} Nota</p>
           <p className="mt-1 text-[11px] text-neutral-500">{data?.kpi?.customerCount || 0} kontak WA tersimpan</p>
         </div>
 
-        <div className="rounded-2xl bg-[#ECE7DD] p-4 sm:p-5">
-          <div className="flex items-center justify-between text-[11px] font-bold text-[#B05532]">
+        <div className="rounded-2xl bg-slate-100 p-4 sm:p-5">
+          <div className="flex items-center justify-between text-[11px] font-bold text-emerald-700">
             <span>Perlu Restok</span>
-            <AlertTriangle className="h-4 w-4 text-[#B05532]" />
+            <AlertTriangle className="h-4 w-4 text-emerald-700" />
           </div>
           <p className="mt-2 text-lg font-extrabold sm:text-2xl">{criticalCount} Barang</p>
-          <p className="mt-1 text-[11px] text-[#1B2420]/70">Segera cek minggu ini</p>
+          <p className="mt-1 text-[11px] text-slate-900/70">Segera cek minggu ini</p>
         </div>
       </div>
 
       {/* Grid Analitik Visual */}
       <div className="grid gap-5 lg:grid-cols-2">
         {/* Stok Harus Diperhatikan */}
-        <div className="rounded-3xl border border-[#1B2420]/10 bg-white p-5 sm:p-6">
+        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6">
           <div className="flex items-center justify-between">
             <h2 className="flex items-center gap-2 text-base font-extrabold">
-              <Package className="h-4 w-4 text-[#B05532]" /> Status Stok & Prediksi 7 Hari
+              <Package className="h-4 w-4 text-emerald-700" /> Status Stok & Prediksi 7 Hari
             </h2>
-            <Link href="/stok-prediksi" className="inline-flex items-center gap-1 text-xs font-bold text-[#B05532]">
+            <Link href="/stok-prediksi" className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
               Kelola <ArrowRight className="h-3.5 w-3.5" />
             </Link>
           </div>
           <div className="mt-4 space-y-2.5">
             {data?.stockAlerts?.length ? (
               data.stockAlerts.map((item) => (
-                <div key={item.product_id} className="flex items-center justify-between gap-2 rounded-2xl bg-[#F6F4EF] px-4 py-3">
+                <div key={item.product_id} className="flex items-center justify-between gap-2 rounded-2xl bg-slate-50 px-4 py-3">
                   <div className="min-w-0">
                     <p className="truncate text-sm font-bold">{item.product_name}</p>
                     <p className="text-xs text-neutral-600">
@@ -239,7 +239,7 @@ export default function DashboardPage() {
                         ? "bg-amber-100 text-amber-800"
                         : item.stock_status === "KURANG_LAKU"
                         ? "bg-neutral-200 text-neutral-700"
-                        : "bg-[#E4EDE8] text-[#2B3F35]"
+                        : "bg-emerald-50 text-emerald-700"
                     }`}
                   >
                     {item.stock_status === "KRITIS"
@@ -249,7 +249,7 @@ export default function DashboardPage() {
                 </div>
               ))
             ) : (
-              <div className="rounded-2xl bg-[#F6F4EF] p-5 text-center text-xs text-neutral-500">
+              <div className="rounded-2xl bg-slate-50 p-5 text-center text-xs text-neutral-500">
                 Belum ada produk. Tambahkan produk pertama kamu di menu <strong>Stok & Prediksi</strong>.
               </div>
             )}
@@ -258,7 +258,7 @@ export default function DashboardPage() {
 
         {/* Grafik Batang Visual: Barang Terlaris & Saluran */}
         <div className="space-y-5">
-          <div className="rounded-3xl border border-[#1B2420]/10 bg-white p-5 sm:p-6">
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <h2 className="text-base font-extrabold">Barang Paling Laris (30 Hari)</h2>
             <div className="mt-4 space-y-3.5">
               {data?.topProducts?.length ? (
@@ -274,8 +274,8 @@ export default function DashboardPage() {
                           {p.qty}x • {formatRupiah(p.sales)}
                         </span>
                       </div>
-                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-[#ECE7DD]">
-                        <div className="h-full rounded-full bg-[#2B3F35]" style={{ width: `${pct}%` }} />
+                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
+                        <div className="h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );
@@ -286,7 +286,7 @@ export default function DashboardPage() {
             </div>
           </div>
 
-          <div className="rounded-3xl border border-[#1B2420]/10 bg-white p-5 sm:p-6">
+          <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6">
             <h2 className="text-base font-extrabold">Perbandingan Saluran (Kasir & Online)</h2>
             <div className="mt-4 space-y-3">
               {data?.channels?.length ? (
@@ -295,13 +295,13 @@ export default function DashboardPage() {
                   return (
                     <div key={ch.channel}>
                       <div className="flex items-center justify-between text-xs">
-                        <span className="font-extrabold uppercase text-[#B05532]">{ch.channel}</span>
+                        <span className="font-extrabold uppercase text-emerald-700">{ch.channel}</span>
                         <span className="font-bold">
                           {formatRupiah(ch.totalRevenue)} ({ch.txCount} nota)
                         </span>
                       </div>
-                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-[#F6F4EF]">
-                        <div className="h-full rounded-full bg-[#B05532]" style={{ width: `${pct}%` }} />
+                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-50">
+                        <div className="h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} />
                       </div>
                     </div>
                   );

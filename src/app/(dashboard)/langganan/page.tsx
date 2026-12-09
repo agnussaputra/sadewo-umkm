@@ -53,68 +53,68 @@ export default function LanggananPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#A85534]">Monetisasi & Langganan SaaS</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Monetisasi & Langganan SaaS</p>
         <h1 className="mt-1 text-2xl font-extrabold">Paket Langganan & Kuota Token AI</h1>
-        <p className="text-sm text-[#1E2723]/70">
+        <p className="text-sm text-slate-900/70">
           Status aktif: <strong className="uppercase">{store?.subscription_plan || "free"}</strong> • Sisa kuota:{" "}
           <strong>{store?.ai_token_balance ?? 0} Token AI</strong>.
         </p>
       </div>
 
-      {msg && <div className="rounded-xl bg-[#E5EDE9] px-4 py-3 text-xs font-bold text-[#2D4036]">{msg}</div>}
+      {msg && <div className="rounded-xl bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-700">{msg}</div>}
 
       <div className="grid gap-5 md:grid-cols-3">
-        <div className="flex flex-col justify-between rounded-2xl border border-[#1E2723]/10 bg-white p-6">
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6">
           <div>
-            <p className="text-xs font-bold uppercase text-[#A85534]">01. Top-Up Token Eceran</p>
+            <p className="text-xs font-bold uppercase text-emerald-700">01. Top-Up Token Eceran</p>
             <p className="mt-2 text-3xl font-extrabold">Rp25rb</p>
             <ul className="mt-4 space-y-2 text-xs text-neutral-700">
-              <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-[#2D4036]" /> Tambah +25 konten iklan AI</li>
-              <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-[#2D4036]" /> Cocok untuk promo musiman / Ramadan</li>
+              <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-700" /> Tambah +25 konten iklan AI</li>
+              <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-700" /> Cocok untuk promo musiman / Ramadan</li>
             </ul>
           </div>
           <button
             onClick={() => handleActivate("token_25k")}
             disabled={loadingPlan !== null}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#ECE8DF] py-2.5 text-xs font-bold text-[#1E2723] hover:bg-[#DFD9CC]"
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-900 hover:bg-[#DFD9CC]"
           >
             {loadingPlan === "token_25k" ? <Loader2 className="h-4 w-4 animate-spin" /> : <Zap className="h-4 w-4" />}
             Beli Top-Up (Simulasi)
           </button>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border-2 border-[#2D4036] bg-[#E5EDE9] p-6">
+        <div className="flex flex-col justify-between rounded-2xl border-2 border-emerald-600 bg-emerald-50 p-6">
           <div>
-            <p className="text-xs font-bold uppercase text-[#2D4036]">02. Langganan SaaS Pro</p>
+            <p className="text-xs font-bold uppercase text-emerald-700">02. Langganan SaaS Pro</p>
             <p className="mt-2 text-3xl font-extrabold">Rp149rb <span className="text-sm font-medium">/ bln</span></p>
-            <ul className="mt-4 space-y-2 text-xs text-[#1E2723]/85">
-              <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-[#2D4036]" /> +300 konten iklan & poster AI / bulan</li>
-              <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-[#2D4036]" /> Prediksi stok penuh & bot WA 24 jam</li>
+            <ul className="mt-4 space-y-2 text-xs text-slate-900/85">
+              <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-700" /> +300 konten iklan & poster AI / bulan</li>
+              <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-700" /> Prediksi stok penuh & bot WA 24 jam</li>
             </ul>
           </div>
           <button
             onClick={() => handleActivate("pro_149k")}
             disabled={loadingPlan !== null}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1E2723] py-2.5 text-xs font-bold text-white hover:bg-[#2D4036]"
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 py-2.5 text-xs font-bold text-white hover:bg-[#2D4036]"
           >
             {loadingPlan === "pro_149k" && <Loader2 className="h-4 w-4 animate-spin" />}
             Aktifkan Pro (Simulasi)
           </button>
         </div>
 
-        <div className="flex flex-col justify-between rounded-2xl border border-[#1E2723]/10 bg-white p-6">
+        <div className="flex flex-col justify-between rounded-2xl border border-slate-200/80 bg-white p-6">
           <div>
-            <p className="text-xs font-bold uppercase text-[#A85534]">03. Lisensi B2B & Mitra</p>
+            <p className="text-xs font-bold uppercase text-emerald-700">03. Lisensi B2B & Mitra</p>
             <p className="mt-2 text-3xl font-extrabold">Rp499rb <span className="text-sm font-medium">/ bln</span></p>
             <ul className="mt-4 space-y-2 text-xs text-neutral-700">
-              <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-[#2D4036]" /> +1.000 token AI & dasbor multi-cabang</li>
-              <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-[#2D4036]" /> Khusus waralaba, koperasi, & dinas UMKM</li>
+              <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-700" /> +1.000 token AI & dasbor multi-cabang</li>
+              <li className="flex gap-2"><CheckCircle2 className="h-4 w-4 text-emerald-700" /> Khusus waralaba, koperasi, & dinas UMKM</li>
             </ul>
           </div>
           <button
             onClick={() => handleActivate("b2b_499k")}
             disabled={loadingPlan !== null}
-            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-[#A85534] py-2.5 text-xs font-bold text-white hover:bg-[#91472A]"
+            className="mt-6 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-2.5 text-xs font-bold text-white hover:bg-emerald-700"
           >
             {loadingPlan === "b2b_499k" && <Loader2 className="h-4 w-4 animate-spin" />}
             Aktifkan B2B (Simulasi)
@@ -123,13 +123,13 @@ export default function LanggananPage() {
       </div>
 
       {history.length > 0 && (
-        <div className="rounded-2xl border border-[#1E2723]/10 bg-white p-5">
+        <div className="rounded-2xl border border-slate-200/80 bg-white p-5">
           <h2 className="text-sm font-extrabold">Riwayat Aktivasi Paket</h2>
           <div className="mt-3 space-y-2">
             {history.map((h) => (
-              <div key={h.id} className="flex items-center justify-between rounded-xl bg-[#F6F4EF] px-4 py-2.5 text-xs">
+              <div key={h.id} className="flex items-center justify-between rounded-xl bg-slate-50 px-4 py-2.5 text-xs">
                 <span className="font-bold uppercase">{h.plan_code} (+{h.tokens_added} token)</span>
-                <span className="font-semibold text-[#2D4036]">{formatRupiah(h.amount_idr)} • {h.payment_status}</span>
+                <span className="font-semibold text-emerald-700">{formatRupiah(h.amount_idr)} • {h.payment_status}</span>
               </div>
             ))}
           </div>

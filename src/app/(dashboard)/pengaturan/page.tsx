@@ -58,23 +58,23 @@ export default function PengaturanPage() {
   return (
     <div className="max-w-2xl space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#B05532]">Pengaturan Usaha UMKM</p>
+        <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Pengaturan Usaha UMKM</p>
         <h1 className="mt-1 text-2xl font-extrabold">Profil Toko & Otomasi AI</h1>
-        <p className="text-xs text-[#1B2420]/70 sm:text-sm">
+        <p className="text-xs text-slate-900/70 sm:text-sm">
           Sesuaikan nama usaha, bidang UMKM, dan nomor WhatsApp agar semua iklan & balasan AI memakai identitas toko kamu.
         </p>
       </div>
 
       {msg && (
-        <div className="flex items-center gap-2 rounded-2xl bg-[#E4EDE8] px-4 py-3 text-xs font-bold text-[#2B3F35]">
+        <div className="flex items-center gap-2 rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-700">
           <CheckCircle2 className="h-4 w-4" /> {msg}
         </div>
       )}
       {error && <div className="rounded-2xl bg-red-50 px-4 py-3 text-xs font-bold text-red-700">{error}</div>}
 
-      <form onSubmit={handleSave} className="space-y-4 rounded-3xl border border-[#1B2420]/10 bg-white p-6">
+      <form onSubmit={handleSave} className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-6">
         <div className="flex items-center gap-2 text-sm font-extrabold">
-          <Store className="h-4 w-4 text-[#B05532]" /> Identitas Usaha
+          <Store className="h-4 w-4 text-emerald-700" /> Identitas Usaha
         </div>
 
         <div>
@@ -124,7 +124,7 @@ export default function PengaturanPage() {
           />
         </div>
 
-        <label className="flex items-center justify-between rounded-2xl bg-[#F6F4EF] p-4 cursor-pointer">
+        <label className="flex items-center justify-between rounded-2xl bg-slate-50 p-4 cursor-pointer">
           <div>
             <p className="text-sm font-bold">Aktifkan Asisten Balas Chat WA 24 Jam</p>
             <p className="text-xs text-neutral-600">AI siap menjawab pertanyaan harga dan stok secara otomatis.</p>
@@ -140,7 +140,7 @@ export default function PengaturanPage() {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1B2420] py-3.5 text-sm font-extrabold text-white hover:bg-[#2B3F35] disabled:opacity-60"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-slate-900 py-3.5 text-sm font-extrabold text-white hover:bg-slate-800 disabled:opacity-60"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Simpan Pengaturan Toko
