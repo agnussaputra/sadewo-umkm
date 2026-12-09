@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { Plus, Upload, ShoppingCart, Loader2, Sparkles } from "lucide-react";
+import { Plus, Upload, ShoppingCart, Loader2, Sparkles, PackagePlus } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 
 interface ProductRow {
@@ -27,9 +27,19 @@ interface ForecastRow {
   stock_status: string;
 }
 
+interface RecentTx {
+  id: string;
+  channel: string;
+  invoice_code: string;
+  total_amount: string;
+  total_profit: string;
+  payment_method: string;
+}
+
 export default function StokPrediksiPage() {
   const [products, setProducts] = useState<ProductRow[]>([]);
   const [forecast, setForecast] = useState<ForecastRow[]>([]);
+  const [recentTx, setRecentTx] = useState<RecentTx[]>([]);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
@@ -37,7 +47,7 @@ export default function StokPrediksiPage() {
   const [newProd, setNewProd] = useState({
     sku: "",
     name: "",
-    category: "Minuman",
+    category: "Umum",
     cost_price: "10000",
     sell_price: "22000",
     stock_qty: "20",
@@ -54,14 +64,17 @@ export default function StokPrediksiPage() {
     customer_wa: "",
   });
 
-  const [aiNote, setAiNote] = useState("Hari ini laku Es Kopi Susu 5 cup di kasir, Croissant 3 pcs di Shopee");
-  const [csvText, setCsvText] = useState("sku,channel,qty,payment_method\nSDW-001,shopee,3,marketplace\nSDW-002,tokopedia,2,marketplace");
+  const [aiNote, setAiNote] = useState("Hari ini laku Es Kopi Susu 5 cup kasir, Croissant 3 pcs Shopee");
+  const [csvText, setCsvText] = useState(
+    "sku,channel,qty,payment_method\nSDW-001,shopee,3,marketplace\nSDW-002,tokopedia,2,marketplace"
+  );
 
   async function loadData() {
     const res = await fetch("/api/inventory");
     const data = await res.json();
     setProducts(data.products || []);
     setForecast(data.forecast || []);
+    setRecentTx(data.recentTransactions || []);
     if (data.products?.[0] && !tx.product_id) {
       setTx((prev) => ({ ...prev, product_id: data.products[0].id }));
     }
@@ -70,6 +83,24 @@ export default function StokPrediksiPage() {
   useEffect(() => {
     loadData();
   }, []);
+
+  async function handleQuickRestock(productId: string, addQty = 10) {
+    setError("");
+    setMsg("");
+    setBusy(true);
+    const res = await fetch("/api/inventory", {
+      method: "PATCH",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ product_id: productId, add_qty: addQty }),
+    });
+    const data = await res.json();
+    setBusy(false);
+    if (!res.ok) setError(data.error || "Gagal menambah stok");
+    else {
+      setMsg(data.message);
+      loadData();
+    }
+  }
 
   async function handleAddProduct(e: React.FormEvent) {
     e.preventDefault();
@@ -150,36 +181,38 @@ export default function StokPrediksiPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#A85534]">Modul 03 • Penghitung Stok & Perkiraan Penjualan</p>
-        <h1 className="mt-1 text-2xl font-extrabold">Stok Terpadu & Prediksi 7 Hari ke Depan</h1>
-        <p className="text-sm text-[#1E2723]/70">
-          Satukan catatan kasir, Shopee, dan Tokopedia supaya sistem otomatis menghitung kebutuhan belanja stok minggu depan.
+        <p className="text-xs font-bold uppercase tracking-wider text-[#B05532]">
+          Modul 03 • Penghitung Stok & Perkiraan Penjualan
+        </p>
+        <h1 className="mt-1 text-2xl font-extrabold">Stok Terpadu & Prediksi 7 Hari</h1>
+        <p className="text-xs text-[#1B2420]/70 sm:text-sm">
+          Satukan catatan kasir, Shopee, dan Tokopedia supaya AI otomatis menghitung kebutuhan belanja stok minggu depan.
         </p>
       </div>
 
-      {msg && <div className="rounded-xl bg-[#E5EDE9] px-4 py-3 text-xs font-bold text-[#2D4036]">{msg}</div>}
-      {error && <div className="rounded-xl bg-red-50 px-4 py-3 text-xs font-bold text-red-700">{error}</div>}
+      {msg && <div className="rounded-2xl bg-[#E4EDE8] px-4 py-3 text-xs font-bold text-[#2B3F35]">{msg}</div>}
+      {error && <div className="rounded-2xl bg-red-50 px-4 py-3 text-xs font-bold text-red-700">{error}</div>}
 
       {/* Kotak AI Pembaca Catatan Jualan Bebas */}
-      <div className="rounded-2xl bg-[#1E2723] p-5 text-white">
-        <div className="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-[#D8A47F]">
-          <Sparkles className="h-4 w-4" /> AI Pencatat Transaksi Otomatis (Cukup Ketik / Tempel Catatan Bebas)
+      <div className="rounded-3xl bg-[#1B2420] p-5 text-white shadow-md">
+        <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-[#D9A577]">
+          <Sparkles className="h-4 w-4" /> AI Pencatat Transaksi Otomatis (Bahasa Bebas)
         </div>
-        <p className="mt-1 text-xs text-[#E5EDE9]/80">
-          Malas input satu per satu? Tulis saja laporan jualan harian seperti chat biasa—AI otomatis mencocokkan produk, memotong stok, dan menghitung profit.
+        <p className="mt-1 text-xs text-[#E4EDE8]/80">
+          Ketik atau tempel laporan jualan harian seperti chat biasa — AI otomatis cocokkan produk, potong stok, dan hitung profit.
         </p>
         <div className="mt-3 flex flex-col gap-2 sm:flex-row">
           <input
             value={aiNote}
             onChange={(e) => setAiNote(e.target.value)}
             placeholder="Contoh: Hari ini laku Es Kopi Susu 8 cup kasir, Matcha 2 cup Shopee..."
-            className="flex-1 rounded-xl bg-white/10 px-4 py-2.5 text-xs text-white placeholder:text-white/50 outline-none focus:ring-2 focus:ring-[#D8A47F]"
+            className="flex-1 rounded-xl bg-white/10 px-4 py-3 text-xs text-white placeholder:text-white/50 outline-none focus:ring-2 focus:ring-[#D9A577]"
           />
           <button
             type="button"
             onClick={handleAiParseNote}
             disabled={busy}
-            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#A85534] px-5 py-2.5 text-xs font-extrabold text-white hover:bg-[#91472A] disabled:opacity-60"
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#B05532] px-5 py-3 text-xs font-extrabold text-white hover:bg-[#994728] disabled:opacity-60"
           >
             {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
             Rapikan dengan AI
@@ -187,65 +220,129 @@ export default function StokPrediksiPage() {
         </div>
       </div>
 
-      {/* Tabel Prediksi Stok */}
-      <div className="overflow-x-auto rounded-2xl border border-[#1E2723]/10 bg-white p-5">
+      {/* Daftar Stok Responsif: Kartu di HP, Tabel di Desktop */}
+      <div className="rounded-3xl border border-[#1B2420]/10 bg-white p-5 sm:p-6">
         <h2 className="mb-4 text-base font-extrabold">Analisis & Prediksi Kebutuhan Stok</h2>
-        <table className="w-full text-left text-sm">
-          <thead>
-            <tr className="border-b text-xs uppercase text-neutral-500">
-              <th className="py-2.5">SKU & Produk</th>
-              <th className="py-2.5">Stok Sekarang</th>
-              <th className="py-2.5">Laku 14 Hari</th>
-              <th className="py-2.5">Perkiraan 7 Hari</th>
-              <th className="py-2.5">Saran Beli</th>
-              <th className="py-2.5">Status</th>
-            </tr>
-          </thead>
-          <tbody className="divide-y">
-            {forecast.map((row) => (
-              <tr key={row.product_id}>
-                <td className="py-3">
-                  <p className="font-bold">{row.product_name}</p>
-                  <p className="text-xs text-neutral-500">{row.sku}</p>
-                </td>
-                <td className="py-3 font-semibold">{row.stock_qty} {row.unit}</td>
-                <td className="py-3">{row.sold_last_14_days} {row.unit}</td>
-                <td className="py-3 font-semibold">{row.forecast_next_7d} {row.unit}</td>
-                <td className="py-3 font-extrabold text-[#A85534]">
-                  {row.recommended_restock_qty > 0 ? `+${row.recommended_restock_qty} ${row.unit}` : "-"}
-                </td>
-                <td className="py-3">
-                  <span
-                    className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
-                      row.stock_status === "KRITIS"
-                        ? "bg-red-100 text-red-700"
-                        : row.stock_status === "SEGERA_RESTOK"
-                        ? "bg-amber-100 text-amber-800"
-                        : row.stock_status === "KURANG_LAKU"
-                        ? "bg-neutral-200 text-neutral-700"
-                        : "bg-[#E5EDE9] text-[#2D4036]"
-                    }`}
-                  >
-                    {row.stock_status.replace("_", " ")}
-                  </span>
-                </td>
+
+        {/* Mobile Cards */}
+        <div className="space-y-3 md:hidden">
+          {forecast.map((row) => (
+            <div key={row.product_id} className="rounded-2xl bg-[#F6F4EF] p-4">
+              <div className="flex items-start justify-between gap-2">
+                <div>
+                  <p className="text-sm font-extrabold">{row.product_name}</p>
+                  <p className="text-[11px] text-neutral-500">{row.sku}</p>
+                </div>
+                <span
+                  className={`rounded-full px-2.5 py-0.5 text-[10px] font-extrabold ${
+                    row.stock_status === "KRITIS"
+                      ? "bg-red-100 text-red-700"
+                      : row.stock_status === "SEGERA_RESTOK"
+                      ? "bg-amber-100 text-amber-800"
+                      : row.stock_status === "KURANG_LAKU"
+                      ? "bg-neutral-200 text-neutral-700"
+                      : "bg-[#E4EDE8] text-[#2B3F35]"
+                  }`}
+                >
+                  {row.stock_status.replace("_", " ")}
+                </span>
+              </div>
+              <div className="mt-3 grid grid-cols-3 gap-2 text-center text-xs">
+                <div className="rounded-xl bg-white p-2">
+                  <p className="text-[10px] text-neutral-500">Sisa Stok</p>
+                  <p className="font-extrabold">{row.stock_qty} {row.unit}</p>
+                </div>
+                <div className="rounded-xl bg-white p-2">
+                  <p className="text-[10px] text-neutral-500">Butuh 7 Hr</p>
+                  <p className="font-extrabold">{row.forecast_next_7d}</p>
+                </div>
+                <div className="rounded-xl bg-white p-2">
+                  <p className="text-[10px] text-neutral-500">Saran Beli</p>
+                  <p className="font-extrabold text-[#B05532]">
+                    {row.recommended_restock_qty > 0 ? `+${row.recommended_restock_qty}` : "Aman"}
+                  </p>
+                </div>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleQuickRestock(row.product_id, Math.max(row.recommended_restock_qty, 10))}
+                className="mt-3 flex w-full items-center justify-center gap-1.5 rounded-xl bg-[#2B3F35] py-2 text-xs font-bold text-white"
+              >
+                <PackagePlus className="h-3.5 w-3.5" />
+                Restok Cepat +{Math.max(row.recommended_restock_qty, 10)} {row.unit}
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Table */}
+        <div className="hidden overflow-x-auto md:block">
+          <table className="w-full text-left text-sm">
+            <thead>
+              <tr className="border-b text-xs uppercase text-neutral-500">
+                <th className="py-2.5">SKU & Produk</th>
+                <th className="py-2.5">Stok</th>
+                <th className="py-2.5">Laku 14 Hr</th>
+                <th className="py-2.5">Prediksi 7 Hr</th>
+                <th className="py-2.5">Saran Beli</th>
+                <th className="py-2.5">Status</th>
+                <th className="py-2.5 text-right">Aksi</th>
               </tr>
-            ))}
-          </tbody>
-        </table>
+            </thead>
+            <tbody className="divide-y">
+              {forecast.map((row) => (
+                <tr key={row.product_id}>
+                  <td className="py-3">
+                    <p className="font-bold">{row.product_name}</p>
+                    <p className="text-xs text-neutral-500">{row.sku}</p>
+                  </td>
+                  <td className="py-3 font-semibold">{row.stock_qty} {row.unit}</td>
+                  <td className="py-3">{row.sold_last_14_days} {row.unit}</td>
+                  <td className="py-3 font-semibold">{row.forecast_next_7d} {row.unit}</td>
+                  <td className="py-3 font-extrabold text-[#B05532]">
+                    {row.recommended_restock_qty > 0 ? `+${row.recommended_restock_qty} ${row.unit}` : "-"}
+                  </td>
+                  <td className="py-3">
+                    <span
+                      className={`rounded-full px-2.5 py-1 text-[11px] font-bold ${
+                        row.stock_status === "KRITIS"
+                          ? "bg-red-100 text-red-700"
+                          : row.stock_status === "SEGERA_RESTOK"
+                          ? "bg-amber-100 text-amber-800"
+                          : row.stock_status === "KURANG_LAKU"
+                          ? "bg-neutral-200 text-neutral-700"
+                          : "bg-[#E4EDE8] text-[#2B3F35]"
+                      }`}
+                    >
+                      {row.stock_status.replace("_", " ")}
+                    </span>
+                  </td>
+                  <td className="py-3 text-right">
+                    <button
+                      type="button"
+                      onClick={() => handleQuickRestock(row.product_id, Math.max(row.recommended_restock_qty, 10))}
+                      className="inline-flex items-center gap-1 rounded-lg bg-[#E4EDE8] px-3 py-1.5 text-xs font-bold text-[#2B3F35] hover:bg-[#d5e5dd]"
+                    >
+                      <PackagePlus className="h-3.5 w-3.5" /> +{Math.max(row.recommended_restock_qty, 10)}
+                    </button>
+                  </td>
+                </tr>
+              ))}
+            </tbody>
+          </table>
+        </div>
       </div>
 
-      {/* 3 Form Aksi: Catat Jualan, Tambah Produk, Impor CSV */}
-      <div className="grid gap-6 lg:grid-cols-3">
-        {/* Catat Transaksi Cepat */}
-        <form onSubmit={handleRecordTx} className="space-y-3 rounded-2xl border border-[#1E2723]/10 bg-white p-5">
+      {/* 3 Form Aksi */}
+      <div className="grid gap-5 lg:grid-cols-3">
+        <form onSubmit={handleRecordTx} className="space-y-3 rounded-3xl border border-[#1B2420]/10 bg-white p-5">
           <h3 className="flex items-center gap-2 text-sm font-extrabold">
-            <ShoppingCart className="h-4 w-4 text-[#A85534]" /> Catat Penjualan Cepat
+            <ShoppingCart className="h-4 w-4 text-[#B05532]" /> Catat Penjualan Manual
           </h3>
           <select
             value={tx.product_id}
             onChange={(e) => setTx({ ...tx, product_id: e.target.value })}
-            className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-2 text-xs"
+            className="w-full rounded-xl border border-neutral-300 bg-white px-3 py-2.5 text-xs"
           >
             {products.map((p) => (
               <option key={p.id} value={p.id}>
@@ -288,30 +385,29 @@ export default function StokPrediksiPage() {
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-[#1E2723] py-2.5 text-xs font-bold text-white hover:bg-[#2D4036]"
+            className="w-full rounded-xl bg-[#1B2420] py-2.5 text-xs font-extrabold text-white hover:bg-[#2B3F35]"
           >
             Simpan Transaksi
           </button>
         </form>
 
-        {/* Tambah Produk */}
-        <form onSubmit={handleAddProduct} className="space-y-3 rounded-2xl border border-[#1E2723]/10 bg-white p-5">
+        <form onSubmit={handleAddProduct} className="space-y-3 rounded-3xl border border-[#1B2420]/10 bg-white p-5">
           <h3 className="flex items-center gap-2 text-sm font-extrabold">
-            <Plus className="h-4 w-4 text-[#2D4036]" /> Tambah Produk Baru
+            <Plus className="h-4 w-4 text-[#2B3F35]" /> Tambah Produk Baru
           </h3>
           <div className="grid grid-cols-2 gap-2">
             <input
               required
               value={newProd.sku}
               onChange={(e) => setNewProd({ ...newProd, sku: e.target.value })}
-              placeholder="SKU (mis: SDW-005)"
+              placeholder="SKU (mis: PRD-01)"
               className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
             />
             <input
               required
               value={newProd.unit}
               onChange={(e) => setNewProd({ ...newProd, unit: e.target.value })}
-              placeholder="Satuan (cup/pcs)"
+              placeholder="Satuan (pcs/cup)"
               className="rounded-xl border border-neutral-300 px-3 py-2 text-xs"
             />
           </div>
@@ -334,30 +430,29 @@ export default function StokPrediksiPage() {
               type="number"
               value={newProd.sell_price}
               onChange={(e) => setNewProd({ ...newProd, sell_price: e.target.value })}
-              placeholder="Harga Jual"
+              placeholder="Jual"
               className="rounded-xl border border-neutral-300 px-2.5 py-2 text-xs"
             />
             <input
               type="number"
               value={newProd.stock_qty}
               onChange={(e) => setNewProd({ ...newProd, stock_qty: e.target.value })}
-              placeholder="Stok Awal"
+              placeholder="Stok"
               className="rounded-xl border border-neutral-300 px-2.5 py-2 text-xs"
             />
           </div>
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-[#2D4036] py-2.5 text-xs font-bold text-white hover:bg-[#1E2723]"
+            className="w-full rounded-xl bg-[#2B3F35] py-2.5 text-xs font-extrabold text-white hover:bg-[#1B2420]"
           >
             Tambah ke Katalog
           </button>
         </form>
 
-        {/* Impor CSV Marketplace / Kasir */}
-        <div className="space-y-3 rounded-2xl border border-[#1E2723]/10 bg-white p-5">
+        <div className="space-y-3 rounded-3xl border border-[#1B2420]/10 bg-white p-5">
           <h3 className="flex items-center gap-2 text-sm font-extrabold">
-            <Upload className="h-4 w-4 text-[#A85534]" /> Impor CSV Kasir / Shopee / Tokopedia
+            <Upload className="h-4 w-4 text-[#B05532]" /> Impor CSV Kasir / Marketplace
           </h3>
           <p className="text-[11px] text-neutral-500">Format: <code>sku,channel,qty,payment_method</code></p>
           <textarea
@@ -370,13 +465,34 @@ export default function StokPrediksiPage() {
             type="button"
             onClick={handleImportCsv}
             disabled={busy}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#A85534] py-2.5 text-xs font-bold text-white hover:bg-[#91472A]"
+            className="flex w-full items-center justify-center gap-2 rounded-xl bg-[#B05532] py-2.5 text-xs font-extrabold text-white hover:bg-[#994728]"
           >
             {busy && <Loader2 className="h-3.5 w-3.5 animate-spin" />}
-            Impor & Hitung Ulang Prediksi
+            Impor CSV & Hitung Ulang
           </button>
         </div>
       </div>
+
+      {/* Riwayat Transaksi Terbaru */}
+      {recentTx.length > 0 && (
+        <div className="rounded-3xl border border-[#1B2420]/10 bg-white p-5 sm:p-6">
+          <h3 className="text-sm font-extrabold">Riwayat Transaksi Terbaru</h3>
+          <div className="mt-3 grid gap-2 sm:grid-cols-2 lg:grid-cols-3">
+            {recentTx.slice(0, 6).map((t) => (
+              <div key={t.id} className="flex items-center justify-between rounded-xl bg-[#F6F4EF] px-3.5 py-2.5 text-xs">
+                <div>
+                  <p className="font-bold">{t.invoice_code}</p>
+                  <p className="text-[10px] uppercase text-[#B05532] font-bold">{t.channel} • {t.payment_method}</p>
+                </div>
+                <div className="text-right">
+                  <p className="font-extrabold">{formatRupiah(t.total_amount)}</p>
+                  <p className="text-[10px] text-[#2B3F35]">Untung {formatRupiah(t.total_profit)}</p>
+                </div>
+              </div>
+            ))}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

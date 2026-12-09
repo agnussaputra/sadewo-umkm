@@ -61,3 +61,39 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Gagal menambah produk" }, { status: 500 });
   }
 }
+
+
+export async function PATCH(req: Request) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  try {
+    const body = await req.json();
+    const productId = String(body.product_id || "");
+    const addQty = Math.max(1, parseInt(String(body.add_qty || "10"), 10) || 10);
+
+    if (!productId) {
+      return NextResponse.json({ error: "ID produk tidak valid" }, { status: 400 });
+    }
+
+    const res = await query(
+      `UPDATE products
+       SET stock_qty = stock_qty + $1, updated_at = NOW()
+       WHERE id = $2 AND store_id = $3
+       RETURNING id, name, stock_qty, unit`,
+      [addQty, productId, session.storeId]
+    );
+
+    if (!res.rows[0]) {
+      return NextResponse.json({ error: "Produk tidak ditemukan" }, { status: 404 });
+    }
+
+    return NextResponse.json({
+      message: `Stok ${res.rows[0].name} ditambah +${addQty} ${res.rows[0].unit} (Total: ${res.rows[0].stock_qty})`,
+      product: res.rows[0],
+    });
+  } catch (err) {
+    console.error("inventory PATCH error:", err);
+    return NextResponse.json({ error: "Gagal menambah stok" }, { status: 500 });
+  }
+}

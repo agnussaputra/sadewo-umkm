@@ -9,18 +9,21 @@ import {
   Package,
   MessageCircle,
   CreditCard,
+  Settings,
   LogOut,
   Zap,
+  Store,
 } from "lucide-react";
 import { useSadewoStore } from "@/store/useSadewoStore";
 import SadewoCopilot from "@/components/SadewoCopilot";
 
 const NAV_ITEMS = [
-  { href: "/dashboard", label: "Ringkasan Toko", icon: LayoutDashboard },
-  { href: "/studio-iklan", label: "Studio Iklan AI", icon: Sparkles },
-  { href: "/stok-prediksi", label: "Stok & Prediksi", icon: Package },
-  { href: "/whatsapp", label: "Promo & Bot WA", icon: MessageCircle },
-  { href: "/langganan", label: "Paket & Token", icon: CreditCard },
+  { href: "/dashboard", label: "Ringkasan", fullLabel: "Ringkasan Toko", icon: LayoutDashboard },
+  { href: "/studio-iklan", label: "Iklan AI", fullLabel: "Studio Iklan AI", icon: Sparkles },
+  { href: "/stok-prediksi", label: "Stok", fullLabel: "Stok & Prediksi", icon: Package },
+  { href: "/whatsapp", label: "WA Bot", fullLabel: "Promo & Bot WA", icon: MessageCircle },
+  { href: "/langganan", label: "Paket", fullLabel: "Paket & Token", icon: CreditCard },
+  { href: "/pengaturan", label: "Toko", fullLabel: "Pengaturan Toko", icon: Settings },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -52,21 +55,23 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F6F4EF] text-[#1E2723] md:flex">
+    <div className="min-h-screen bg-[#F6F4EF] text-[#1B2420] md:flex">
       {/* Sidebar Desktop */}
-      <aside className="hidden w-64 shrink-0 flex-col justify-between bg-[#1E2723] p-5 text-[#F6F4EF] md:flex">
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between bg-[#1B2420] p-5 text-[#F6F4EF] md:flex">
         <div>
-          <Link href="/dashboard" className="flex items-center gap-2.5 px-2">
-            <div className="flex h-9 w-9 items-center justify-center rounded-xl bg-[#A85534] font-black text-white">
+          <Link href="/dashboard" className="flex items-center gap-3 px-2">
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#B05532] text-base font-black text-white shadow-sm">
               S
             </div>
-            <div>
-              <p className="text-base font-extrabold leading-none">SADEWO</p>
-              <p className="mt-1 text-[11px] text-[#E5EDE9]/70">{store?.name || "Memuat toko..."}</p>
+            <div className="min-w-0">
+              <p className="text-base font-extrabold leading-none tracking-tight">SADEWO</p>
+              <p className="mt-1 truncate text-[11px] text-[#E4EDE8]/75">
+                {store?.name || "Memuat toko..."}
+              </p>
             </div>
           </Link>
 
-          <nav className="mt-8 space-y-1.5">
+          <nav className="mt-7 space-y-1">
             {NAV_ITEMS.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
@@ -76,12 +81,12 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   className={`flex items-center gap-3 rounded-xl px-3.5 py-2.5 text-sm font-semibold transition ${
                     active
-                      ? "bg-[#2D4036] text-white"
-                      : "text-[#E5EDE9]/75 hover:bg-white/10 hover:text-white"
+                      ? "bg-[#2B3F35] text-white shadow-xs"
+                      : "text-[#E4EDE8]/70 hover:bg-white/10 hover:text-white"
                   }`}
                 >
-                  <Icon className="h-4 w-4" />
-                  {item.label}
+                  <Icon className={`h-4 w-4 ${active ? "text-[#D9A577]" : ""}`} />
+                  {item.fullLabel}
                 </Link>
               );
             })}
@@ -89,19 +94,19 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
 
         <div className="space-y-3">
-          <div className="rounded-2xl bg-white/10 p-3.5">
+          <div className="rounded-2xl border border-white/10 bg-white/5 p-3.5">
             <div className="flex items-center justify-between text-xs">
-              <span className="uppercase tracking-wider text-[#D8A47F]">
+              <span className="font-bold uppercase tracking-wider text-[#D9A577]">
                 Paket {store?.subscription_plan || "free"}
               </span>
-              <span className="inline-flex items-center gap-1 font-bold text-white">
-                <Zap className="h-3.5 w-3.5 text-[#D8A47F]" />
+              <span className="inline-flex items-center gap-1 font-extrabold text-white">
+                <Zap className="h-3.5 w-3.5 text-[#D9A577]" />
                 {store?.ai_token_balance ?? 0} Token
               </span>
             </div>
             <Link
               href="/langganan"
-              className="mt-2.5 block rounded-lg bg-[#A85534] py-1.5 text-center text-xs font-bold text-white hover:bg-[#91472A]"
+              className="mt-3 block rounded-xl bg-[#B05532] py-2 text-center text-xs font-extrabold text-white hover:bg-[#994728]"
             >
               Tambah Kuota / Upgrade
             </Link>
@@ -110,54 +115,70 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#E5EDE9]/70 hover:bg-white/10 hover:text-white"
+            className="flex w-full items-center gap-2 rounded-xl px-3 py-2 text-xs font-semibold text-[#E4EDE8]/70 hover:bg-white/10 hover:text-white"
           >
             <LogOut className="h-4 w-4" />
-            Keluar ({user?.name || "Owner"})
+            <span className="truncate">Keluar ({user?.name || "Owner"})</span>
           </button>
         </div>
       </aside>
 
-      {/* Konten Utama */}
-      <div className="flex-1 pb-20 md:pb-8">
-        {/* Header Mobile */}
-        <header className="flex items-center justify-between bg-[#1E2723] px-4 py-3 text-white md:hidden">
-          <div>
-            <p className="text-sm font-extrabold">SADEWO</p>
-            <p className="text-[11px] text-[#E5EDE9]/70">{store?.name || "Toko UMKM"}</p>
-          </div>
-          <div className="flex items-center gap-2">
-            <span className="rounded-full bg-[#A85534] px-2.5 py-1 text-xs font-bold">
-              {store?.ai_token_balance ?? 0} Token
-            </span>
-            <button onClick={handleLogout} className="rounded-lg bg-white/10 p-1.5">
+      {/* Main Content */}
+      <div className="flex-1 pb-24 md:pb-10">
+        {/* Sticky Mobile Header */}
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-white/10 bg-[#1B2420] px-4 py-3 text-white shadow-sm md:hidden">
+          <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
+            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-lg bg-[#B05532] text-sm font-black">
+              S
+            </div>
+            <div className="min-w-0">
+              <p className="truncate text-sm font-extrabold leading-none">{store?.name || "SADEWO"}</p>
+              <p className="mt-0.5 flex items-center gap-1 text-[10px] uppercase tracking-wider text-[#D9A577]">
+                <Store className="h-2.5 w-2.5" /> {store?.category || "UMKM"} • {store?.subscription_plan || "free"}
+              </p>
+            </div>
+          </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href="/langganan"
+              className="inline-flex items-center gap-1 rounded-full bg-white/15 px-2.5 py-1 text-[11px] font-extrabold text-[#D9A577]"
+            >
+              <Zap className="h-3 w-3" /> {store?.ai_token_balance ?? 0}
+            </Link>
+            <Link href="/pengaturan" className="rounded-lg bg-white/10 p-1.5 text-white/90">
+              <Settings className="h-4 w-4" />
+            </Link>
+            <button onClick={handleLogout} className="rounded-lg bg-white/10 p-1.5 text-white/90" aria-label="Keluar">
               <LogOut className="h-4 w-4" />
             </button>
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl p-4 sm:p-7">{children}</main>
+        <main className="mx-auto max-w-6xl px-4 py-5 sm:px-7 sm:py-7">{children}</main>
       </div>
 
-      {/* Bottom Nav Mobile */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 flex justify-around border-t border-neutral-200 bg-white py-2 md:hidden">
-        {NAV_ITEMS.map((item) => {
-          const Icon = item.icon;
-          const active = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex flex-col items-center gap-0.5 px-2 text-[10px] font-semibold ${
-                active ? "text-[#A85534]" : "text-neutral-500"
-              }`}
-            >
-              <Icon className="h-4 w-4" />
-              {item.label.split(" ")[0]}
-            </Link>
-          );
-        })}
+      {/* Bottom Tab Navigation khusus HP (5 menu utama) */}
+      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#1B2420]/10 bg-white/95 px-2 py-1.5 backdrop-blur-md md:hidden">
+        <div className="grid grid-cols-5 gap-1">
+          {NAV_ITEMS.slice(0, 5).map((item) => {
+            const Icon = item.icon;
+            const active = pathname === item.href;
+            return (
+              <Link
+                key={item.href}
+                href={item.href}
+                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-bold transition ${
+                  active ? "bg-[#E4EDE8] text-[#1B2420]" : "text-neutral-500"
+                }`}
+              >
+                <Icon className={`h-4 w-4 ${active ? "text-[#B05532]" : ""}`} />
+                <span>{item.label}</span>
+              </Link>
+            );
+          })}
+        </div>
       </nav>
+
       <SadewoCopilot />
     </div>
   );

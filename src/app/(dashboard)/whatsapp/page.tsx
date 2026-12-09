@@ -1,7 +1,7 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MessageCircle, Send, UserPlus, Bot, ExternalLink, Loader2 } from "lucide-react";
+import { MessageCircle, Send, UserPlus, Bot, ExternalLink, Loader2, Sparkles } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 
 interface CustomerRow {
@@ -13,18 +13,22 @@ interface CustomerRow {
   total_spent: string;
 }
 
+const SAMPLE_BUYER_CHATS = [
+  "Kak, produk terlaris masih ready? Harganya berapa?",
+  "Ada promo spesial hari ini nggak Kak?",
+  "Stok masih aman buat pesan 3 pcs?",
+];
+
 export default function WhatsAppPage() {
   const [customers, setCustomers] = useState<CustomerRow[]>([]);
   const [filterSeg, setFilterSeg] = useState("semua");
   const [promoMsg, setPromoMsg] = useState(
-    "Halo Kak {nama}! Spesial hari ini di toko kami ada promo menarik untuk menu favorit kamu. Yuk pesan lewat WA sebelum kehabisan!"
+    "Halo Kak {nama}! Spesial hari ini di toko kami ada promo menarik untuk produk favorit kamu. Yuk pesan lewat WA sebelum kehabisan!"
   );
-
-  // Form tambah pelanggan
+  const [draftLoading, setDraftLoading] = useState(false);
   const [newCust, setNewCust] = useState({ name: "", whatsapp_number: "", segment: "baru" });
 
-  // Simulator AI Auto-Reply 24 jam
-  const [chatInput, setChatInput] = useState("Kak, Es Kopi Susu Gula Aren masih ada? Harganya berapa?");
+  const [chatInput, setChatInput] = useState("");
   const [chatHistory, setChatHistory] = useState<{ from: "buyer" | "bot"; text: string; via?: string }[]>([]);
   const [simLoading, setSimLoading] = useState(false);
 
@@ -38,6 +42,21 @@ export default function WhatsAppPage() {
     loadData();
   }, []);
 
+  async function handleAiDraft() {
+    setDraftLoading(true);
+    try {
+      const res = await fetch("/api/whatsapp/draft", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ segment: filterSeg }),
+      });
+      const data = await res.json();
+      if (data.message) setPromoMsg(data.message);
+    } finally {
+      setDraftLoading(false);
+    }
+  }
+
   async function handleAddCustomer(e: React.FormEvent) {
     e.preventDefault();
     await fetch("/api/whatsapp", {
@@ -49,10 +68,9 @@ export default function WhatsAppPage() {
     loadData();
   }
 
-  async function handleSimulate(e: React.FormEvent) {
-    e.preventDefault();
-    if (!chatInput.trim()) return;
-    const msg = chatInput.trim();
+  async function sendBuyerMessage(msgText: string) {
+    const msg = msgText.trim();
+    if (!msg || simLoading) return;
     setChatHistory((prev) => [...prev, { from: "buyer", text: msg }]);
     setChatInput("");
     setSimLoading(true);
@@ -77,24 +95,26 @@ export default function WhatsAppPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#A85534]">Modul 04 • Pengirim Promo & Balas Chat WA Otomatis</p>
-        <h1 className="mt-1 text-2xl font-extrabold">CRM Pelanggan & Asisten WhatsApp 24 Jam</h1>
-        <p className="text-sm text-[#1E2723]/70">
-          Kelompokkan pembeli, kirim pesan promo langsung ke WhatsApp mereka, dan uji bot AI penjawab harga & stok.
+        <p className="text-xs font-bold uppercase tracking-wider text-[#B05532]">
+          Modul 04 • Pengirim Promo & Balas Chat WA Otomatis
+        </p>
+        <h1 className="mt-1 text-2xl font-extrabold">CRM Pelanggan & Bot WhatsApp 24 Jam</h1>
+        <p className="text-xs text-[#1B2420]/70 sm:text-sm">
+          Kelompokkan pembeli, biarkan AI menulis pesan promo sesuai segmen, kirim 1 klik via WhatsApp, dan uji bot 24 jam.
         </p>
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
-        {/* Kiri: Segmen Pelanggan & Kirim Promo */}
-        <div className="space-y-4 rounded-2xl border border-[#1E2723]/10 bg-white p-6">
+        {/* Kiri: Segmen Pelanggan & AI Generator Pesan */}
+        <div className="space-y-4 rounded-3xl border border-[#1B2420]/10 bg-white p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
             <h2 className="flex items-center gap-2 text-base font-extrabold">
-              <MessageCircle className="h-4 w-4 text-[#2D4036]" /> Kirim Promo per Segmen
+              <MessageCircle className="h-4 w-4 text-[#2B3F35]" /> Promo WA per Segmen
             </h2>
             <select
               value={filterSeg}
               onChange={(e) => setFilterSeg(e.target.value)}
-              className="rounded-lg border border-neutral-300 bg-white px-3 py-1.5 text-xs font-semibold"
+              className="rounded-xl border border-neutral-300 bg-white px-3 py-1.5 text-xs font-bold"
             >
               <option value="semua">Semua Pembeli ({customers.length})</option>
               <option value="baru">Pembeli Baru</option>
@@ -104,63 +124,76 @@ export default function WhatsAppPage() {
             </select>
           </div>
 
-          <textarea
-            rows={3}
-            value={promoMsg}
-            onChange={(e) => setPromoMsg(e.target.value)}
-            className="w-full rounded-xl border border-neutral-300 p-3 text-xs"
-          />
+          <div className="space-y-2">
+            <div className="flex items-center justify-between">
+              <label className="text-xs font-bold text-neutral-600">Teks Pesan Promo (gunakan {"{nama}"})</label>
+              <button
+                type="button"
+                onClick={handleAiDraft}
+                disabled={draftLoading}
+                className="inline-flex items-center gap-1 rounded-lg bg-[#E4EDE8] px-2.5 py-1 text-[11px] font-extrabold text-[#2B3F35] hover:bg-[#d5e4dc]"
+              >
+                {draftLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
+                Buatkan Pesan AI
+              </button>
+            </div>
+            <textarea
+              rows={3}
+              value={promoMsg}
+              onChange={(e) => setPromoMsg(e.target.value)}
+              className="w-full rounded-xl border border-neutral-300 p-3 text-xs leading-relaxed"
+            />
+          </div>
 
           <div className="space-y-2">
             {filtered.map((c) => {
               const personalText = promoMsg.replace("{nama}", c.name);
               const waLink = `https://wa.me/${c.whatsapp_number}?text=${encodeURIComponent(personalText)}`;
               return (
-                <div key={c.id} className="flex items-center justify-between rounded-xl bg-[#F6F4EF] px-4 py-3">
-                  <div>
-                    <p className="text-sm font-bold">
+                <div key={c.id} className="flex items-center justify-between gap-2 rounded-2xl bg-[#F6F4EF] px-4 py-3">
+                  <div className="min-w-0">
+                    <p className="truncate text-sm font-bold">
                       {c.name}{" "}
-                      <span className="ml-1 rounded-full bg-[#E5EDE9] px-2 py-0.5 text-[10px] uppercase text-[#2D4036]">
+                      <span className="ml-1 rounded-full bg-[#E4EDE8] px-2 py-0.5 text-[10px] uppercase text-[#2B3F35]">
                         {c.segment}
                       </span>
                     </p>
                     <p className="text-xs text-neutral-500">
-                      {c.whatsapp_number} • {c.total_orders}x beli ({formatRupiah(c.total_spent)})
+                      {c.whatsapp_number} • {c.total_orders}x ({formatRupiah(c.total_spent)})
                     </p>
                   </div>
                   <a
                     href={waLink}
                     target="_blank"
                     rel="noreferrer"
-                    className="inline-flex items-center gap-1 rounded-lg bg-[#2D4036] px-3 py-1.5 text-xs font-bold text-white hover:bg-[#1E2723]"
+                    className="inline-flex shrink-0 items-center gap-1 rounded-xl bg-[#2B3F35] px-3 py-2 text-xs font-extrabold text-white hover:bg-[#1B2420]"
                   >
-                    Kirim WA <ExternalLink className="h-3 w-3" />
+                    Kirim <ExternalLink className="h-3 w-3" />
                   </a>
                 </div>
               );
             })}
           </div>
 
-          {/* Tambah Kontak Cepat */}
           <form onSubmit={handleAddCustomer} className="grid gap-2 border-t pt-4 sm:grid-cols-4">
             <input
               required
               value={newCust.name}
               onChange={(e) => setNewCust({ ...newCust, name: e.target.value })}
               placeholder="Nama"
-              className="rounded-lg border border-neutral-300 px-2.5 py-2 text-xs"
+              className="rounded-xl border border-neutral-300 px-2.5 py-2 text-xs"
             />
             <input
               required
               value={newCust.whatsapp_number}
               onChange={(e) => setNewCust({ ...newCust, whatsapp_number: e.target.value })}
               placeholder="0812xxx"
-              className="rounded-lg border border-neutral-300 px-2.5 py-2 text-xs"
+              className="rounded-xl border border-neutral-300 px-2.5 py-2 text-xs"
             />
             <select
               value={newCust.segment}
               onChange={(e) => setNewCust({ ...newCust, segment: e.target.value })}
-              className="rounded-lg border border-neutral-300 bg-white px-2 py-2 text-xs"
+              className="rounded-xl border border-neutral-300 bg-white px-2 py-2 text-xs"
             >
               <option value="baru">Baru</option>
               <option value="langganan">Langganan</option>
@@ -169,60 +202,80 @@ export default function WhatsAppPage() {
             </select>
             <button
               type="submit"
-              className="inline-flex items-center justify-center gap-1 rounded-lg bg-[#1E2723] px-3 py-2 text-xs font-bold text-white"
+              className="inline-flex items-center justify-center gap-1 rounded-xl bg-[#1B2420] px-3 py-2 text-xs font-bold text-white"
             >
               <UserPlus className="h-3.5 w-3.5" /> Tambah
             </button>
           </form>
         </div>
 
-        {/* Kanan: Simulator AI Auto-Reply WA 24 Jam */}
-        <div className="flex flex-col justify-between rounded-2xl border border-[#1E2723]/10 bg-white p-6">
-          <div>
-            <h2 className="flex items-center gap-2 text-base font-extrabold">
-              <Bot className="h-4 w-4 text-[#A85534]" /> Simulator Balas Chat WA Otomatis (24 Jam)
-            </h2>
-            <p className="mt-1 text-xs text-neutral-500">
-              AI membaca langsung daftar produk, harga, dan stok terbaru dari database Supabase toko kamu.
-            </p>
-
-            <div className="mt-4 h-72 space-y-3 overflow-y-auto rounded-2xl bg-[#F6F4EF] p-4">
-              {chatHistory.length === 0 && (
-                <p className="text-center text-xs text-neutral-500 mt-20">
-                  Coba ketik pertanyaan pembeli di bawah, misal menanyakan harga atau stok menu.
-                </p>
-              )}
-              {chatHistory.map((m, i) => (
-                <div key={i} className={`flex ${m.from === "buyer" ? "justify-end" : "justify-start"}`}>
-                  <div
-                    className={`max-w-[85%] rounded-2xl px-4 py-2.5 text-xs leading-relaxed ${
-                      m.from === "buyer"
-                        ? "bg-[#1E2723] text-white"
-                        : "bg-white text-[#1E2723] border border-[#1E2723]/10"
-                    }`}
-                  >
-                    <p>{m.text}</p>
-                    {m.via && <p className="mt-1 text-[10px] text-[#A85534] font-semibold">Dibalas otomatis via {m.via}</p>}
-                  </div>
-                </div>
-              ))}
+        {/* Kanan: Simulator Layar WhatsApp Asli */}
+        <div className="flex flex-col overflow-hidden rounded-3xl border border-[#1B2420]/10 bg-white shadow-xs">
+          <div className="flex items-center justify-between bg-[#075E54] px-5 py-3.5 text-white">
+            <div className="flex items-center gap-2.5">
+              <div className="flex h-9 w-9 items-center justify-center rounded-full bg-white/15">
+                <Bot className="h-5 w-5" />
+              </div>
+              <div>
+                <p className="text-sm font-extrabold leading-none">Bot WhatsApp SADEWO</p>
+                <p className="mt-1 text-[11px] text-emerald-200">Online 24 Jam • Baca Stok Asli</p>
+              </div>
             </div>
           </div>
 
-          <form onSubmit={handleSimulate} className="mt-4 flex gap-2">
+          <div className="h-72 flex-1 space-y-3 overflow-y-auto bg-[#ECE5DD] p-4">
+            {chatHistory.length === 0 && (
+              <div className="mx-auto mt-10 max-w-xs rounded-2xl bg-white/90 p-4 text-center text-xs text-neutral-600 shadow-xs">
+                Klik salah satu contoh pertanyaan di bawah atau ketik sendiri seperti pembeli di WhatsApp.
+              </div>
+            )}
+            {chatHistory.map((m, i) => (
+              <div key={i} className={`flex ${m.from === "buyer" ? "justify-end" : "justify-start"}`}>
+                <div
+                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed shadow-xs ${
+                    m.from === "buyer" ? "bg-[#DCF8C6] text-[#1B2420]" : "bg-white text-[#1B2420]"
+                  }`}
+                >
+                  <p>{m.text}</p>
+                  {m.via && <p className="mt-1 text-[10px] font-bold text-[#075E54]">{m.via}</p>}
+                </div>
+              </div>
+            ))}
+          </div>
+
+          <div className="flex flex-wrap gap-1.5 border-t bg-white px-4 py-2.5">
+            {SAMPLE_BUYER_CHATS.map((sample) => (
+              <button
+                key={sample}
+                type="button"
+                onClick={() => sendBuyerMessage(sample)}
+                className="rounded-full bg-[#E4EDE8] px-3 py-1 text-[11px] font-bold text-[#2B3F35] hover:bg-[#d5e4dc]"
+              >
+                {sample}
+              </button>
+            ))}
+          </div>
+
+          <form
+            onSubmit={(e) => {
+              e.preventDefault();
+              sendBuyerMessage(chatInput);
+            }}
+            className="flex gap-2 border-t bg-[#F6F4EF] p-3"
+          >
             <input
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Ketik chat seperti pembeli..."
-              className="flex-1 rounded-xl border border-neutral-300 px-3.5 py-2.5 text-xs"
+              placeholder="Ketik pertanyaan pembeli..."
+              className="flex-1 rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-xs"
             />
             <button
               type="submit"
               disabled={simLoading}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#A85534] px-4 py-2.5 text-xs font-bold text-white hover:bg-[#91472A] disabled:opacity-60"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-[#075E54] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#064e46] disabled:opacity-60"
             >
               {simLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
-              Tes Bot
+              Kirim
             </button>
           </form>
         </div>
