@@ -213,7 +213,7 @@ ${result.generated_hashtags || ""}`);
         <p className="text-xs font-bold uppercase tracking-wider text-[#A85534]">Modul 02 • Pembuat Poster & Iklan Otomatis</p>
         <h1 className="mt-1 text-2xl font-extrabold">Studio Iklan AI SADEWO</h1>
         <p className="text-sm text-[#1E2723]/70">
-          Foto barang + isi singkat -> langsung jadi poster katalog siap unduh, caption medsos, dan jadwal unggah (1 token/generasi).
+          Foto barang + isi singkat → langsung jadi poster katalog siap unduh, caption medsos, dan jadwal unggah (1 token/generasi).
         </p>
       </div>
 
