@@ -64,6 +64,7 @@ export default function StokPrediksiPage() {
     customer_wa: "",
   });
 
+  const [aiCatalogText, setAiCatalogText] = useState("Nasi Goreng Spesial 20rb modal 10rb stok 30 porsi, Es Teh Manis 5rb modal 1500 stok 50 cup");
   const [aiNote, setAiNote] = useState("Hari ini laku Es Kopi Susu 5 cup kasir, Croissant 3 pcs Shopee");
   const [csvText, setCsvText] = useState(
     "sku,channel,qty,payment_method\nSDW-001,shopee,3,marketplace\nSDW-002,tokopedia,2,marketplace"
@@ -142,6 +143,25 @@ export default function StokPrediksiPage() {
     }
   }
 
+  async function handleAiAddProducts() {
+    setError("");
+    setMsg("");
+    setBusy(true);
+    const res = await fetch("/api/inventory/ai-add-products", {
+      method: "POST",
+      headers: { "Content-Type": "application/json" },
+      body: JSON.stringify({ prompt: aiCatalogText }),
+    });
+    const data = await res.json();
+    setBusy(false);
+    if (!res.ok) setError(data.error || "Gagal menambahkan produk dengan AI");
+    else {
+      setMsg(`${data.message} (${data.aiEngine || "AI"})`);
+      setAiCatalogText("");
+      loadData();
+    }
+  }
+
   async function handleAiParseNote() {
     setError("");
     setMsg("");
@@ -193,7 +213,63 @@ export default function StokPrediksiPage() {
       {msg && <div className="rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-700">{msg}</div>}
       {error && <div className="rounded-2xl bg-red-50 px-4 py-3 text-xs font-bold text-red-700">{error}</div>}
 
-      {/* Kotak AI Pembaca Catatan Jualan Bebas */}
+      {/* 2 Kotak AI-First: Tambah Katalog 1 Kalimat & Catat Penjualan 1 Kalimat */}
+      <div className="grid gap-4 lg:grid-cols-2">
+        <div className="rounded-3xl border border-emerald-200 bg-emerald-50/60 p-5">
+          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-800">
+            <Sparkles className="h-4 w-4 text-emerald-600" /> AI Tambah Produk Otomatis (Tanpa Isi Form!)
+          </div>
+          <p className="mt-1 text-xs text-slate-600">
+            Tulis beberapa produk sekaligus dalam 1 kalimat — AI otomatis pecah nama, harga jual, modal, dan stok ke database.
+          </p>
+          <div className="mt-3 flex flex-col gap-2">
+            <input
+              value={aiCatalogText}
+              onChange={(e) => setAiCatalogText(e.target.value)}
+              placeholder="Contoh: Bakso Urat 18rb modal 9rb stok 40, Es Jeruk 6rb stok 50..."
+              className="rounded-xl border border-emerald-200 bg-white px-3.5 py-2.5 text-xs outline-none focus:border-emerald-500"
+            />
+            <button
+              type="button"
+              onClick={handleAiAddProducts}
+              disabled={busy}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-2.5 text-xs font-extrabold text-white hover:bg-emerald-700 disabled:opacity-60"
+            >
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+              Masukkan Semua Produk dengan AI
+            </button>
+          </div>
+        </div>
+
+        <div className="rounded-3xl bg-slate-900 p-5 text-white">
+          <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-400">
+            <Sparkles className="h-4 w-4" /> AI Pencatat Penjualan Bebas (Kasir + Online)
+          </div>
+          <p className="mt-1 text-xs text-slate-300">
+            Tulis laporan laku hari ini seperti chat biasa — AI otomatis potong stok dan hitung untung bersih.
+          </p>
+          <div className="mt-3 flex flex-col gap-2">
+            <input
+              value={aiNote}
+              onChange={(e) => setAiNote(e.target.value)}
+              placeholder="Contoh: Hari ini laku Es Kopi Susu 8 cup kasir, Matcha 2 cup Shopee..."
+              className="rounded-xl bg-white/10 px-3.5 py-2.5 text-xs text-white placeholder:text-white/50 outline-none focus:ring-2 focus:ring-emerald-400"
+            />
+            <button
+              type="button"
+              onClick={handleAiParseNote}
+              disabled={busy}
+              className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-500 px-4 py-2.5 text-xs font-extrabold text-slate-950 hover:bg-emerald-400 disabled:opacity-60"
+            >
+              {busy ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+              Rapikan Transaksi dengan AI
+            </button>
+          </div>
+        </div>
+      </div>
+
+      {/* Kotak AI Pembaca Catatan Jualan Bebas (diganti di atas) */}
+      <div className="hidden">
       <div className="rounded-3xl bg-slate-900 p-5 text-white shadow-md">
         <div className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-400">
           <Sparkles className="h-4 w-4" /> AI Pencatat Transaksi Otomatis (Bahasa Bebas)
@@ -218,6 +294,8 @@ export default function StokPrediksiPage() {
             Rapikan dengan AI
           </button>
         </div>
+      </div>
+
       </div>
 
       {/* Daftar Stok Responsif: Kartu di HP, Tabel di Desktop */}

@@ -130,6 +130,38 @@ export default function StudioIklanPage() {
   const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
   const [error, setError] = useState("");
+  const [magicPrompt, setMagicPrompt] = useState("Buatkan poster promo Jumat Berkah diskon 20% gaya mewah dan modern");
+  const [magicLoading, setMagicLoading] = useState(false);
+  const [magicEngine, setMagicEngine] = useState("");
+
+  async function handleMagicPoster(e: React.FormEvent) {
+    e.preventDefault();
+    setError("");
+    setMagicLoading(true);
+    try {
+      const res = await fetch("/api/ai-promo/magic", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ prompt: magicPrompt }),
+      });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || "Gagal menjalankan AI Magic Poster");
+      else if (data.design) {
+        setProductName(data.design.productName);
+        setPrice(String(data.design.price));
+        setPromoBadge(data.design.promoBadge);
+        setPromoNote(data.design.subheadline);
+        setTemplate(data.design.template);
+        setResult(data.content);
+        setBestTime(data.design.bestPostTime);
+        setMagicEngine(data.aiEngine || "");
+        setHistory((prev) => [data.content, ...prev]);
+        if (typeof data.remainingTokens === "number") updateTokenBalance(data.remainingTokens);
+      }
+    } finally {
+      setMagicLoading(false);
+    }
+  }
   const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
@@ -381,6 +413,39 @@ ${result.generated_hashtags || ""}`);
           Buat poster katalog HD (Feed 4:5 atau Story 9:16), caption siap unggah, dan jadwal promosi 7 hari secara otomatis.
         </p>
       </div>
+
+      {/* AI MAGIC POSTER 1-KALIMAT (TIDAK PERLU ISI FORM MANUAL!) */}
+      <form onSubmit={handleMagicPoster} className="rounded-3xl border-2 border-emerald-500/30 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-extrabold text-emerald-700">
+              <Sparkles className="h-3.5 w-3.5" /> AI MAGIC POSTER • CUKUP 1 KALIMAT
+            </span>
+            <h2 className="mt-2 text-lg font-extrabold text-slate-900">
+              Malas Isi Form? Cukup Ceritakan Poster yang Kamu Mau
+            </h2>
+          </div>
+          {magicEngine && (
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{magicEngine}</span>
+          )}
+        </div>
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <input
+            value={magicPrompt}
+            onChange={(e) => setMagicPrompt(e.target.value)}
+            placeholder="Contoh: Bikin poster promo flash sale weekend buat kopi susu, tema gelap mewah..."
+            className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs sm:text-sm outline-none focus:border-emerald-500 focus:bg-white"
+          />
+          <button
+            type="submit"
+            disabled={magicLoading}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-xs font-extrabold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-60"
+          >
+            {magicLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
+            Buatkan Otomatis (−1 Token)
+          </button>
+        </div>
+      </form>
 
       {/* AI Autopilot 7 Hari */}
       <div className="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950 p-5 text-white shadow-sm sm:p-6">

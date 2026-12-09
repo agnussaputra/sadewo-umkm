@@ -13,6 +13,10 @@ import {
   PlusCircle,
   MessageCircle,
   Package,
+  Zap,
+  Copy,
+  Check,
+  Loader2,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 
@@ -57,6 +61,36 @@ export default function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
   const [tips, setTips] = useState<AiTip[]>([]);
   const [loading, setLoading] = useState(true);
+  const [autoRunning, setAutoRunning] = useState(false);
+  const [autoResult, setAutoResult] = useState<{
+    result: {
+      executiveBrief: string;
+      todayAdHeadline: string;
+      todayAdCaption: string;
+      restockOrderText: string;
+      waPromoMessage: string;
+    };
+    targetCustomer: { name: string; whatsapp_number: string } | null;
+    aiEngine: string;
+  } | null>(null);
+  const [copiedKey, setCopiedKey] = useState<string | null>(null);
+
+  async function handleDailyAutopilot() {
+    setAutoRunning(true);
+    try {
+      const res = await fetch("/api/ai-autopilot-daily", { method: "POST" });
+      const d = await res.json();
+      if (d.result) setAutoResult(d);
+    } finally {
+      setAutoRunning(false);
+    }
+  }
+
+  function copyText(key: string, text: string) {
+    navigator.clipboard.writeText(text);
+    setCopiedKey(key);
+    setTimeout(() => setCopiedKey(null), 1800);
+  }
 
   useEffect(() => {
     Promise.all([
@@ -127,6 +161,104 @@ export default function DashboardPage() {
             Iklan AI 7 Hari
           </Link>
         </div>
+      </div>
+
+      {/* PANEL UTAMA: 1-KLIK AI AUTOPILOT URUS TOKO HARI INI */}
+      <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 p-5 text-white shadow-lg sm:p-7">
+        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] font-extrabold text-emerald-300">
+              <Zap className="h-3.5 w-3.5" /> SADEWO AI AUTOPILOT • ZERO REPOT
+            </span>
+            <h2 className="mt-2.5 text-xl font-extrabold sm:text-2xl">
+              Biarkan AI Mengurus Semua Tugas Toko Hari Ini
+            </h2>
+            <p className="mt-1 max-w-2xl text-xs text-slate-300 sm:text-sm">
+              Cukup 1 klik — AI langsung menganalisis omzet, menyiapkan iklan siap posting, menyusun pesan belanja restok ke supplier, dan menulis promo WA pelanggan.
+            </p>
+          </div>
+          <button
+            type="button"
+            onClick={handleDailyAutopilot}
+            disabled={autoRunning}
+            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3.5 text-xs font-extrabold text-slate-950 shadow-md transition hover:bg-emerald-400 disabled:opacity-60 sm:text-sm"
+          >
+            {autoRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            {autoRunning ? "AI Sedang Bekerja..." : "Jalankan AI Autopilot Sekarang"}
+          </button>
+        </div>
+
+        {autoResult && (
+          <div className="mt-6 space-y-4 border-t border-white/10 pt-5">
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <p className="text-xs leading-relaxed text-emerald-100 sm:text-sm">
+                <strong>Ringkasan AI:</strong> {autoResult.result.executiveBrief}
+              </p>
+              <span className="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold text-emerald-300">
+                {autoResult.aiEngine}
+              </span>
+            </div>
+
+            <div className="grid gap-3 md:grid-cols-3">
+              <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-4">
+                <div>
+                  <p className="text-[11px] font-extrabold uppercase text-emerald-400">1. Iklan Hari Ini Siap Post</p>
+                  <p className="mt-1.5 text-xs font-bold text-white">{autoResult.result.todayAdHeadline}</p>
+                  <p className="mt-1 text-xs leading-relaxed text-slate-300">{autoResult.result.todayAdCaption}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyText("ad", autoResult.result.todayAdCaption)}
+                  className="mt-3 inline-flex items-center justify-center gap-1 rounded-xl bg-white/10 py-2 text-xs font-bold text-white hover:bg-white/20"
+                >
+                  {copiedKey === "ad" ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedKey === "ad" ? "Tersalin!" : "Salin Caption"}
+                </button>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-4">
+                <div>
+                  <p className="text-[11px] font-extrabold uppercase text-amber-300">2. Pesan Belanja Restok</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{autoResult.result.restockOrderText}</p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => copyText("restock", autoResult.result.restockOrderText)}
+                  className="mt-3 inline-flex items-center justify-center gap-1 rounded-xl bg-white/10 py-2 text-xs font-bold text-white hover:bg-white/20"
+                >
+                  {copiedKey === "restock" ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                  {copiedKey === "restock" ? "Tersalin!" : "Salin Order Supplier"}
+                </button>
+              </div>
+
+              <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-4">
+                <div>
+                  <p className="text-[11px] font-extrabold uppercase text-sky-300">3. Promo WA Pelanggan</p>
+                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{autoResult.result.waPromoMessage}</p>
+                </div>
+                {autoResult.targetCustomer ? (
+                  <a
+                    href={`https://wa.me/${autoResult.targetCustomer.whatsapp_number}?text=${encodeURIComponent(autoResult.result.waPromoMessage)}`}
+                    target="_blank"
+                    rel="noreferrer"
+                    className="mt-3 inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
+                  >
+                    Kirim WA ke {autoResult.targetCustomer.name}
+                  </a>
+                ) : (
+                  <button
+                    type="button"
+                    onClick={() => copyText("wa", autoResult.result.waPromoMessage)}
+                    className="mt-3 inline-flex items-center justify-center gap-1 rounded-xl bg-white/10 py-2 text-xs font-bold text-white hover:bg-white/20"
+                  >
+                    {copiedKey === "wa" ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedKey === "wa" ? "Tersalin!" : "Salin Pesan WA"}
+                  </button>
+                )}
+              </div>
+            </div>
+          </div>
+        )}
       </div>
 
       {/* PANEL UTAMA AI-FIRST: 3 Rekomendasi Harian Otomatis */}
