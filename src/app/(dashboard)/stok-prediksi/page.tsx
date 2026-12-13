@@ -442,7 +442,7 @@ export default function StokPrediksiPage() {
   }
 
   return (
-    <div className="space-y-6">
+    <div className="space-y-5 w-full max-w-full overflow-x-hidden">
       <QuickReceiptScanner onSaved={() => loadData()} />
       <div>
         <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
@@ -913,10 +913,47 @@ export default function StokPrediksiPage() {
         </div>
       )}
 
-      {/* Prediksi Stok 7 Hari */}
-      <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs">
-        <h2 className="text-base font-extrabold text-slate-900">Prediksi Stok & Rekomendasi Belanja 7 Hari</h2>
-        <div className="mt-4 overflow-x-auto">
+      {/* Prediksi Stok 7 Hari — Mobile Cards + Desktop Table */}
+      <div className="rounded-3xl border border-[#E6E3DC] bg-white p-4 sm:p-5 shadow-xs">
+        <h2 className="text-base font-extrabold text-[#141413]">Prediksi Stok &amp; Rekomendasi Belanja 7 Hari</h2>
+
+        {/* Mobile Forecast Cards (Anti-Overflow) */}
+        <div className="mt-3 space-y-2.5 md:hidden">
+          {forecast.map((f) => (
+            <div key={f.product_id} className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F6] p-3.5 space-y-2">
+              <div className="flex items-start justify-between gap-2">
+                <p className="text-xs font-bold text-[#141413] leading-snug">{f.product_name}</p>
+                <span
+                  className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
+                    f.stock_status === "KRITIS"
+                      ? "bg-rose-100 text-rose-700"
+                      : f.stock_status === "SEGERA_RESTOK"
+                        ? "bg-amber-100 text-amber-800"
+                        : "bg-emerald-50 text-emerald-700"
+                  }`}
+                >
+                  {f.stock_status}
+                </span>
+              </div>
+              <div className="flex items-center justify-between text-[11px] text-[#5C5B57] tabular-nums">
+                <span>Stok: <strong className="text-[#141413]">{f.stock_qty} {f.unit}</strong></span>
+                <span>Laku 14h: <strong>{f.sold_last_14_days}</strong></span>
+                <span>Prediksi 7h: <strong>{f.forecast_next_7d}</strong></span>
+              </div>
+              <button
+                type="button"
+                onClick={() => handleQuickRestock(f.product_id, Math.max(10, Number(f.recommended_restock_qty) || 10))}
+                disabled={busy}
+                className="w-full inline-flex items-center justify-center gap-1 rounded-xl bg-[#E9F5EE] py-2 text-[11px] font-extrabold text-[#1B4332] hover:bg-[#1B4332] hover:text-white transition"
+              >
+                <PackagePlus className="h-3.5 w-3.5" /> +Restok Cepat ({Math.max(10, Number(f.recommended_restock_qty) || 10)} {f.unit})
+              </button>
+            </div>
+          ))}
+        </div>
+
+        {/* Desktop Forecast Table */}
+        <div className="mt-4 hidden md:block overflow-x-auto">
           <table className="w-full text-left text-xs">
             <thead>
               <tr className="border-b border-slate-100 text-[11px] uppercase text-slate-400">

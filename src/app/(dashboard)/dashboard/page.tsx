@@ -6,13 +6,17 @@ import {
   ScanLine,
   Image as ImageIcon,
   Store,
-  Send,
   ArrowUpRight,
   TrendingUp,
   Copy,
   Check,
   Loader2,
   X,
+  MessageCircle,
+  ShoppingBag,
+  Bot,
+  Settings,
+  Sparkles,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 import { getUmkmTheme, getProductVisual } from "@/lib/umkm-themes";
@@ -201,55 +205,97 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Tactile 4-Icon Quick Action Dock */}
-      <div className="grid grid-cols-4 gap-2.5 sm:gap-3">
-        <button
-          type="button"
-          onClick={() => setShowReceiptModal(true)}
-          className="flex flex-col items-center gap-2 rounded-2xl bg-white hairline py-3.5 px-2 hover:border-[#141413] active:scale-[0.98] transition"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4332] text-white">
-            <ScanLine className="h-5 w-5" strokeWidth={1.75} />
-          </div>
-          <span className="text-[11px] font-semibold text-[#141413]">Scan Nota</span>
-        </button>
+      {/* Gojek-Style 8-Icon Super-App Menu Grid (Visual, Zero Wall-of-Text) */}
+      <div className="rounded-3xl bg-white hairline p-4 sm:p-5 shadow-xs">
+        <div className="grid grid-cols-4 gap-x-2 gap-y-4 sm:gap-4">
+          <button
+            type="button"
+            onClick={() => setShowReceiptModal(true)}
+            className="flex flex-col items-center gap-1.5 active:scale-95 transition cursor-pointer group"
+          >
+            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-[#1B4332] text-[#E9C46A] shadow-xs group-hover:scale-105 transition">
+              <ScanLine className="h-5 w-5" strokeWidth={2} />
+            </div>
+            <span className="text-[11px] font-bold text-[#141413] text-center leading-tight">Scan Nota</span>
+          </button>
 
-        <Link
-          href="/studio-iklan"
-          className="flex flex-col items-center gap-2 rounded-2xl bg-white hairline py-3.5 px-2 hover:border-[#141413] active:scale-[0.98] transition"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F2F0EA] text-[#141413]">
-            <ImageIcon className="h-5 w-5" strokeWidth={1.75} />
-          </div>
-          <span className="text-[11px] font-semibold text-[#141413]">Poster AI</span>
-        </Link>
+          <Link
+            href="/studio-iklan"
+            className="flex flex-col items-center gap-1.5 active:scale-95 transition group"
+          >
+            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-amber-100 text-amber-700 group-hover:scale-105 transition">
+              <ImageIcon className="h-5 w-5" strokeWidth={2} />
+            </div>
+            <span className="text-[11px] font-bold text-[#141413] text-center leading-tight">Poster AI</span>
+          </Link>
 
-        <Link
-          href={`/toko/${storeSlug}`}
-          target="_blank"
-          className="flex flex-col items-center gap-2 rounded-2xl bg-white hairline py-3.5 px-2 hover:border-[#141413] active:scale-[0.98] transition"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F2F0EA] text-[#141413]">
-            <Store className="h-5 w-5" strokeWidth={1.75} />
-          </div>
-          <span className="text-[11px] font-semibold text-[#141413]">Toko Online</span>
-        </Link>
+          <Link
+            href="/whatsapp"
+            className="flex flex-col items-center gap-1.5 active:scale-95 transition group"
+          >
+            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-emerald-100 text-emerald-700 group-hover:scale-105 transition">
+              <MessageCircle className="h-5 w-5" strokeWidth={2} />
+            </div>
+            <span className="text-[11px] font-bold text-[#141413] text-center leading-tight">Kirim WA</span>
+          </Link>
 
-        <button
-          type="button"
-          onClick={handleRadarPromo}
-          disabled={radarLoading}
-          className="flex flex-col items-center gap-2 rounded-2xl bg-white hairline py-3.5 px-2 hover:border-[#141413] active:scale-[0.98] transition disabled:opacity-60"
-        >
-          <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#F2F0EA] text-[#141413]">
-            {radarLoading ? (
-              <Loader2 className="h-5 w-5 animate-spin" />
-            ) : (
-              <Send className="h-5 w-5" strokeWidth={1.75} />
-            )}
-          </div>
-          <span className="text-[11px] font-semibold text-[#141413]">Promo WA</span>
-        </button>
+          <Link
+            href="/stok-prediksi"
+            className="flex flex-col items-center gap-1.5 active:scale-95 transition group"
+          >
+            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-sky-100 text-sky-700 group-hover:scale-105 transition">
+              <ShoppingBag className="h-5 w-5" strokeWidth={2} />
+            </div>
+            <span className="text-[11px] font-bold text-[#141413] text-center leading-tight">Stok &amp; Laku</span>
+          </Link>
+
+          <Link
+            href={`/toko/${storeSlug}`}
+            target="_blank"
+            className="flex flex-col items-center gap-1.5 active:scale-95 transition group"
+          >
+            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-violet-100 text-violet-700 group-hover:scale-105 transition">
+              <Store className="h-5 w-5" strokeWidth={2} />
+            </div>
+            <span className="text-[11px] font-bold text-[#141413] text-center leading-tight">Etalase</span>
+          </Link>
+
+          <button
+            type="button"
+            onClick={handleRadarPromo}
+            disabled={radarLoading}
+            className="flex flex-col items-center gap-1.5 active:scale-95 transition disabled:opacity-60 cursor-pointer group"
+          >
+            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-rose-100 text-rose-700 group-hover:scale-105 transition">
+              {radarLoading ? (
+                <Loader2 className="h-5 w-5 animate-spin" />
+              ) : (
+                <Sparkles className="h-5 w-5" strokeWidth={2} />
+              )}
+            </div>
+            <span className="text-[11px] font-bold text-[#141413] text-center leading-tight">Ide Promo</span>
+          </button>
+
+          <Link
+            href="/ai-center"
+            className="flex flex-col items-center gap-1.5 active:scale-95 transition group"
+          >
+            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-teal-100 text-teal-700 group-hover:scale-105 transition">
+              <Bot className="h-5 w-5" strokeWidth={2} />
+            </div>
+            <span className="text-[11px] font-bold text-[#141413] text-center leading-tight">Asisten AI</span>
+          </Link>
+
+          <Link
+            href="/pengaturan"
+            className="flex flex-col items-center gap-1.5 active:scale-95 transition group"
+          >
+            <div className="flex h-12 w-12 sm:h-13 sm:w-13 items-center justify-center rounded-2xl bg-[#F2F0EA] text-[#141413] group-hover:scale-105 transition">
+              <Settings className="h-5 w-5" strokeWidth={2} />
+            </div>
+            <span className="text-[11px] font-bold text-[#141413] text-center leading-tight">Atur Toko</span>
+          </Link>
+        </div>
       </div>
 
       {/* Contextual WA Promo Drawer */}

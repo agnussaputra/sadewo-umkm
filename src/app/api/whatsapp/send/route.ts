@@ -2,26 +2,50 @@ import { NextResponse } from "next/server";
 import { getActiveStore, getSession } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { normalizeWaNumber } from "@/lib/format";
+import { getStoreFonnteToken } from "@/lib/wa-store";
 
 export const maxDuration = 60;
 
 type WaProvider = "fonnte" | "meta_cloud" | "wa_me_direct";
 
-function detectProvider(): { provider: WaProvider; label: string; connected: boolean } {
+function detectProvider(storeFonnteToken?: string): { provider: WaProvider; label: string; connected: boolean; activeFonnteToken: string } {
+  const ownToken = (storeFonnteToken || "").trim();
+  if (ownToken.length > 6 && !ownToken.includes("isi_token")) {
+    return {
+      provider: "fonnte",
+      label: "Fonnte WhatsApp Toko Sendiri (Otomatis)",
+      connected: true,
+      activeFonnteToken: ownToken,
+    };
+  }
   const fonnteToken = (process.env.FONNTE_TOKEN || "").trim();
   if (fonnteToken && fonnteToken.length > 6 && !fonnteToken.includes("isi_token")) {
-    return { provider: "fonnte", label: "Fonnte WhatsApp API (Otomatis)", connected: true };
+    return {
+      provider: "fonnte",
+      label: "Fonnte WhatsApp API (Otomatis)",
+      connected: true,
+      activeFonnteToken: fonnteToken,
+    };
   }
   const metaToken = (process.env.WHATSAPP_ACCESS_TOKEN || "").trim();
   const metaPhoneId = (process.env.WHATSAPP_PHONE_NUMBER_ID || "").trim();
   if (metaToken && metaPhoneId && metaToken.length > 10) {
-    return { provider: "meta_cloud", label: "Meta WhatsApp Cloud API (Resmi)", connected: true };
+    return {
+      provider: "meta_cloud",
+      label: "Meta WhatsApp Cloud API (Resmi)",
+      connected: true,
+      activeFonnteToken: "",
+    };
   }
-  return { provider: "wa_me_direct", label: "Direct WhatsApp 1-Klik (wa.me)", connected: false };
+  return {
+    provider: "wa_me_direct",
+    label: "Direct WhatsApp 1-Klik (wa.me)",
+    connected: false,
+    activeFonnteToken: "",
+  };
 }
 
-async function sendViaFonnte(phone: string, message: string): Promise<{ ok: boolean; detail: string }> {
-  const token = process.env.FONNTE_TOKEN!;
+async function sendViaFonnte(phone: string, message: string, token: string): Promise<{ ok: boolean; detail: string }> {
   const res = await fetch("https://api.fonnte.com/send", {
     method: "POST",
     headers: {
@@ -69,8 +93,8 @@ export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
-  const status = detectProvider();
-  const store = await getActiveStore(session.storeId);
+  const [store, storeToken] = await Promise.all([getActiveStore(session.storeId), getStoreFonnteToken(session.storeId)]);
+  const status = detectProvider(storeToken);
   const appUrl = (process.env.NEXT_PUBLIC_APP_URL || "https://sadewo-umkm.vercel.app").replace(/\/$/, "");
 
   return NextResponse.json({
@@ -98,7 +122,8 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Isi pesan WhatsApp wajib diisi" }, { status: 400 });
     }
 
-    const status = detectProvider();
+    const storeToken = await getStoreFonnteToken(session.storeId);
+    const status = detectProvider(storeToken);
     let recipients: { id?: string; name: string; phone: string }[] = [];
 
     if (singlePhone) {
@@ -139,7 +164,7 @@ export async function POST(req: Request) {
       const waUrl = `https://wa.me/${r.phone}?text=${encodeURIComponent(personalized)}`;
 
       if (status.provider === "fonnte") {
-        const res = await sendViaFonnte(r.phone, personalized);
+        const res = await sendViaFonnte(r.phone, personalized, status.activeFonnteToken);
         if (res.ok) sentCount++;
         results.push({
           name: r.name,

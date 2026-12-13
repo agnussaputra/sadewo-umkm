@@ -61,6 +61,7 @@ CREATE TABLE IF NOT EXISTS stores (
   ai_token_balance       INTEGER NOT NULL DEFAULT 10,
   monthly_ai_quota       INTEGER NOT NULL DEFAULT 10,
   wa_auto_reply_enabled  BOOLEAN NOT NULL DEFAULT TRUE,
+  fonnte_token           TEXT,
   created_at             TIMESTAMPTZ NOT NULL DEFAULT NOW(),
   updated_at             TIMESTAMPTZ NOT NULL DEFAULT NOW()
 );

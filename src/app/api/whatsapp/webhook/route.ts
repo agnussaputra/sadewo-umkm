@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
 import { callGroqChat } from "@/lib/groq";
 import { normalizeWaNumber } from "@/lib/format";
+import { ensureStoreFonnteColumn } from "@/lib/wa-store";
 
 export const maxDuration = 60;
 
@@ -19,12 +20,13 @@ export async function GET(req: Request) {
   return NextResponse.json({ status: "SADEWO WhatsApp Webhook Active" });
 }
 
-async function sendReplyBack(provider: "fonnte" | "meta_cloud", toPhone: string, text: string) {
-  if (provider === "fonnte" && process.env.FONNTE_TOKEN) {
+async function sendReplyBack(provider: "fonnte" | "meta_cloud", toPhone: string, text: string, storeFonnteToken?: string | null) {
+  const fonnteToken = (storeFonnteToken || "").trim() || (process.env.FONNTE_TOKEN || "").trim();
+  if (provider === "fonnte" && fonnteToken) {
     await fetch("https://api.fonnte.com/send", {
       method: "POST",
       headers: {
-        Authorization: process.env.FONNTE_TOKEN,
+        Authorization: fonnteToken,
         "Content-Type": "application/json",
       },
       body: JSON.stringify({ target: toPhone, message: text, countryCode: "62" }),
@@ -77,23 +79,27 @@ export async function POST(req: Request) {
       return NextResponse.json({ ok: true, ignored: true });
     }
 
-    // Cari toko yang cocok dengan nomor WA device (atau fallback ke toko terbaru)
+    await ensureStoreFonnteColumn();
+    // Cari toko yang cocok dengan nomor WA device penerima (Multi-Tenant per UMKM!)
     let storeRes = receiverDevice
-      ? await query<{ id: string; name: string; slug: string }>(
-          `SELECT id, name, slug FROM stores WHERE whatsapp_number LIKE $1 LIMIT 1`,
+      ? await query<{ id: string; name: string; slug: string; fonnte_token: string | null; wa_auto_reply_enabled: boolean }>(
+          `SELECT id, name, slug, fonnte_token, wa_auto_reply_enabled FROM stores WHERE whatsapp_number LIKE $1 LIMIT 1`,
           [`%${receiverDevice.slice(-9)}%`]
         )
-      : { rows: [] as { id: string; name: string; slug: string }[] };
+      : { rows: [] as { id: string; name: string; slug: string; fonnte_token: string | null; wa_auto_reply_enabled: boolean }[] };
 
     if (!storeRes.rows[0]) {
-      storeRes = await query<{ id: string; name: string; slug: string }>(
-        `SELECT id, name, slug FROM stores ORDER BY created_at DESC LIMIT 1`
+      storeRes = await query<{ id: string; name: string; slug: string; fonnte_token: string | null; wa_auto_reply_enabled: boolean }>(
+        `SELECT id, name, slug, fonnte_token, wa_auto_reply_enabled FROM stores ORDER BY created_at DESC LIMIT 1`
       );
     }
 
     const store = storeRes.rows[0];
     if (!store) {
       return NextResponse.json({ ok: true, ignored: "No store found" });
+    }
+    if (store.wa_auto_reply_enabled === false) {
+      return NextResponse.json({ ok: true, ignored: "Auto-reply paused by store owner" });
     }
 
     // Auto-capture pembeli ke database CRM customers!
@@ -130,7 +136,7 @@ Jika stok tersedia, sebutkan harga dan tawarkan langsung pesan. Jangan mengarang
     }
 
     // Kirim balasan otomatis kembali ke WhatsApp pembeli!
-    await sendReplyBack(provider, senderPhone, replyText);
+    await sendReplyBack(provider, senderPhone, replyText, store.fonnte_token);
 
     return NextResponse.json({
       ok: true,

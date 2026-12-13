@@ -18,6 +18,8 @@ import {
   TrendingUp,
   ChevronDown,
   Lock,
+  QrCode,
+  Bot,
 } from "lucide-react";
 
 const PRICING_TIERS = [
@@ -300,6 +302,35 @@ export default function LandingPage() {
                 </div>
               </div>
             </div>
+          </div>
+        </div>
+      </section>
+
+      {/* Gojek-Style 8-Icon Visual Feature Dock (Instant Visual Scan on HP) */}
+      <section className="mx-auto max-w-6xl px-4 pb-6 sm:px-6">
+        <div className="rounded-3xl bg-white hairline p-4 sm:p-6 shadow-xs">
+          <div className="grid grid-cols-4 gap-x-2 gap-y-4 sm:grid-cols-8 sm:gap-3">
+            {[
+              { label: "Scan Nota", href: "/register", bg: "bg-[#1B4332] text-[#E9C46A]", Icon: ScanLine },
+              { label: "Poster AI", href: "/register", bg: "bg-amber-100 text-amber-700", Icon: ImageIcon },
+              { label: "Bot WA 24j", href: "/register", bg: "bg-emerald-100 text-emerald-700", Icon: MessageCircle },
+              { label: "Suara AI", href: "/register", bg: "bg-sky-100 text-sky-700", Icon: Mic },
+              { label: "Etalase", href: "/register", bg: "bg-violet-100 text-violet-700", Icon: Store },
+              { label: "Struk QRIS", href: "/register", bg: "bg-rose-100 text-rose-700", Icon: QrCode },
+              { label: "Prediksi", href: "/register", bg: "bg-teal-100 text-teal-700", Icon: TrendingUp },
+              { label: "Asisten AI", href: "#coba-ai", bg: "bg-[#F2F0EA] text-[#141413]", Icon: Bot },
+            ].map(({ label, href, bg, Icon }) => (
+              <Link
+                key={label}
+                href={href}
+                className="flex flex-col items-center gap-1.5 active:scale-95 transition group"
+              >
+                <div className={`flex h-12 w-12 items-center justify-center rounded-2xl ${bg} shadow-xs group-hover:scale-105 transition`}>
+                  <Icon className="h-5 w-5" strokeWidth={2} />
+                </div>
+                <span className="text-[11px] font-bold text-[#141413] text-center leading-tight">{label}</span>
+              </Link>
+            ))}
           </div>
         </div>
       </section>

@@ -11,8 +11,17 @@ import {
   ArrowRight,
   X,
   CheckCircle2,
+  Plus,
+  Minus,
+  QrCode,
+  Landmark,
+  Banknote,
+  ShoppingBag,
+  Sparkles,
+  MessageCircle,
+  Tag,
 } from "lucide-react";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, normalizeWaNumber } from "@/lib/format";
 import { getUmkmTheme, getProductVisual } from "@/lib/umkm-themes";
 import VoiceMicButton from "@/components/VoiceMicButton";
 
@@ -205,13 +214,25 @@ export default function PublicStorefrontPage() {
             {/* eslint-disable-next-line @next/next/no-img-element */}
             <img src={theme.heroImage} alt={store.name} className="h-full w-full object-cover" />
             <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
-            <button
-              type="button"
-              onClick={handleShareStore}
-              className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 rounded-lg bg-white/90 hover:bg-white px-3 py-1.5 text-xs font-semibold text-[#141413] transition"
-            >
-              <Share2 className="h-3.5 w-3.5" /> Bagikan
-            </button>
+            <div className="absolute top-3.5 right-3.5 flex items-center gap-1.5">
+              {store.whatsapp_number && (
+                <a
+                  href={`https://wa.me/${normalizeWaNumber(store.whatsapp_number)}?text=${encodeURIComponent(`Halo ${store.name}, saya mau tanya produk yang ready hari ini!`)}`}
+                  target="_blank"
+                  rel="noopener noreferrer"
+                  className="inline-flex items-center gap-1 rounded-xl bg-emerald-600 hover:bg-emerald-700 px-2.5 py-1.5 text-xs font-bold text-white shadow-xs transition"
+                >
+                  <MessageCircle className="h-3.5 w-3.5" /> Chat
+                </a>
+              )}
+              <button
+                type="button"
+                onClick={handleShareStore}
+                className="inline-flex items-center gap-1 rounded-xl bg-white/92 hover:bg-white px-2.5 py-1.5 text-xs font-bold text-[#141413] shadow-xs transition cursor-pointer"
+              >
+                <Share2 className="h-3.5 w-3.5" />
+              </button>
+            </div>
             <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#1B4332]/90 backdrop-blur-sm px-2.5 py-1 text-[10px] font-bold text-white">
               <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
               Toko Resmi • Buka
@@ -271,7 +292,10 @@ export default function PublicStorefrontPage() {
                     : "bg-white hairline text-[#5C5B57] hover:text-[#141413]"
                 }`}
               >
-                {cat}
+                <span className="inline-flex items-center gap-1.5">
+                  {cat === "Semua" ? <Sparkles className="h-3 w-3" /> : <Tag className="h-3 w-3" />}
+                  {cat}
+                </span>
               </button>
             ))}
           </div>
@@ -320,26 +344,26 @@ export default function PublicStorefrontPage() {
                     <button
                       type="button"
                       onClick={() => updateQty(p.id, 1, p.stock_qty)}
-                      className="w-full rounded-xl bg-[#F7F6F2] hover:bg-[#141413] hover:text-white hairline py-2 text-[11px] font-semibold text-[#141413] transition"
+                      className="w-full inline-flex items-center justify-center gap-1 rounded-xl bg-[#E9F5EE] hover:bg-[#1B4332] hover:text-white border border-[#B7E4C7] py-2 text-[11px] font-bold text-[#1B4332] active:scale-95 transition cursor-pointer"
                     >
-                      Tambah
+                      <Plus className="h-3.5 w-3.5" strokeWidth={2.5} /> Tambah
                     </button>
                   ) : (
-                    <div className="flex items-center justify-between rounded-xl bg-[#141413] text-white p-1">
+                    <div className="flex items-center justify-between rounded-xl bg-[#1B4332] text-white p-1">
                       <button
                         type="button"
                         onClick={() => updateQty(p.id, -1, p.stock_qty)}
-                        className="h-6 w-7 rounded-lg hover:bg-white/15 text-xs font-bold"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-white/15 cursor-pointer"
                       >
-                        −
+                        <Minus className="h-3.5 w-3.5" />
                       </button>
-                      <span className="text-xs font-bold tabular-nums">{qty}</span>
+                      <span className="text-xs font-extrabold tabular-nums">{qty}</span>
                       <button
                         type="button"
                         onClick={() => updateQty(p.id, 1, p.stock_qty)}
-                        className="h-6 w-7 rounded-lg hover:bg-white/15 text-xs font-bold"
+                        className="flex h-7 w-7 items-center justify-center rounded-lg hover:bg-white/15 cursor-pointer"
                       >
-                        +
+                        <Plus className="h-3.5 w-3.5" />
                       </button>
                     </div>
                   )}
@@ -356,10 +380,10 @@ export default function PublicStorefrontPage() {
           <button
             type="button"
             onClick={() => setShowCheckout(true)}
-            className="w-full rounded-2xl bg-[#141413] hover:bg-[#242422] px-4 py-3.5 text-white shadow-xl flex items-center justify-between transition"
+            className="w-full rounded-2xl bg-[#1B4332] hover:bg-[#143326] px-4 py-3.5 text-white shadow-xl flex items-center justify-between transition cursor-pointer"
           >
             <div className="flex items-center gap-3">
-              <span className="h-7 min-w-7 px-2 rounded-lg bg-white text-[#141413] text-xs font-bold flex items-center justify-center tabular-nums">
+              <span className="h-8 min-w-8 px-2 rounded-xl bg-[#E9C46A] text-[#141413] text-xs font-extrabold flex items-center justify-center gap-1 tabular-nums"><ShoppingBag className="h-3.5 w-3.5" />
                 {totalItems}
               </span>
               <div className="text-left">
@@ -420,21 +444,22 @@ export default function PublicStorefrontPage() {
               <label className="block text-[11px] font-semibold text-[#6B6860] mb-1.5">Metode Pembayaran</label>
               <div className="grid grid-cols-3 gap-2">
                 {[
-                  { k: "qris", l: "QRIS" },
-                  { k: "transfer", l: "Transfer" },
-                  { k: "tunai", l: "Tunai" },
-                ].map((m) => (
+                  { k: "qris", l: "QRIS", Icon: QrCode },
+                  { k: "transfer", l: "Transfer", Icon: Landmark },
+                  { k: "tunai", l: "Tunai", Icon: Banknote },
+                ].map(({ k, l, Icon }) => (
                   <button
-                    key={m.k}
+                    key={k}
                     type="button"
-                    onClick={() => setPaymentMethod(m.k)}
-                    className={`rounded-xl py-2 text-xs font-semibold transition ${
-                      paymentMethod === m.k
-                        ? "bg-[#141413] text-white"
-                        : "bg-[#FAF9F6] hairline text-[#6B6860]"
+                    onClick={() => setPaymentMethod(k)}
+                    className={`flex flex-col items-center justify-center gap-1 rounded-2xl py-3 text-xs font-bold transition cursor-pointer ${
+                      paymentMethod === k
+                        ? "bg-[#1B4332] text-white shadow-xs"
+                        : "bg-[#FAF9F6] hairline text-[#5C5B57] hover:text-[#141413]"
                     }`}
                   >
-                    {m.l}
+                    <Icon className={`h-4 w-4 ${paymentMethod === k ? "text-[#E9C46A]" : "text-[#1B4332]"}`} />
+                    <span>{l}</span>
                   </button>
                 ))}
               </div>

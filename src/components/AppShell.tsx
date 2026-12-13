@@ -67,7 +67,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F7F6F2] text-[#141413] md:flex">
+    <div className="min-h-screen w-full max-w-full overflow-x-clip bg-[#F7F6F2] text-[#141413] md:flex">
       {/* Desktop Sidebar — Architectural Clean White */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-[#E6E3DC] bg-white px-4 py-5 md:flex">
         <div>
@@ -146,7 +146,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 pb-24 md:pb-12">
+      <div className="flex-1 min-w-0 w-full max-w-full overflow-x-clip pb-24 md:pb-12">
         {/* Minimalist Sticky Mobile Header */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E6E3DC] bg-[#F7F6F2]/92 px-4 backdrop-blur-md md:hidden">
           <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
@@ -199,7 +199,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </div>
         </header>
 
-        <main className="mx-auto max-w-5xl px-4 py-5 sm:px-8 sm:py-8">{children}</main>
+        <main className="mx-auto w-full max-w-5xl px-3.5 py-4 sm:px-8 sm:py-8 overflow-x-clip">{children}</main>
       </div>
 
       {/* Native-Feel 5-Item Mobile Bottom Navigation with Safe-Area & Active Pill */}
