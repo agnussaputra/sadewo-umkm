@@ -52,11 +52,19 @@ export async function POST(req: Request) {
       email: user.email,
       name: user.name,
       role: user.role,
-        isOwnerAdmin: isOwnerAdminEmail(user.email),
       storeId: storeRes.rows[0].id,
     });
 
-    return NextResponse.json({ message: "Berhasil masuk" });
+    return NextResponse.json({
+      message: "Berhasil masuk",
+      user: {
+        id: user.id,
+        name: user.name,
+        email: user.email,
+        role: user.role,
+        isOwnerAdmin: isOwnerAdminEmail(user.email),
+      },
+    });
   } catch (err) {
     console.error("login error:", err);
     return NextResponse.json({ error: "Gagal masuk ke akun" }, { status: 500 });
