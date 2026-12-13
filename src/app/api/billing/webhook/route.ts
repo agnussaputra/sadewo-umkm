@@ -1,7 +1,7 @@
 import crypto from "crypto";
 import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
-import { COMMERCIAL_PLANS } from "@/app/api/billing/checkout/route";
+import { COMMERCIAL_PLANS } from "@/lib/billing-plans";
 
 export const maxDuration = 60;
 

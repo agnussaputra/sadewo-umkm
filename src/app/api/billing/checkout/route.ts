@@ -3,29 +3,9 @@ import { getActiveStore, getSession } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { billingSchema } from "@/lib/validators";
 import { normalizeWaNumber } from "@/lib/format";
+import { COMMERCIAL_PLANS } from "@/lib/billing-plans";
 
 export const maxDuration = 60;
-
-export const COMMERCIAL_PLANS = {
-  token_25k: {
-    amount: 25000,
-    tokens: 50,
-    plan: null as null | "pro" | "b2b",
-    label: "Top-Up Token Hemat (+50 Kuota AI)",
-  },
-  pro_149k: {
-    amount: 149000,
-    tokens: 300,
-    plan: "pro" as const,
-    label: "Langganan SADEWO Pro UMKM (30 Hari)",
-  },
-  b2b_499k: {
-    amount: 499000,
-    tokens: 1500,
-    plan: "b2b" as const,
-    label: "Lisensi SADEWO Bisnis & Multi-Cabang (30 Hari)",
-  },
-};
 
 function isMidtransConfigured(): boolean {
   const key = (process.env.MIDTRANS_SERVER_KEY || "").trim();
