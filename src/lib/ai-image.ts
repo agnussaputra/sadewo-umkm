@@ -8,6 +8,7 @@ export interface GeneratedImageResult {
 
 export interface FullPosterOptions {
   prompt: string;
+  cleanBackdropPrompt?: string;
   aspectRatio?: "4:5" | "9:16" | "1:1";
   styleKey?: string;
   referenceImageBase64?: string;
@@ -143,9 +144,9 @@ async function tryCloudflareImage(
           if (b64) {
             return {
               imageDataUrl: `data:image/jpeg;base64,${b64}`,
-              engine: m.label,
+              engine: `${m.label} + Tipografi Anti-Typo`,
               isPhotorealistic: true,
-              isCompletePoster: true,
+              isCompletePoster: false,
             };
           }
           diagnostics.push(`CF ${m.id}: JSON tanpa image`);
@@ -157,9 +158,9 @@ async function tryCloudflareImage(
             const b64 = Buffer.from(arrBuf).toString("base64");
             return {
               imageDataUrl: `data:${mime};base64,${b64}`,
-              engine: m.label,
+              engine: `${m.label} + Tipografi Anti-Typo`,
               isPhotorealistic: true,
-              isCompletePoster: true,
+              isCompletePoster: false,
             };
           }
           diagnostics.push(`CF ${m.id}: respons kosong`);
@@ -189,7 +190,7 @@ export async function generateFullPosterAI(
 
   // 1. Jika Cloudflare Workers AI sudah diisi DAN tidak pakai foto referensi, jalankan Cloudflare DULUAN (cepat 3-5 detik & gratis 10rb neuron/hari!)
   if (cfAccount && cfToken && !opts.referenceImageBase64) {
-    const cfResult = await tryCloudflareImage(cfAccount, cfToken, opts.prompt, diagnostics);
+    const cfResult = await tryCloudflareImage(cfAccount, cfToken, opts.cleanBackdropPrompt || opts.prompt, diagnostics);
     if (cfResult) return cfResult;
   }
 
@@ -261,11 +262,18 @@ export async function generateFullPosterAI(
     diagnostics.push("GEMINI_API_KEY belum terisi");
   }
 
-  // 3. Jika tadi belum coba Cloudflare (misal ada foto referensi), coba Cloudflare sekarang
-  if (cfAccount && cfToken && opts.referenceImageBase64) {
-    const cfResult = await tryCloudflareImage(cfAccount, cfToken, opts.prompt, diagnostics);
-    if (cfResult) return cfResult;
-  } else if (!cfAccount || !cfToken) {
+  // 3. Jika pemilik toko mengunggah FOTO PRODUK ASLI dan Gemini Nano Banana sedang limit (429),
+  // JANGAN ganti dengan foto produk acak — gunakan FOTO ASLI pemilik toko lalu poles dengan Studio Tipografi Anti-Typo SADEWO!
+  if (opts.referenceImageBase64 && opts.referenceMimeType) {
+    return {
+      imageDataUrl: `data:${opts.referenceMimeType};base64,${opts.referenceImageBase64}`,
+      engine: "Foto Produk Asli + Studio Tipografi Anti-Typo SADEWO",
+      isPhotorealistic: true,
+      isCompletePoster: false,
+    };
+  }
+
+  if (!cfAccount || !cfToken) {
     diagnostics.push(
       `Cloudflare Env belum terbaca (ACCOUNT_ID: ${cfAccount ? "OK" : "KOSONG"}, API_TOKEN: ${cfToken ? "OK" : "KOSONG"})`
     );
@@ -283,7 +291,7 @@ export async function generateFullPosterAI(
             Authorization: `Bearer ${hfKey}`,
             "Content-Type": "application/json",
           },
-          body: JSON.stringify({ inputs: opts.prompt }),
+          body: JSON.stringify({ inputs: opts.cleanBackdropPrompt || opts.prompt }),
         }
       );
       if (hfRes.ok) {
@@ -291,9 +299,9 @@ export async function generateFullPosterAI(
         const b64 = Buffer.from(arrBuf).toString("base64");
         return {
           imageDataUrl: `data:image/jpeg;base64,${b64}`,
-          engine: "Hugging Face AI (FLUX.1 Poster)",
+          engine: "Hugging Face FLUX.1 + Tipografi Anti-Typo",
           isPhotorealistic: true,
-          isCompletePoster: true,
+          isCompletePoster: false,
         };
       } else {
         const errTxt = await hfRes.text().catch(() => "");

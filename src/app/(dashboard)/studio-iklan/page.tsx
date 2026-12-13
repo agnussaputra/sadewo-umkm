@@ -70,6 +70,160 @@ const ASPECT_RATIOS: { key: "4:5" | "9:16" | "1:1"; label: string; sub: string }
   { key: "1:1", label: "1:1", sub: "Square" },
 ];
 
+
+interface PosterOverlayMeta {
+  storeName: string;
+  productName: string;
+  headline: string;
+  priceLabel: string;
+  promoBadge: string;
+  promoNote: string;
+  ctaText: string;
+  styleKey: string;
+  aspectRatio: "4:5" | "9:16" | "1:1";
+}
+
+async function composeZeroTypoPosterPng(bgUrl: string, meta: PosterOverlayMeta): Promise<string> {
+  return new Promise((resolve) => {
+    const img = new Image();
+    img.crossOrigin = "anonymous";
+    img.onload = () => {
+      const w = 1080;
+      const h = meta.aspectRatio === "9:16" ? 1920 : meta.aspectRatio === "1:1" ? 1080 : 1350;
+      const canvas = document.createElement("canvas");
+      canvas.width = w;
+      canvas.height = h;
+      const ctx = canvas.getContext("2d");
+      if (!ctx) return resolve(bgUrl);
+
+      // Cover crop photorealistic AI background
+      const imgRatio = img.width / img.height;
+      const canvasRatio = w / h;
+      let dw = w, dh = h, dx = 0, dy = 0;
+      if (imgRatio > canvasRatio) {
+        dh = h;
+        dw = h * imgRatio;
+        dx = -(dw - w) / 2;
+      } else {
+        dw = w;
+        dh = w / imgRatio;
+        dy = -(dh - h) / 2;
+      }
+      ctx.save();
+      ctx.filter = "contrast(1.06) saturate(1.1)";
+      ctx.drawImage(img, dx, dy, dw, dh);
+      ctx.restore();
+
+      // Editorial top & bottom dark scrim for crystal-clear legibility
+      const topGrad = ctx.createLinearGradient(0, 0, 0, h * 0.32);
+      topGrad.addColorStop(0, "rgba(15, 15, 14, 0.78)");
+      topGrad.addColorStop(1, "rgba(15, 15, 14, 0)");
+      ctx.fillStyle = topGrad;
+      ctx.fillRect(0, 0, w, h * 0.34);
+
+      const botGrad = ctx.createLinearGradient(0, h * 0.48, 0, h);
+      botGrad.addColorStop(0, "rgba(15, 15, 14, 0)");
+      botGrad.addColorStop(0.45, "rgba(15, 15, 14, 0.72)");
+      botGrad.addColorStop(1, "rgba(15, 15, 14, 0.94)");
+      ctx.fillStyle = botGrad;
+      ctx.fillRect(0, h * 0.46, w, h * 0.54);
+
+      // Accent palette per style
+      const accentMap: Record<string, string> = {
+        cafe_editorial: "#E9C46A",
+        flash_sale_bold: "#FACC15",
+        luxury_minimal: "#D4A373",
+        street_food_vibrant: "#34D399",
+        pastel_aesthetic: "#F9A8D4",
+      };
+      const accent = accentMap[meta.styleKey] || "#E9C46A";
+
+      // Subtle editorial inner border
+      ctx.strokeStyle = "rgba(255,255,255,0.22)";
+      ctx.lineWidth = 2;
+      ctx.strokeRect(42, 42, w - 84, h - 84);
+
+      // Store Name (top left)
+      ctx.fillStyle = accent;
+      ctx.font = "800 30px sans-serif";
+      ctx.fillText(meta.storeName.toUpperCase().slice(0, 34), 84, 118);
+
+      // Promo Badge pill
+      if (meta.promoBadge) {
+        const badgeText = meta.promoBadge.toUpperCase().slice(0, 32);
+        ctx.font = "800 24px sans-serif";
+        const bw = Math.min(w - 168, ctx.measureText(badgeText).width + 54);
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.roundRect(84, 144, bw, 52, 26);
+        ctx.fill();
+        ctx.fillStyle = "#141413";
+        ctx.fillText(badgeText, 111, 178);
+      }
+
+      // Word-wrap helper for Headline
+      const wrapLines = (text: string, maxW: number, maxLines: number): string[] => {
+        const words = text.split(/\s+/);
+        const lines: string[] = [];
+        let cur = "";
+        for (const word of words) {
+          const test = cur ? `${cur} ${word}` : word;
+          if (ctx.measureText(test).width > maxW && cur) {
+            lines.push(cur);
+            cur = word;
+            if (lines.length === maxLines - 1) break;
+          } else {
+            cur = test;
+          }
+        }
+        if (cur) lines.push(cur);
+        return lines.slice(0, maxLines);
+      };
+
+      // Main Headline (bottom area)
+      ctx.font = "900 72px sans-serif";
+      const headLines = wrapLines(meta.headline || meta.productName, w - 168, 2);
+      const baseBotY = h - 320;
+      ctx.fillStyle = "#FFFFFF";
+      headLines.forEach((line, idx) => {
+        ctx.fillText(line, 84, baseBotY + idx * 84);
+      });
+
+      // Subtext / Promo Note
+      let cursorY = baseBotY + headLines.length * 84 + 8;
+      if (meta.promoNote) {
+        ctx.font = "500 32px sans-serif";
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.fillText(meta.promoNote.slice(0, 52), 84, cursorY);
+        cursorY += 54;
+      }
+
+      // Price Tag Pill + CTA
+      if (meta.priceLabel) {
+        ctx.font = "900 46px sans-serif";
+        const pw = Math.min(480, ctx.measureText(meta.priceLabel).width + 64);
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.roundRect(84, cursorY, pw, 82, 20);
+        ctx.fill();
+        ctx.fillStyle = "#141413";
+        ctx.fillText(meta.priceLabel, 116, cursorY + 56);
+      }
+
+      // Bottom CTA Strip
+      if (meta.ctaText) {
+        ctx.font = "700 28px sans-serif";
+        ctx.fillStyle = "rgba(255,255,255,0.92)";
+        ctx.fillText(meta.ctaText.slice(0, 46), 84, h - 78);
+      }
+
+      resolve(canvas.toDataURL("image/png"));
+    };
+    img.onerror = () => resolve(bgUrl);
+    img.src = bgUrl;
+  });
+}
+
 export default function StudioIklanPage() {
   const { store, updateTokenBalance } = useSadewoStore();
   const [products, setProducts] = useState<ProductOption[]>([]);
@@ -230,8 +384,12 @@ export default function StudioIklanPage() {
       if (!visRes.ok) {
         setError(visData.error || "Gagal membuat poster AI");
       } else if (visData.imageDataUrl) {
-        setPosterImageUrl(visData.imageDataUrl);
-        setPosterEngine(visData.imageEngine || "Nano Banana AI");
+        let finalPosterUrl = visData.imageDataUrl;
+        if (visData.isPhotorealistic && !visData.isCompletePoster && visData.posterMeta) {
+          finalPosterUrl = await composeZeroTypoPosterPng(visData.imageDataUrl, visData.posterMeta);
+        }
+        setPosterImageUrl(finalPosterUrl);
+        setPosterEngine(visData.imageEngine || "SADEWO Poster AI");
         setPosterPromptUsed(visData.artDirectionPrompt || "");
         if (visData.setupHint) setPosterHint(visData.setupHint);
       }

@@ -96,9 +96,12 @@ Extra Owner Direction: ${customInstruction || "Buat desain poster iklan UMKM mod
       aiPrompt?.replace(/^["']|["']$/g, "").trim() ||
       `A complete, agency-grade commercial advertising poster (${aspectRatio}) for Indonesian brand "${store.name.toUpperCase()}" featuring ${productName || "featured product"}, ${styleDesc}. ${parsedRef ? "Use and preserve the exact product from the attached reference photo as the hero centerpiece." : ""} Render crisp, legible Indonesian typography directly in the poster design: small brand header "${store.name.toUpperCase()}", eye-catching badge "${promoBadge}", bold main headline "${finalHeadline}", ${priceLabel ? `prominent price badge "${priceLabel}",` : ""} ${promoNote ? `clean subtext "${promoNote.slice(0, 60)}",` : ""} and bottom call-to-action "${ctaText}". Balanced modern graphic layout, high contrast, studio lighting, zero typos, ready to post.`;
 
+    const cleanBackdropPrompt = `Commercial studio product photography of ${productName || "Indonesian retail product"}, ${styleDesc}. Centered appetizing hero product in the middle of the frame, clean uncluttered negative space at the top and bottom for graphic overlay, cinematic lighting, ultra sharp 8k photo. STRICTLY NO TEXT, NO WORDS, NO LETTERS, NO NUMBERS, NO TYPOGRAPHY, NO SIGNS, NO LABELS, NO WATERMARKS.`;
+
     // Step 2: Generate complete finished poster via Nano Banana / Multi-AI Image Engine
     const visual = await generateFullPosterAI({
       prompt: finalPrompt,
+      cleanBackdropPrompt,
       aspectRatio,
       styleKey,
       referenceImageBase64: parsedRef?.base64,
@@ -122,6 +125,17 @@ Extra Owner Direction: ${customInstruction || "Buat desain poster iklan UMKM mod
       isCompletePoster: visual.isCompletePoster,
       usedReferencePhoto: Boolean(parsedRef),
       setupHint: visual.setupHint || null,
+      posterMeta: {
+        storeName: store.name,
+        productName: productName || "Produk UMKM",
+        headline: finalHeadline,
+        priceLabel: priceLabel || "",
+        promoBadge,
+        promoNote: promoNote.slice(0, 70),
+        ctaText,
+        styleKey,
+        aspectRatio,
+      },
     });
   } catch (err) {
     console.error("Generate Nano Banana poster error:", err);
