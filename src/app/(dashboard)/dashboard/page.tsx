@@ -68,6 +68,8 @@ export default function DashboardPage() {
   // Living UI states (Gojek-style interactive polish)
   const [searchQuery, setSearchQuery] = useState("");
   const [hintIdx, setHintIdx] = useState(0);
+  const [heroSlide, setHeroSlide] = useState(0);
+  const [touchStartX, setTouchStartX] = useState<number | null>(null);
   const [hideBalance, setHideBalance] = useState(false);
   const [showProfitDetail, setShowProfitDetail] = useState(false);
   const [displayRevenue, setDisplayRevenue] = useState(0);
@@ -106,6 +108,14 @@ export default function DashboardPage() {
       setHintIdx((prev) => (prev + 1) % SEARCH_HINTS.length);
     }, 3200);
     return () => clearInterval(hintTimer);
+  }, []);
+
+  // Auto-slide informative hero banner every 4.5s
+  useEffect(() => {
+    const slideTimer = setInterval(() => {
+      setHeroSlide((prev) => (prev + 1) % 4);
+    }, 4500);
+    return () => clearInterval(slideTimer);
   }, []);
 
   // Smooth count-up animation for today's revenue
@@ -218,42 +228,140 @@ export default function DashboardPage() {
           </Link>
         </div>
 
-        {/* Hero Promo / Live Insight Row (Like Gojek "Cerita 2026 / Cek kejoG-mu yuk!") */}
-        <div className="relative z-10 mt-4 flex items-center justify-between gap-3">
-          <div className="min-w-0 space-y-2">
-            <div className="inline-flex items-center gap-1.5 rounded-full bg-black/22 px-2.5 py-1 text-[11px] font-semibold text-white/95 backdrop-blur-xs">
-              <span className="h-2 w-2 rounded-full bg-[#B8F135] animate-pulse" />
-              <span className="truncate">
-                {data?.store?.name || "Toko UMKM"} • Live {lastSynced}
-              </span>
+        {/* Gojek-Style Auto-Sliding & Swipeable Informative Banner Carousel */}
+        <div
+          className="relative z-10 mt-3.5 overflow-hidden rounded-2xl bg-black/16 border border-white/15 backdrop-blur-xs"
+          onTouchStart={(e) => setTouchStartX(e.touches[0].clientX)}
+          onTouchEnd={(e) => {
+            if (touchStartX === null) return;
+            const diff = touchStartX - e.changedTouches[0].clientX;
+            if (diff > 35) setHeroSlide((prev) => (prev + 1) % 4);
+            else if (diff < -35) setHeroSlide((prev) => (prev + 3) % 4);
+            setTouchStartX(null);
+          }}
+        >
+          <div
+            className="flex transition-transform duration-500 ease-out"
+            style={{ transform: `translateX(-${heroSlide * 100}%)` }}
+          >
+            {/* Slide 1: Foto Kategori Toko + Ide Promo AI */}
+            <div className="w-full shrink-0 p-3.5 flex items-center justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <div className="inline-flex items-center gap-1.5 rounded-full bg-black/25 px-2.5 py-0.5 text-[10.5px] font-bold text-white/95 max-w-full">
+                  <span className="h-1.5 w-1.5 shrink-0 rounded-full bg-[#B8F135] animate-pulse" />
+                  <span className="truncate">{data?.store?.name || "Toko UMKM"} • Live {lastSynced}</span>
+                </div>
+                <p className="text-xs sm:text-sm font-extrabold leading-snug text-white">
+                  Naikkan penjualan hari ini dengan ide promo siap kirim!
+                </p>
+                <button
+                  type="button"
+                  onClick={handleRadarPromo}
+                  disabled={radarLoading}
+                  className="shimmer-btn inline-flex items-center gap-1 rounded-full bg-[#B8F135] px-3 py-1 text-[11px] font-extrabold text-[#052E16] shadow-sm active:scale-95 transition cursor-pointer disabled:opacity-70"
+                >
+                  {radarLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
+                  <span>{radarLoading ? "Meracik..." : "Cek Ide Promo"}</span>
+                  <ChevronRight className="h-3 w-3" strokeWidth={2.5} />
+                </button>
+              </div>
+              <div className="relative h-20 w-24 sm:h-22 sm:w-28 shrink-0 overflow-hidden rounded-xl border-2 border-white/40 shadow-md">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={theme.heroImage} alt={data?.store?.name || "Toko"} className="h-full w-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/40 to-transparent" />
+                <span className="absolute bottom-1 right-1 rounded-md bg-[#00B14F] px-1.5 py-0.5 text-[9px] font-extrabold text-white">
+                  AI Live
+                </span>
+              </div>
             </div>
 
-            <div className="flex flex-wrap items-center gap-2">
-              <button
-                type="button"
-                onClick={handleRadarPromo}
-                disabled={radarLoading}
-                className="shimmer-btn inline-flex items-center gap-1.5 rounded-full bg-[#B8F135] px-3.5 py-1.5 text-xs font-extrabold text-[#052E16] shadow-md shadow-black/15 active:scale-95 transition-transform cursor-pointer disabled:opacity-70"
-              >
-                {radarLoading ? (
-                  <Loader2 className="h-3.5 w-3.5 animate-spin" />
-                ) : (
-                  <Sparkles className="h-3.5 w-3.5" />
-                )}
-                <span>{radarLoading ? "Meracik Promo..." : "Cek Ide Promo AI yuk!"}</span>
-                <ChevronRight className="h-3.5 w-3.5" strokeWidth={2.5} />
-              </button>
+            {/* Slide 2: Tips Scan Nota Belanja Otomatis */}
+            <div className="w-full shrink-0 p-3.5 flex items-center justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10.5px] font-bold text-[#FEF08A]">
+                  ⚡ Hemat Waktu 10x
+                </span>
+                <p className="text-xs sm:text-sm font-extrabold leading-snug text-white">
+                  Foto nota belanja kulakan, stok &amp; modal langsung tercatat!
+                </p>
+                <button
+                  type="button"
+                  onClick={() => setShowReceiptModal(true)}
+                  className="shimmer-btn inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-extrabold text-[#00883D] shadow-sm active:scale-95 transition cursor-pointer"
+                >
+                  <ScanLine className="h-3 w-3" />
+                  <span>Coba Scan Nota</span>
+                  <ChevronRight className="h-3 w-3" strokeWidth={2.5} />
+                </button>
+              </div>
+              <div className="animate-float flex h-20 w-20 sm:h-22 sm:w-22 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#B8F135] to-[#00C853] text-[#052E16] shadow-lg border-2 border-white/40">
+                <ScanLine className="h-8 w-8" strokeWidth={2.3} />
+                <span className="mt-0.5 text-[9px] font-extrabold">5 DETIK</span>
+              </div>
+            </div>
+
+            {/* Slide 3: Tips Poster Promosi WA & IG */}
+            <div className="w-full shrink-0 p-3.5 flex items-center justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10.5px] font-bold text-[#FEF08A]">
+                  🎨 Poster Siap Upload
+                </span>
+                <p className="text-xs sm:text-sm font-extrabold leading-snug text-white">
+                  Bikin poster iklan keren buat Status WA &amp; IG tanpa ribet desain.
+                </p>
+                <Link
+                  href="/studio-iklan"
+                  className="shimmer-btn inline-flex items-center gap-1 rounded-full bg-[#FDE047] px-3 py-1 text-[11px] font-extrabold text-[#111827] shadow-sm active:scale-95 transition"
+                >
+                  <ImageIcon className="h-3 w-3" />
+                  <span>Buat Poster AI</span>
+                  <ChevronRight className="h-3 w-3" strokeWidth={2.5} />
+                </Link>
+              </div>
+              <div className="animate-float-delayed flex h-20 w-20 sm:h-22 sm:w-22 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#FDE047] to-[#F97316] text-white shadow-lg border-2 border-white/40">
+                <ImageIcon className="h-8 w-8" strokeWidth={2.3} />
+                <span className="mt-0.5 text-[9px] font-extrabold">0% TYPO</span>
+              </div>
+            </div>
+
+            {/* Slide 4: Tips Bot WhatsApp Nomor Sendiri */}
+            <div className="w-full shrink-0 p-3.5 flex items-center justify-between gap-3">
+              <div className="min-w-0 flex-1 space-y-1.5">
+                <span className="inline-flex items-center gap-1 rounded-full bg-white/20 px-2.5 py-0.5 text-[10.5px] font-bold text-[#B8F135]">
+                  🤖 Bot WA 24 Jam
+                </span>
+                <p className="text-xs sm:text-sm font-extrabold leading-snug text-white">
+                  Sambungkan WA tokomu sendiri, AI bantu balas chat pembeli otomatis.
+                </p>
+                <Link
+                  href="/pengaturan"
+                  className="shimmer-btn inline-flex items-center gap-1 rounded-full bg-white px-3 py-1 text-[11px] font-extrabold text-[#00883D] shadow-sm active:scale-95 transition"
+                >
+                  <MessageCircle className="h-3 w-3" />
+                  <span>Atur Bot WA</span>
+                  <ChevronRight className="h-3 w-3" strokeWidth={2.5} />
+                </Link>
+              </div>
+              <div className="animate-float flex h-20 w-20 sm:h-22 sm:w-22 shrink-0 flex-col items-center justify-center rounded-2xl bg-gradient-to-br from-[#34D399] to-[#059669] text-white shadow-lg border-2 border-white/40">
+                <MessageCircle className="h-8 w-8" strokeWidth={2.3} />
+                <span className="mt-0.5 text-[9px] font-extrabold">AUTO CRM</span>
+              </div>
             </div>
           </div>
 
-          {/* Floating Living 3D-Style Visual Badge on Right */}
-          <div className="relative hidden xs:flex sm:flex shrink-0 items-center justify-center pr-1">
-            <div className="animate-float relative flex h-16 w-16 items-center justify-center rounded-2xl bg-white/18 backdrop-blur-md border border-white/30 shadow-lg">
-              <TrendingUp className="h-8 w-8 text-[#FEF08A]" strokeWidth={2.3} />
-              <span className="animate-float-delayed absolute -top-2 -right-2 flex h-6 w-6 items-center justify-center rounded-full bg-[#B8F135] text-[#052E16] shadow-sm">
-                <Zap className="h-3.5 w-3.5 fill-current" />
-              </span>
-            </div>
+          {/* Interactive Slide Indicator Dots */}
+          <div className="flex items-center justify-center gap-1.5 pb-2">
+            {[0, 1, 2, 3].map((idx) => (
+              <button
+                key={idx}
+                type="button"
+                onClick={() => setHeroSlide(idx)}
+                aria-label={`Slide ${idx + 1}`}
+                className={`h-1.5 rounded-full transition-all cursor-pointer ${
+                  heroSlide === idx ? "w-5 bg-[#B8F135]" : "w-1.5 bg-white/40 hover:bg-white/70"
+                }`}
+              />
+            ))}
           </div>
         </div>
       </section>
