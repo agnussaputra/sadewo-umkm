@@ -148,13 +148,13 @@ export default function PublicStorefrontPage() {
     }
   }
 
-  async function handleApplyVoucher() {
+  async function handleApplyVoucher(currentSubtotal: number) {
     if (!promoCodeInput.trim()) return;
     setCheckingVoucher(true);
     setVoucherErr("");
     try {
       const res = await fetch(
-        `/api/public-store/${slug}/voucher?code=${encodeURIComponent(promoCodeInput.trim())}&subtotal=${totalAmount}`
+        `/api/public-store/${slug}/voucher?code=${encodeURIComponent(promoCodeInput.trim())}&subtotal=${currentSubtotal}`
       );
       const d = await res.json();
       if (!res.ok) {
@@ -171,8 +171,6 @@ export default function PublicStorefrontPage() {
       setCheckingVoucher(false);
     }
   }
-
-  const finalPayableAmount = Math.max(0, totalAmount - (appliedVoucher?.discountAmount || 0));
 
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
@@ -268,6 +266,7 @@ export default function PublicStorefrontPage() {
     const prod = products.find((p) => p.id === id);
     return sum + (prod ? Number(prod.sell_price) * q : 0);
   }, 0);
+  const finalPayableAmount = Math.max(0, totalAmount - (appliedVoucher?.discountAmount || 0));
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] pb-28">
@@ -608,7 +607,7 @@ export default function PublicStorefrontPage() {
                 />
                 <button
                   type="button"
-                  onClick={handleApplyVoucher}
+                  onClick={() => handleApplyVoucher(totalAmount)}
                   disabled={checkingVoucher}
                   className="rounded-xl bg-[#111827] px-3.5 py-2 text-xs font-bold text-white cursor-pointer disabled:opacity-60"
                 >
