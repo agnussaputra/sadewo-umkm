@@ -14,6 +14,8 @@ import {
   CreditCard,
   Store,
   ShieldCheck,
+  ShoppingBag,
+  User,
 } from "lucide-react";
 import { useSadewoStore } from "@/store/useSadewoStore";
 import SadewoCopilot from "@/components/SadewoCopilot";
@@ -28,14 +30,6 @@ const DESKTOP_NAV = [
   { href: "/ai-center", label: "Asisten Bisnis", icon: Bot },
   { href: "/langganan", label: "Langganan & Kuota", icon: CreditCard },
   { href: "/pengaturan", label: "Pengaturan Toko", icon: Settings },
-];
-
-const MOBILE_NAV = [
-  { href: "/dashboard", label: "Beranda", icon: Home },
-  { href: "/stok-prediksi", label: "Stok", icon: ScanLine },
-  { href: "/studio-iklan", label: "Poster", icon: ImageIcon },
-  { href: "/whatsapp", label: "WhatsApp", icon: MessageCircle },
-  { href: "/langganan", label: "Paket", icon: CreditCard },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -85,13 +79,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                   href={item.href}
                   className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition ${
                     active
-                      ? "bg-[#F1F5F9] font-semibold text-[#111827]"
+                      ? "bg-[#ECFDF3] font-bold text-[#00883D]"
                       : "font-medium text-[#6B7280] hover:bg-[#F8FAFC] hover:text-[#111827]"
                   }`}
                 >
                   <Icon
                     className={`h-4 w-4 ${active ? "text-[#00B14F]" : "text-[#6B7280]"}`}
-                    strokeWidth={active ? 2 : 1.75}
+                    strokeWidth={active ? 2.25 : 1.75}
                   />
                   <span>{item.label}</span>
                 </Link>
@@ -146,7 +140,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       </aside>
 
       {/* Main Content Area */}
-      <div className="flex-1 min-w-0 w-full max-w-full overflow-x-clip pb-24 md:pb-12">
+      <div className="flex-1 min-w-0 w-full max-w-full overflow-x-clip pb-28 md:pb-12">
         {/* Minimalist Sticky Mobile Header */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E5E7EB] bg-white/95 px-4 backdrop-blur-md md:hidden">
           <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
@@ -202,26 +196,66 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto w-full max-w-5xl px-3.5 py-4 sm:px-8 sm:py-8 overflow-x-clip">{children}</main>
       </div>
 
-      {/* Native-Feel 5-Item Mobile Bottom Navigation with Safe-Area & Active Pill */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[#E5E7EB] bg-white/96 px-1.5 pt-1.5 pb-safe shadow-[0_-4px_20px_rgba(20,20,19,0.04)] backdrop-blur-md md:hidden">
-        {MOBILE_NAV.map((item) => {
-          const Icon = item.icon;
-          const active = pathname === item.href;
-          return (
-            <Link
-              key={item.href}
-              href={item.href}
-              className={`flex min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold transition active:scale-95 ${
-                active
-                  ? "bg-[#ECFDF3] text-[#00B14F]"
-                  : "text-[#7A7770] hover:text-[#111827]"
-              }`}
-            >
-              <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.25 : 1.75} />
-              <span className="leading-tight">{item.label}</span>
-            </Link>
-          );
-        })}
+      {/* Gojek-Style 5-Item Mobile Bottom Navigation with Elevated Center Scan Button */}
+      <nav className="fixed bottom-0 left-0 right-0 z-30 flex items-end justify-around border-t border-[#E5E7EB] bg-white/98 px-2 pt-1.5 pb-safe shadow-[0_-6px_24px_rgba(17,24,39,0.06)] backdrop-blur-md md:hidden">
+        <Link
+          href="/dashboard"
+          className={`flex min-w-[56px] flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold transition active:scale-90 ${
+            pathname === "/dashboard" ? "text-[#00B14F]" : "text-[#6B7280]"
+          }`}
+        >
+          <Home className="h-5 w-5" strokeWidth={pathname === "/dashboard" ? 2.4 : 1.8} />
+          <span>Home</span>
+        </Link>
+
+        <Link
+          href="/studio-iklan"
+          className={`flex min-w-[56px] flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold transition active:scale-90 ${
+            pathname === "/studio-iklan" ? "text-[#00B14F]" : "text-[#6B7280]"
+          }`}
+        >
+          <ImageIcon className="h-5 w-5" strokeWidth={pathname === "/studio-iklan" ? 2.4 : 1.8} />
+          <span>Poster</span>
+        </Link>
+
+        {/* Elevated Center Gojek-Style Action Button */}
+        <Link
+          href="/stok-prediksi"
+          className="relative -mt-6 flex flex-col items-center justify-center active:scale-90 transition-transform"
+        >
+          <span className="pointer-events-none absolute top-0 h-14 w-14 rounded-full bg-[#00B14F]/30 animate-pulse-ring" />
+          <div className="relative flex h-14 w-14 flex-col items-center justify-center rounded-full bg-gradient-to-b from-[#00D26A] via-[#00B14F] to-[#008E3F] text-white shadow-lg shadow-[#00B14F]/35 ring-4 ring-white">
+            <ScanLine className="h-5 w-5" strokeWidth={2.4} />
+            <span className="mt-0.5 text-[9px] font-extrabold leading-none tracking-tight">Scan</span>
+          </div>
+        </Link>
+
+        <Link
+          href="/whatsapp"
+          className={`relative flex min-w-[56px] flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold transition active:scale-90 ${
+            pathname === "/whatsapp" ? "text-[#00B14F]" : "text-[#6B7280]"
+          }`}
+        >
+          <span className="relative">
+            <MessageCircle className="h-5 w-5" strokeWidth={pathname === "/whatsapp" ? 2.4 : 1.8} />
+            <span className="absolute -top-0.5 -right-1 h-2 w-2 rounded-full bg-rose-500 ring-2 ring-white" />
+          </span>
+          <span>Chat WA</span>
+        </Link>
+
+        <Link
+          href="/langganan"
+          className={`flex min-w-[56px] flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold transition active:scale-90 ${
+            pathname === "/langganan" ? "text-[#00B14F]" : "text-[#6B7280]"
+          }`}
+        >
+          {pathname === "/langganan" ? (
+            <User className="h-5 w-5" strokeWidth={2.4} />
+          ) : (
+            <ShoppingBag className="h-5 w-5" strokeWidth={1.8} />
+          )}
+          <span>Paket</span>
+        </Link>
       </nav>
 
       <PwaInstallBanner />
