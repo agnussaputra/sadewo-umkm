@@ -91,3 +91,5 @@ export async function getActiveStore(storeId: string) {
   );
   return res.rows[0] || null;
 }
+
+export const getAuthUser = getSession;

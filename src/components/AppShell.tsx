@@ -6,26 +6,27 @@ import { usePathname, useRouter } from "next/navigation";
 import {
   LayoutDashboard,
   Sparkles,
-  Package,
+  Camera,
   MessageCircle,
-  CreditCard,
   Settings,
   LogOut,
   Zap,
   Bot,
+  CreditCard,
   ChevronRight,
 } from "lucide-react";
 import { useSadewoStore } from "@/store/useSadewoStore";
 import SadewoCopilot from "@/components/SadewoCopilot";
+import PwaInstallBanner from "@/components/PwaInstallBanner";
 
 const NAV_ITEMS = [
   { href: "/dashboard", label: "Beranda", fullLabel: "Beranda Toko", icon: LayoutDashboard },
-  { href: "/ai-center", label: "Pusat AI", fullLabel: "Pusat AI SADEWO", icon: Bot },
-  { href: "/studio-iklan", label: "Poster AI", fullLabel: "Studio Poster AI", icon: Sparkles },
-  { href: "/stok-prediksi", label: "Stok", fullLabel: "Stok & Prediksi", icon: Package },
-  { href: "/whatsapp", label: "WA Bot", fullLabel: "Promo & Bot WA", icon: MessageCircle },
+  { href: "/stok-prediksi", label: "Foto Nota", fullLabel: "Foto Nota & Stok", icon: Camera },
+  { href: "/studio-iklan", label: "Poster AI", fullLabel: "Poster AI (Nano Banana)", icon: Sparkles },
+  { href: "/whatsapp", label: "WA & Promo", fullLabel: "Promo & Balas WA", icon: MessageCircle },
+  { href: "/pengaturan", label: "Toko", fullLabel: "Profil & Jenis UMKM", icon: Settings },
+  { href: "/ai-center", label: "Pusat AI", fullLabel: "Asisten Pintar AI", icon: Bot },
   { href: "/langganan", label: "Paket", fullLabel: "Paket & Token", icon: CreditCard },
-  { href: "/pengaturan", label: "Toko", fullLabel: "Pengaturan Toko", icon: Settings },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -58,7 +59,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
 
   return (
     <div className="min-h-screen bg-[#F8FAFC] text-slate-900 md:flex">
-      {/* Sidebar Desktop — Clean White Elevated */}
+      {/* Sidebar Desktop — Clean, Uncluttered, Friendly */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-200/80 bg-white p-4 md:flex">
         <div>
           <Link href="/dashboard" className="flex items-center gap-3 rounded-2xl px-2 py-2">
@@ -69,7 +70,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <div className="flex items-center gap-1.5">
                 <p className="text-base font-extrabold tracking-tight text-slate-900">SADEWO</p>
                 <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                  AI
+                  UMKM AI
                 </span>
               </div>
               <p className="truncate text-xs text-slate-500">{store?.name || "Memuat toko..."}</p>
@@ -109,14 +110,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               </span>
               <span className="inline-flex items-center gap-1 font-extrabold text-slate-900">
                 <Zap className="h-3.5 w-3.5 text-emerald-600" />
-                {store?.ai_token_balance ?? 0} Token
+                {store?.ai_token_balance ?? 0} Kuota
               </span>
             </div>
             <Link
               href="/langganan"
               className="mt-2.5 block rounded-xl bg-emerald-600 py-2 text-center text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700"
             >
-              Upgrade / Isi Token
+              Isi Kuota AI
             </Link>
           </div>
 
@@ -126,15 +127,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
           >
             <LogOut className="h-4 w-4" />
-            <span className="truncate">Keluar ({user?.name || "Owner"})</span>
+            <span className="truncate">Keluar ({user?.name || "Pemilik"})</span>
           </button>
         </div>
       </aside>
 
       {/* Main Wrapper */}
       <div className="flex-1 pb-24 md:pb-10">
-        {/* Sticky Mobile Header — Glassmorphic Clean White */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200/80 bg-white/90 px-4 py-3 backdrop-blur-md md:hidden">
+        {/* Sticky Mobile Header */}
+        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-md md:hidden">
           <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
             <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-sm font-extrabold text-white">
               S
@@ -143,8 +144,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               <p className="truncate text-sm font-extrabold leading-none text-slate-900">
                 {store?.name || "SADEWO AI"}
               </p>
-              <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700">
-                {store?.category || "UMKM"} • Paket {store?.subscription_plan || "free"}
+              <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 truncate">
+                {store?.category || "UMKM"}
               </p>
             </div>
           </Link>
@@ -155,13 +156,6 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
               className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 border border-emerald-200/60"
             >
               <Zap className="h-3 w-3" /> {store?.ai_token_balance ?? 0}
-            </Link>
-            <Link
-              href="/pengaturan"
-              className="rounded-xl border border-slate-200 bg-white p-1.5 text-slate-600"
-              aria-label="Pengaturan"
-            >
-              <Settings className="h-4 w-4" />
             </Link>
             <button
               onClick={handleLogout}
@@ -176,7 +170,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto max-w-6xl px-4 py-5 sm:px-8 sm:py-8">{children}</main>
       </div>
 
-      {/* Bottom Tab Navigation khusus HP (5 menu inti) */}
+      {/* Bottom Tab Navigation HP — 5 Menu Paling Penting buat UMKM */}
       <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200/90 bg-white/95 px-2 py-1.5 backdrop-blur-md md:hidden">
         <div className="grid grid-cols-5 gap-1">
           {NAV_ITEMS.slice(0, 5).map((item) => {
@@ -198,6 +192,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </div>
       </nav>
 
+      <PwaInstallBanner />
       <SadewoCopilot />
     </div>
   );

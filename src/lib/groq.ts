@@ -8,7 +8,8 @@ export interface GeneratedPromoResult {
   aiEngine?: string;
 }
 
-const GROQ_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_CHAT_URL = "https://api.groq.com/openai/v1/chat/completions";
+const GROQ_AUDIO_URL = "https://api.groq.com/openai/v1/audio/transcriptions";
 
 export function isGroqConfigured(): boolean {
   const apiKey = process.env.GROQ_API_KEY || "";
@@ -26,13 +27,15 @@ export async function callGroqChatWithMeta(
 
   const apiKey = process.env.GROQ_API_KEY!;
   const primaryModel = process.env.GROQ_MODEL || "openai/gpt-oss-120b";
-  const candidateModels = Array.from(new Set([primaryModel, "llama-3.3-70b-versatile", "llama-3.1-8b-instant"]));
+  const candidateModels = Array.from(
+    new Set([primaryModel, "llama-3.3-70b-versatile", "openai/gpt-oss-20b", "llama-3.1-8b-instant"])
+  );
 
   for (const model of candidateModels) {
     const body: Record<string, unknown> = {
       model,
       temperature: 0.7,
-      max_tokens: 1100,
+      max_tokens: 1300,
       messages: [
         { role: "system", content: systemPrompt },
         { role: "user", content: userPrompt },
@@ -44,7 +47,7 @@ export async function callGroqChatWithMeta(
     }
 
     try {
-      const res = await fetch(GROQ_URL, {
+      const res = await fetch(GROQ_CHAT_URL, {
         method: "POST",
         headers: {
           "Content-Type": "application/json",
@@ -80,6 +83,120 @@ export async function callGroqChat(
   return text;
 }
 
+export async function callGroqVisionWithMeta(
+  systemPrompt: string,
+  userPrompt: string,
+  imageDataUrl: string,
+  jsonMode = false
+): Promise<{ text: string | null; modelUsed: string | null }> {
+  if (!isGroqConfigured()) {
+    return { text: null, modelUsed: null };
+  }
+
+  const apiKey = process.env.GROQ_API_KEY!;
+  const visionModels = Array.from(
+    new Set([
+      process.env.GROQ_VISION_MODEL || "qwen/qwen3.8-27b",
+      "meta-llama/llama-4-scout-17b-16e-instruct",
+      "llama-3.2-11b-vision-preview",
+    ])
+  );
+
+  for (const model of visionModels) {
+    const body: Record<string, unknown> = {
+      model,
+      temperature: 0.3,
+      max_tokens: 1400,
+      messages: [
+        { role: "system", content: systemPrompt },
+        {
+          role: "user",
+          content: [
+            { type: "text", text: userPrompt },
+            { type: "image_url", image_url: { url: imageDataUrl } },
+          ],
+        },
+      ],
+    };
+
+    if (jsonMode) {
+      body.response_format = { type: "json_object" };
+    }
+
+    try {
+      const res = await fetch(GROQ_CHAT_URL, {
+        method: "POST",
+        headers: {
+          "Content-Type": "application/json",
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: JSON.stringify(body),
+      });
+
+      if (!res.ok) {
+        console.error(`Groq Vision error (${model}):`, res.status);
+        continue;
+      }
+
+      const data = await res.json();
+      const content = data?.choices?.[0]?.message?.content?.trim() || null;
+      if (content) {
+        return { text: content, modelUsed: model };
+      }
+    } catch (err) {
+      console.error(`Groq Vision fetch error (${model}):`, err);
+    }
+  }
+
+  return { text: null, modelUsed: null };
+}
+
+export async function callGroqWhisper(
+  audioBuffer: ArrayBuffer,
+  filename = "voice.webm",
+  mimeType = "audio/webm"
+): Promise<{ transcript: string | null; modelUsed: string | null }> {
+  if (!isGroqConfigured()) {
+    return { transcript: null, modelUsed: null };
+  }
+
+  const apiKey = process.env.GROQ_API_KEY!;
+  const models = ["whisper-large-v3-turbo", "whisper-large-v3"];
+
+  for (const model of models) {
+    try {
+      const form = new FormData();
+      const blob = new Blob([audioBuffer], { type: mimeType });
+      form.append("file", blob, filename);
+      form.append("model", model);
+      form.append("language", "id");
+      form.append("response_format", "json");
+
+      const res = await fetch(GROQ_AUDIO_URL, {
+        method: "POST",
+        headers: {
+          Authorization: `Bearer ${apiKey}`,
+        },
+        body: form,
+      });
+
+      if (!res.ok) {
+        console.error(`Groq Whisper error (${model}):`, res.status);
+        continue;
+      }
+
+      const data = await res.json();
+      if (data?.text) {
+        return { transcript: String(data.text).trim(), modelUsed: model };
+      }
+    } catch (err) {
+      console.error(`Groq Whisper fetch error (${model}):`, err);
+    }
+  }
+
+  return { transcript: null, modelUsed: null };
+}
+
 export async function generatePromoContent(params: {
   storeName: string;
   productName: string;
@@ -106,7 +223,9 @@ Catatan promo: ${params.promoNote || "Promo spesial hari ini, stok terbatas"}`;
       const parsed = JSON.parse(raw);
       return {
         headline: String(parsed.headline || `${params.productName} Favorit Hari Ini!`),
-        subheadline: String(parsed.subheadline || `Cuma Rp${params.price.toLocaleString("id-ID")} di ${params.storeName}`),
+        subheadline: String(
+          parsed.subheadline || `Cuma Rp${params.price.toLocaleString("id-ID")} di ${params.storeName}`
+        ),
         cta: String(parsed.cta || "Pesan Sekarang via WA"),
         caption: String(parsed.caption || ""),
         hashtags: String(parsed.hashtags || "#UMKMIndonesia #PromoHariIni #Sadewo"),

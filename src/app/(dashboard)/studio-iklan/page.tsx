@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useRef, useState } from "react";
+import { useEffect, useState } from "react";
 import {
   Sparkles,
   Copy,
@@ -12,9 +12,15 @@ import {
   CalendarDays,
   Wand2,
   Image as ImageIcon,
+  Clapperboard,
+  Share2,
+  X,
+  Camera,
+  RefreshCw,
 } from "lucide-react";
 import { useSadewoStore } from "@/store/useSadewoStore";
 import { formatRupiah } from "@/lib/format";
+import VoiceMicButton from "@/components/VoiceMicButton";
 
 interface ProductOption {
   id: string;
@@ -44,125 +50,67 @@ interface AutopilotDay {
   hashtags?: string;
 }
 
-const POSTER_TEMPLATES = {
-  emerald_saas: {
-    label: "Emerald Modern",
-    bgStart: "#0F172A",
-    bgEnd: "#064E3B",
-    cardBg: "rgba(255,255,255,0.08)",
-    text: "#FFFFFF",
-    subtext: "#CBD5E1",
-    accent: "#10B981",
-    accentText: "#022C22",
-    badgeBg: "#F59E0B",
-    badgeText: "#1E293B",
-  },
-  clean_studio: {
-    label: "Clean Studio White",
-    bgStart: "#FFFFFF",
-    bgEnd: "#F1F5F9",
-    cardBg: "#FFFFFF",
-    text: "#0F172A",
-    subtext: "#475569",
-    accent: "#059669",
-    accentText: "#FFFFFF",
-    badgeBg: "#0F172A",
-    badgeText: "#FFFFFF",
-  },
-  midnight_gold: {
-    label: "Midnight Luxury",
-    bgStart: "#09090B",
-    bgEnd: "#1E293B",
-    cardBg: "rgba(255,255,255,0.06)",
-    text: "#F8FAFC",
-    subtext: "#94A3B8",
-    accent: "#F59E0B",
-    accentText: "#09090B",
-    badgeBg: "#F59E0B",
-    badgeText: "#09090B",
-  },
-  sunset_promo: {
-    label: "Flash Sale Sunset",
-    bgStart: "#7C2D12",
-    bgEnd: "#EA580C",
-    cardBg: "rgba(255,255,255,0.12)",
-    text: "#FFFFFF",
-    subtext: "#FFEDD5",
-    accent: "#FDE047",
-    accentText: "#431407",
-    badgeBg: "#FFFFFF",
-    badgeText: "#9A3412",
-  },
-  indigo_tech: {
-    label: "Royal Indigo",
-    bgStart: "#1E1B4B",
-    bgEnd: "#312E81",
-    cardBg: "rgba(255,255,255,0.08)",
-    text: "#FFFFFF",
-    subtext: "#C7D2FE",
-    accent: "#38BDF8",
-    accentText: "#082F49",
-    badgeBg: "#F43F5E",
-    badgeText: "#FFFFFF",
-  },
-};
+interface VideoScript {
+  hook_text: string;
+  backsound_tip: string;
+  scenes: { time: string; shot: string; overlay_text: string; voiceover: string }[];
+}
+
+const AI_POSTER_STYLES = [
+  { key: "cafe_editorial", label: "Editorial Kafe Hangat", desc: "Estetik & premium" },
+  { key: "flash_sale_bold", label: "Flash Sale Nendang", desc: "Diskon mencolok" },
+  { key: "luxury_minimal", label: "Mewah Minimalis", desc: "Gelap & elegan" },
+  { key: "street_food_vibrant", label: "Kuliner Menggugah", desc: "Segar & hidup" },
+  { key: "pastel_aesthetic", label: "Pastel Kekinian", desc: "Gaya Gen-Z IG" },
+];
+
+const ASPECT_RATIOS: { key: "4:5" | "9:16" | "1:1"; label: string; sub: string }[] = [
+  { key: "4:5", label: "4:5", sub: "IG Feed" },
+  { key: "9:16", label: "9:16", sub: "Story / TikTok / WA" },
+  { key: "1:1", label: "1:1", sub: "Square" },
+];
 
 export default function StudioIklanPage() {
   const { store, updateTokenBalance } = useSadewoStore();
   const [products, setProducts] = useState<ProductOption[]>([]);
   const [history, setHistory] = useState<GeneratedItem[]>([]);
 
+  // Core poster inputs
   const [productId, setProductId] = useState("");
   const [productName, setProductName] = useState("");
   const [price, setPrice] = useState("25000");
-  const [promoBadge, setPromoBadge] = useState("BEST SELLER • PROMO HARI INI");
+  const [headline, setHeadline] = useState("Nikmati Kesegaran Hari Ini!");
+  const [promoBadge, setPromoBadge] = useState("PROMO SPESIAL • DISKON 20%");
+  const [promoNote, setPromoNote] = useState("Beli 2 lebih hemat, fresh dibuat setiap hari");
   const [platform, setPlatform] = useState<"instagram" | "tiktok" | "whatsapp">("instagram");
-  const [posterRatio, setPosterRatio] = useState<"4:5" | "9:16">("4:5");
-  const [template, setTemplate] = useState<keyof typeof POSTER_TEMPLATES>("emerald_saas");
-  const [promoNote, setPromoNote] = useState("Beli 2 lebih hemat 15%, fresh dibuat setiap hari!");
-  const [photoPreview, setPhotoPreview] = useState<string | null>(null);
+  const [aspectRatio, setAspectRatio] = useState<"4:5" | "9:16" | "1:1">("4:5");
+  const [aiPosterStyle, setAiPosterStyle] = useState("cafe_editorial");
+  const [customInstruction, setCustomInstruction] = useState(
+    "Buat poster iklan kelas agensi dengan tipografi tegas, pencahayaan studio dramatis, dan harga yang langsung terlihat jelas"
+  );
 
+  // Optional real product photo for Nano Banana Image-to-Poster compositing
+  const [referencePhoto, setReferencePhoto] = useState<string | null>(null);
+
+  // Final AI-generated poster output (100% rendered by Nano Banana AI — zero hardcoded template!)
+  const [posterImageUrl, setPosterImageUrl] = useState<string | null>(null);
+  const [posterEngine, setPosterEngine] = useState("");
+  const [posterHint, setPosterHint] = useState("");
+  const [posterPromptUsed, setPosterPromptUsed] = useState("");
+  const [posterLoading, setPosterLoading] = useState(false);
+
+  // Caption, Video Script & Autopilot
   const [result, setResult] = useState<GeneratedItem | null>(null);
   const [bestTime, setBestTime] = useState("");
+  const [captionLoading, setCaptionLoading] = useState(false);
+  const [videoScript, setVideoScript] = useState<VideoScript | null>(null);
+  const [videoLoading, setVideoLoading] = useState(false);
   const [autopilotPlan, setAutopilotPlan] = useState<AutopilotDay[]>([]);
   const [autopilotLoading, setAutopilotLoading] = useState(false);
   const [copiedDay, setCopiedDay] = useState<string | null>(null);
-  const [loading, setLoading] = useState(false);
   const [copied, setCopied] = useState(false);
+  const [shareMsg, setShareMsg] = useState("");
   const [error, setError] = useState("");
-  const [magicPrompt, setMagicPrompt] = useState("Buatkan poster promo Jumat Berkah diskon 20% gaya mewah dan modern");
-  const [magicLoading, setMagicLoading] = useState(false);
-  const [magicEngine, setMagicEngine] = useState("");
-
-  async function handleMagicPoster(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    setMagicLoading(true);
-    try {
-      const res = await fetch("/api/ai-promo/magic", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ prompt: magicPrompt }),
-      });
-      const data = await res.json();
-      if (!res.ok) setError(data.error || "Gagal menjalankan AI Magic Poster");
-      else if (data.design) {
-        setProductName(data.design.productName);
-        setPrice(String(data.design.price));
-        setPromoBadge(data.design.promoBadge);
-        setPromoNote(data.design.subheadline);
-        setTemplate(data.design.template);
-        setResult(data.content);
-        setBestTime(data.design.bestPostTime);
-        setMagicEngine(data.aiEngine || "");
-        setHistory((prev) => [data.content, ...prev]);
-        if (typeof data.remainingTokens === "number") updateTokenBalance(data.remainingTokens);
-      }
-    } finally {
-      setMagicLoading(false);
-    }
-  }
-  const canvasRef = useRef<HTMLCanvasElement | null>(null);
 
   useEffect(() => {
     fetch("/api/ai-promo")
@@ -174,6 +122,7 @@ export default function StudioIklanPage() {
           setProductId(d.products[0].id);
           setProductName(d.products[0].name);
           setPrice(String(Math.round(Number(d.products[0].sell_price))));
+          setHeadline(`Promo ${d.products[0].name}`);
         }
       });
   }, []);
@@ -184,15 +133,196 @@ export default function StudioIklanPage() {
     if (found) {
       setProductName(found.name);
       setPrice(String(Math.round(Number(found.sell_price))));
+      setHeadline(`Promo ${found.name}`);
     }
   }
 
-  function handlePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
+  function handleReferencePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
+    if (file.size > 6 * 1024 * 1024) {
+      setError("Ukuran foto maksimal 6 MB agar cepat diproses Nano Banana AI.");
+      return;
+    }
     const reader = new FileReader();
-    reader.onload = () => setPhotoPreview(String(reader.result));
+    reader.onload = () => {
+      setReferencePhoto(String(reader.result));
+      setError("");
+    };
     reader.readAsDataURL(file);
+  }
+
+  async function handleGenerateFullPoster(e?: React.FormEvent) {
+    if (e) e.preventDefault();
+    if (!productName.trim() && !customInstruction.trim()) {
+      setError("Isi nama produk atau instruksi poster AI terlebih dahulu.");
+      return;
+    }
+    setError("");
+    setPosterHint("");
+    setPosterLoading(true);
+    try {
+      // 1. Generate complete finished poster image directly via Nano Banana AI
+      const visualPromise = fetch("/api/ai-promo/generate-visual", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productName: productName.trim(),
+          headline: headline.trim(),
+          price: Number(price || 0),
+          promoBadge: promoBadge.trim(),
+          promoNote: promoNote.trim(),
+          style: aiPosterStyle,
+          aspectRatio,
+          customInstruction: customInstruction.trim(),
+          referenceImageDataUrl: referencePhoto || "",
+        }),
+      });
+
+      // 2. Simultaneously generate matching caption + hashtags
+      const captionPromise = fetch("/api/ai-promo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product_id: productId || null,
+          product_name: productName.trim() || "Produk Unggulan",
+          price: Number(price || 0),
+          platform,
+          promo_note: promoNote.trim() || customInstruction.trim(),
+          tone: "Menarik, modern, dan persuasif",
+          poster_theme: aiPosterStyle,
+        }),
+      });
+
+      const [visRes, capRes] = await Promise.all([visualPromise, captionPromise]);
+      const visData = await visRes.json();
+      const capData = await capRes.json();
+
+      if (!visRes.ok) {
+        setError(visData.error || "Gagal membuat poster AI");
+      } else if (visData.imageDataUrl) {
+        setPosterImageUrl(visData.imageDataUrl);
+        setPosterEngine(visData.imageEngine || "Nano Banana AI");
+        setPosterPromptUsed(visData.artDirectionPrompt || "");
+        if (visData.setupHint) setPosterHint(visData.setupHint);
+      }
+
+      if (capRes.ok && capData.content) {
+        setResult(capData.content);
+        setBestTime(capData.best_post_time || "11:30 WIB");
+        setHistory((prev) => [capData.content, ...prev]);
+        if (typeof capData.remainingTokens === "number") {
+          updateTokenBalance(capData.remainingTokens);
+        }
+      }
+    } catch {
+      setError("Gagal terhubung ke server AI. Coba lagi beberapa saat.");
+    } finally {
+      setPosterLoading(false);
+    }
+  }
+
+  async function handleGenerateCaptionOnly() {
+    setError("");
+    setCaptionLoading(true);
+    try {
+      const res = await fetch("/api/ai-promo", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          product_id: productId || null,
+          product_name: productName || "Produk Unggulan",
+          price: Number(price || 0),
+          platform,
+          promo_note: promoNote,
+          tone: "Menarik, modern, dan persuasif",
+          poster_theme: aiPosterStyle,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || "Gagal membuat caption AI");
+      else {
+        setResult(data.content);
+        setBestTime(data.best_post_time || "11:30 WIB");
+        setHistory((prev) => [data.content, ...prev]);
+        if (typeof data.remainingTokens === "number") updateTokenBalance(data.remainingTokens);
+      }
+    } finally {
+      setCaptionLoading(false);
+    }
+  }
+
+  function handleDownloadPoster() {
+    if (!posterImageUrl) return;
+    const isSvg = posterImageUrl.startsWith("data:image/svg");
+    const isJpeg = posterImageUrl.startsWith("data:image/jpeg");
+    const ext = isSvg ? "svg" : isJpeg ? "jpg" : "png";
+    const link = document.createElement("a");
+    link.href = posterImageUrl;
+    link.download = `sadewo-nanobanana-${(productName || "poster")
+      .toLowerCase()
+      .replace(/[^a-z0-9]+/g, "-")}.${ext}`;
+    link.click();
+  }
+
+  async function handleSharePoster() {
+    if (!posterImageUrl) return;
+    const shareText = result
+      ? `${result.generated_caption}\n\n${result.generated_hashtags || ""}`
+      : `${headline} — ${productName} hanya ${formatRupiah(Number(price || 0))} di ${store?.name || "Toko Kami"}!`;
+
+    try {
+      if (navigator.share) {
+        const res = await fetch(posterImageUrl);
+        const blob = await res.blob();
+        const file = new File([blob], "poster-sadewo-ai.png", {
+          type: blob.type || "image/png",
+        });
+        if (navigator.canShare && navigator.canShare({ files: [file] })) {
+          await navigator.share({
+            title: headline || productName,
+            text: shareText,
+            files: [file],
+          });
+          return;
+        }
+        await navigator.share({ title: headline || productName, text: shareText });
+        return;
+      }
+    } catch {
+      // User cancelled share or browser fallback
+    }
+    navigator.clipboard.writeText(shareText);
+    setShareMsg("Caption disalin! Klik Unduh Poster untuk upload ke IG/WA.");
+    setTimeout(() => setShareMsg(""), 3000);
+  }
+
+  function handleCopyCaption() {
+    if (!result) return;
+    navigator.clipboard.writeText(`${result.generated_caption}\n\n${result.generated_hashtags || ""}`);
+    setCopied(true);
+    setTimeout(() => setCopied(false), 2000);
+  }
+
+  async function handleGenerateVideoScript() {
+    setError("");
+    setVideoLoading(true);
+    try {
+      const res = await fetch("/api/ai-promo/video-script", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          productName: productName || "Produk Unggulan",
+          price: Number(price || 20000),
+          promoNote,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || "Gagal membuat naskah video");
+      else setVideoScript(data.script || null);
+    } finally {
+      setVideoLoading(false);
+    }
   }
 
   async function handleAutopilot7Days() {
@@ -211,536 +341,560 @@ export default function StudioIklanPage() {
     }
   }
 
-  async function handleGenerate(e: React.FormEvent) {
-    e.preventDefault();
-    setError("");
-    setLoading(true);
-    try {
-      const res = await fetch("/api/ai-promo", {
-        method: "POST",
-        headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({
-          product_id: productId || null,
-          product_name: productName,
-          price: Number(price),
-          platform,
-          promo_note: promoNote,
-          tone: "Menarik, modern, dan persuasif",
-          poster_theme: "forest_minimal",
-        }),
-      });
-      const data = await res.json();
-      if (!res.ok) setError(data.error || "Gagal membuat iklan AI");
-      else {
-        setResult(data.content);
-        setBestTime(data.best_post_time || "11:30 WIB");
-        setHistory((prev) => [data.content, ...prev]);
-        if (typeof data.remainingTokens === "number") updateTokenBalance(data.remainingTokens);
-      }
-    } catch {
-      setError("Gagal terhubung ke server AI");
-    } finally {
-      setLoading(false);
-    }
-  }
-
-  function handleCopyCaption() {
-    if (!result) return;
-    navigator.clipboard.writeText(`${result.generated_caption}
-
-${result.generated_hashtags || ""}`);
-    setCopied(true);
-    setTimeout(() => setCopied(false), 2000);
-  }
-
-  function drawRoundedRect(ctx: CanvasRenderingContext2D, x: number, y: number, w: number, h: number, r: number) {
-    ctx.beginPath();
-    ctx.moveTo(x + r, y);
-    ctx.lineTo(x + w - r, y);
-    ctx.quadraticCurveTo(x + w, y, x + w, y + r);
-    ctx.lineTo(x + w, y + h - r);
-    ctx.quadraticCurveTo(x + w, y + h, x + w - r, y + h);
-    ctx.lineTo(x + r, y + h);
-    ctx.quadraticCurveTo(x, y + h, x, y + h - r);
-    ctx.lineTo(x, y + r);
-    ctx.quadraticCurveTo(x, y, x + r, y);
-    ctx.closePath();
-  }
-
-  function handleDownloadPoster() {
-    const canvas = canvasRef.current;
-    if (!canvas) return;
-    const ctx = canvas.getContext("2d");
-    if (!ctx) return;
-
-    const pal = POSTER_TEMPLATES[template];
-    const isStory = posterRatio === "9:16";
-    canvas.width = 1080;
-    canvas.height = isStory ? 1920 : 1350;
-
-    // 1. Background Gradient
-    const grad = ctx.createLinearGradient(0, 0, canvas.width, canvas.height);
-    grad.addColorStop(0, pal.bgStart);
-    grad.addColorStop(1, pal.bgEnd);
-    ctx.fillStyle = grad;
-    ctx.fillRect(0, 0, canvas.width, canvas.height);
-
-    // 2. Dekorasi lingkaran glow halus
-    ctx.save();
-    ctx.globalAlpha = 0.12;
-    ctx.fillStyle = pal.accent;
-    ctx.beginPath();
-    ctx.arc(980, 120, 320, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.beginPath();
-    ctx.arc(100, canvas.height - 140, 260, 0, Math.PI * 2);
-    ctx.fill();
-    ctx.restore();
-
-    const drawForeground = () => {
-      // Header Nama Toko
-      ctx.fillStyle = pal.accent;
-      ctx.font = "800 34px sans-serif";
-      ctx.fillText((store?.name || "SADEWO UMKM").toUpperCase(), 76, 106);
-
-      // Promo Badge Pill
-      drawRoundedRect(ctx, 76, 134, 520, 56, 28);
-      ctx.fillStyle = pal.badgeBg;
-      ctx.fill();
-      ctx.fillStyle = pal.badgeText;
-      ctx.font = "800 26px sans-serif";
-      ctx.fillText(promoBadge.slice(0, 30), 104, 171);
-
-      const contentTop = photoPreview ? (isStory ? 1090 : 815) : (isStory ? 440 : 340);
-
-      // Harga Coret & Harga Promo
-      const numPrice = Number(price || 25000);
-      const strikePrice = Math.round((numPrice * 1.2) / 1000) * 1000;
-      ctx.fillStyle = pal.subtext;
-      ctx.font = "600 32px sans-serif";
-      const strikeTxt = formatRupiah(strikePrice);
-      ctx.fillText(strikeTxt, 76, contentTop);
-      const strikeWidth = ctx.measureText(strikeTxt).width;
-      ctx.strokeStyle = pal.subtext;
-      ctx.lineWidth = 3;
-      ctx.beginPath();
-      ctx.moveTo(76, contentTop - 10);
-      ctx.lineTo(76 + strikeWidth, contentTop - 10);
-      ctx.stroke();
-
-      drawRoundedRect(ctx, 76 + strikeWidth + 24, contentTop - 46, 330, 64, 16);
-      ctx.fillStyle = pal.accent;
-      ctx.fill();
-      ctx.fillStyle = pal.accentText;
-      ctx.font = "900 38px sans-serif";
-      ctx.fillText(formatRupiah(numPrice), 76 + strikeWidth + 48, contentTop - 1);
-
-      // Headline Multi-baris
-      ctx.fillStyle = pal.text;
-      ctx.font = "800 72px sans-serif";
-      const headline = result?.poster_headline || productName || "Promo Spesial Hari Ini";
-      const words = headline.split(" ");
-      let line = "";
-      let y = contentTop + 105;
-      for (const w of words) {
-        const test = line + w + " ";
-        if (ctx.measureText(test).width > 920) {
-          ctx.fillText(line.trim(), 76, y);
-          line = w + " ";
-          y += 84;
-        } else {
-          line = test;
-        }
-      }
-      ctx.fillText(line.trim(), 76, y);
-
-      // Subheadline
-      ctx.fillStyle = pal.subtext;
-      ctx.font = "500 34px sans-serif";
-      ctx.fillText((result?.poster_subheadline || promoNote).slice(0, 56), 76, y + 66);
-
-      // CTA Button Pill
-      const ctaY = canvas.height - 210;
-      drawRoundedRect(ctx, 76, ctaY, 928, 108, 28);
-      ctx.fillStyle = pal.accent;
-      ctx.fill();
-      ctx.fillStyle = pal.accentText;
-      ctx.font = "800 40px sans-serif";
-      ctx.fillText(result?.poster_cta || "Pesan Sekarang via WhatsApp →", 120, ctaY + 67);
-
-      // Footer elegan
-      ctx.fillStyle = pal.subtext;
-      ctx.font = "600 24px sans-serif";
-      ctx.fillText(`Dibuat dengan SADEWO AI • ${store?.name || "UMKM Indonesia"}`, 76, canvas.height - 46);
-
-      const link = document.createElement("a");
-      link.download = `SADEWO-Poster-${posterRatio.replace(":", "x")}-${Date.now()}.png`;
-      link.href = canvas.toDataURL("image/png");
-      link.click();
-    };
-
-    if (photoPreview) {
-      const img = new Image();
-      img.onload = () => {
-        const imgX = 76;
-        const imgY = 225;
-        const imgW = 928;
-        const imgH = isStory ? 780 : 520;
-        ctx.save();
-        drawRoundedRect(ctx, imgX, imgY, imgW, imgH, 36);
-        ctx.clip();
-        ctx.drawImage(img, imgX, imgY, imgW, imgH);
-        ctx.restore();
-        drawForeground();
-      };
-      img.src = photoPreview;
-    } else {
-      drawForeground();
-    }
-  }
-
-  const pal = POSTER_TEMPLATES[template];
-  const strikeDisplay = Math.round((Number(price || 25000) * 1.2) / 1000) * 1000;
-
   return (
-    <div className="space-y-6">
-      <div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-          <Wand2 className="h-3.5 w-3.5" /> Pilar 01 • AI Studio Poster & Konten
-        </span>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">Studio Poster & Iklan AI</h1>
-        <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-          Buat poster katalog HD (Feed 4:5 atau Story 9:16), caption siap unggah, dan jadwal promosi 7 hari secara otomatis.
-        </p>
+    <div className="space-y-6 pb-8">
+      {/* Header Banner */}
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white rounded-2xl p-6 shadow-sm">
+        <div>
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold mb-2">
+            <Sparkles className="w-3.5 h-3.5" />
+            Nano Banana Full-Poster AI Studio
+          </div>
+          <h1 className="text-2xl font-bold tracking-tight">Studio Poster AI Langsung Jadi</h1>
+          <p className="text-sm text-slate-300 mt-1 max-w-2xl">
+            Bukan tempel teks di template kaku. AI langsung melukis seluruh poster iklan secara utuh
+            (foto produk, pencahayaan, tipografi Indonesia, harga, dan layout) — bisa juga pakai foto produk aslimu!
+          </p>
+        </div>
+        <button
+          type="button"
+          onClick={handleAutopilot7Days}
+          disabled={autopilotLoading}
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition shrink-0 disabled:opacity-60"
+        >
+          {autopilotLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CalendarDays className="w-4 h-4" />}
+          Autopilot Jadwal 7 Hari
+        </button>
       </div>
 
-      {/* AI MAGIC POSTER 1-KALIMAT (TIDAK PERLU ISI FORM MANUAL!) */}
-      <form onSubmit={handleMagicPoster} className="rounded-3xl border-2 border-emerald-500/30 bg-white p-5 shadow-sm sm:p-6">
-        <div className="flex flex-wrap items-center justify-between gap-2">
-          <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-extrabold text-emerald-700">
-              <Sparkles className="h-3.5 w-3.5" /> AI MAGIC POSTER • CUKUP 1 KALIMAT
-            </span>
-            <h2 className="mt-2 text-lg font-extrabold text-slate-900">
-              Malas Isi Form? Cukup Ceritakan Poster yang Kamu Mau
-            </h2>
-          </div>
-          {magicEngine && (
-            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{magicEngine}</span>
-          )}
+      {error && (
+        <div className="p-3.5 rounded-xl bg-red-50 border border-red-200 text-red-700 text-sm">
+          {error}
         </div>
-        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
-          <input
-            value={magicPrompt}
-            onChange={(e) => setMagicPrompt(e.target.value)}
-            placeholder="Contoh: Bikin poster promo flash sale weekend buat kopi susu, tema gelap mewah..."
-            className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs sm:text-sm outline-none focus:border-emerald-500 focus:bg-white"
-          />
+      )}
+
+      {/* Main 2-Column Nano Banana Studio */}
+      <div className="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+        {/* Left: Controls */}
+        <form
+          onSubmit={handleGenerateFullPoster}
+          className="lg:col-span-6 bg-white rounded-2xl border border-slate-200 p-5 space-y-4 shadow-sm"
+        >
+          <div className="flex items-center justify-between">
+            <h2 className="font-bold text-slate-900 flex items-center gap-2">
+              <Wand2 className="w-4 h-4 text-emerald-600" />
+              Instruksi Poster AI
+            </h2>
+            <VoiceMicButton
+              onTranscript={(txt) => setCustomInstruction(txt)}
+              label="Bicara Ide Poster"
+            />
+          </div>
+
+          {/* Product picker + Price */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Pilih Produk Toko
+              </label>
+              <select
+                value={productId}
+                onChange={(e) => handleSelectProduct(e.target.value)}
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm bg-slate-50 focus:bg-white focus:border-emerald-500 outline-none"
+              >
+                <option value="">-- Ketik Manual --</option>
+                {products.map((p) => (
+                  <option key={p.id} value={p.id}>
+                    {p.name} ({formatRupiah(Number(p.sell_price))})
+                  </option>
+                ))}
+              </select>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Harga di Poster (Rp)
+              </label>
+              <input
+                type="number"
+                value={price}
+                onChange={(e) => setPrice(e.target.value)}
+                placeholder="25000"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-emerald-500 outline-none"
+              />
+            </div>
+          </div>
+
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Nama Produk
+              </label>
+              <input
+                type="text"
+                value={productName}
+                onChange={(e) => setProductName(e.target.value)}
+                placeholder="Contoh: Es Kopi Susu Gula Aren"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-emerald-500 outline-none"
+              />
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1">
+                Label / Badge Promo
+              </label>
+              <input
+                type="text"
+                value={promoBadge}
+                onChange={(e) => setPromoBadge(e.target.value)}
+                placeholder="PROMO JUMAT BERKAH"
+                className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-emerald-500 outline-none"
+              />
+            </div>
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">
+              Judul Utama (Headline Poster)
+            </label>
+            <input
+              type="text"
+              value={headline}
+              onChange={(e) => setHeadline(e.target.value)}
+              placeholder="Ngopi Enak Gak Bikin Kantong Bolong!"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-emerald-500 outline-none"
+            />
+          </div>
+
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">
+              Info Singkat / Promo Tambahan
+            </label>
+            <input
+              type="text"
+              value={promoNote}
+              onChange={(e) => setPromoNote(e.target.value)}
+              placeholder="Beli 2 gratis 1, berlaku khusus hari ini!"
+              className="w-full rounded-xl border border-slate-200 px-3 py-2.5 text-sm focus:border-emerald-500 outline-none"
+            />
+          </div>
+
+          {/* Custom Creative Direction */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-1">
+              Arahan Gaya Visual Bebas (Ala Nano Banana)
+            </label>
+            <textarea
+              rows={2}
+              value={customInstruction}
+              onChange={(e) => setCustomInstruction(e.target.value)}
+              placeholder="Contoh: Gaya iklan kafe kekinian, ada cipratan es batu segar, nuansa hangat sore hari..."
+              className="w-full rounded-xl border border-slate-200 px-3 py-2 text-sm focus:border-emerald-500 outline-none"
+            />
+          </div>
+
+          {/* Optional Reference Product Photo (Image-to-Poster) */}
+          <div className="rounded-xl border border-dashed border-slate-300 bg-slate-50 p-3.5">
+            <div className="flex items-center justify-between gap-3">
+              <div className="flex items-center gap-2.5">
+                <div className="w-9 h-9 rounded-lg bg-emerald-100 text-emerald-700 flex items-center justify-center shrink-0">
+                  <Camera className="w-4 h-4" />
+                </div>
+                <div>
+                  <p className="text-xs font-bold text-slate-800">
+                    Foto Produk Asli (Opsional — Mode Nano Banana)
+                  </p>
+                  <p className="text-[11px] text-slate-500">
+                    Upload foto HP produkmu, AI akan menyulapnya jadi poster iklan jadi!
+                  </p>
+                </div>
+              </div>
+              <label className="cursor-pointer inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-white border border-slate-200 hover:border-emerald-500 text-xs font-semibold text-slate-700 shrink-0">
+                <Upload className="w-3.5 h-3.5" />
+                {referencePhoto ? "Ganti" : "Upload"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  onChange={handleReferencePhotoUpload}
+                  className="hidden"
+                />
+              </label>
+            </div>
+            {referencePhoto && (
+              <div className="mt-3 flex items-center gap-3 bg-white p-2 rounded-lg border border-slate-200">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img
+                  src={referencePhoto}
+                  alt="Referensi produk"
+                  className="w-12 h-12 rounded-md object-cover border border-slate-100"
+                />
+                <div className="flex-1 min-w-0">
+                  <p className="text-xs font-semibold text-emerald-700">
+                    Foto produk asli siap digabung AI
+                  </p>
+                  <p className="text-[11px] text-slate-500 truncate">
+                    Nano Banana akan mempertahankan bentuk asli produkmu
+                  </p>
+                </div>
+                <button
+                  type="button"
+                  onClick={() => setReferencePhoto(null)}
+                  className="p-1.5 rounded-lg text-slate-400 hover:text-red-600 hover:bg-red-50"
+                  title="Hapus foto referensi"
+                >
+                  <X className="w-4 h-4" />
+                </button>
+              </div>
+            )}
+          </div>
+
+          {/* Style Pills */}
+          <div>
+            <label className="block text-xs font-semibold text-slate-600 mb-2">
+              Gaya Desain Poster AI
+            </label>
+            <div className="grid grid-cols-2 sm:grid-cols-3 gap-2">
+              {AI_POSTER_STYLES.map((st) => (
+                <button
+                  key={st.key}
+                  type="button"
+                  onClick={() => setAiPosterStyle(st.key)}
+                  className={`text-left px-3 py-2 rounded-xl border text-xs transition ${
+                    aiPosterStyle === st.key
+                      ? "border-emerald-600 bg-emerald-50 text-emerald-900 font-semibold"
+                      : "border-slate-200 bg-white text-slate-700 hover:border-slate-300"
+                  }`}
+                >
+                  <div className="truncate">{st.label}</div>
+                  <div className="text-[10px] text-slate-500 font-normal">{st.desc}</div>
+                </button>
+              ))}
+            </div>
+          </div>
+
+          {/* Aspect Ratio + Platform */}
+          <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                Ukuran Poster
+              </label>
+              <div className="grid grid-cols-3 gap-1.5">
+                {ASPECT_RATIOS.map((r) => (
+                  <button
+                    key={r.key}
+                    type="button"
+                    onClick={() => setAspectRatio(r.key)}
+                    className={`py-2 px-2 rounded-xl border text-center transition ${
+                      aspectRatio === r.key
+                        ? "border-slate-900 bg-slate-900 text-white"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    <div className="text-xs font-bold">{r.label}</div>
+                    <div className="text-[10px] opacity-80">{r.sub}</div>
+                  </button>
+                ))}
+              </div>
+            </div>
+            <div>
+              <label className="block text-xs font-semibold text-slate-600 mb-1.5">
+                Target Caption
+              </label>
+              <div className="grid grid-cols-3 gap-1.5">
+                {(["instagram", "tiktok", "whatsapp"] as const).map((pl) => (
+                  <button
+                    key={pl}
+                    type="button"
+                    onClick={() => setPlatform(pl)}
+                    className={`py-2.5 px-2 rounded-xl border text-xs font-semibold capitalize transition ${
+                      platform === pl
+                        ? "border-emerald-600 bg-emerald-600 text-white"
+                        : "border-slate-200 bg-white text-slate-700 hover:bg-slate-50"
+                    }`}
+                  >
+                    {pl}
+                  </button>
+                ))}
+              </div>
+            </div>
+          </div>
+
+          {/* Primary CTA */}
           <button
             type="submit"
-            disabled={magicLoading}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-xs font-extrabold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-60"
+            disabled={posterLoading}
+            className="w-full py-3.5 px-5 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white font-bold text-sm shadow-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
           >
-            {magicLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Wand2 className="h-4 w-4" />}
-            Buatkan Otomatis (−1 Token)
+            {posterLoading ? (
+              <>
+                <Loader2 className="w-4 h-4 animate-spin" />
+                Nano Banana AI sedang melukis poster jadimu...
+              </>
+            ) : (
+              <>
+                <Sparkles className="w-4 h-4" />
+                Buat Poster Jadi dengan AI (Nano Banana)
+              </>
+            )}
           </button>
-        </div>
-      </form>
+        </form>
 
-      {/* AI Autopilot 7 Hari */}
-      <div className="rounded-3xl bg-gradient-to-r from-slate-900 via-slate-900 to-emerald-950 p-5 text-white shadow-sm sm:p-6">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        {/* Right: Pure Finished AI Poster Preview & Share */}
+        <div className="lg:col-span-6 space-y-4">
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm">
+            <div className="flex items-center justify-between gap-2 mb-3">
+              <div>
+                <h2 className="font-bold text-slate-900 flex items-center gap-2">
+                  <ImageIcon className="w-4 h-4 text-emerald-600" />
+                  Hasil Poster Jadi AI
+                </h2>
+                {posterEngine && (
+                  <p className="text-[11px] text-emerald-700 font-medium mt-0.5">
+                    Engine: {posterEngine}
+                  </p>
+                )}
+              </div>
+              {posterImageUrl && (
+                <button
+                  type="button"
+                  onClick={() => handleGenerateFullPoster()}
+                  disabled={posterLoading}
+                  className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"
+                >
+                  <RefreshCw className={`w-3.5 h-3.5 ${posterLoading ? "animate-spin" : ""}`} />
+                  Variasi Lain
+                </button>
+              )}
+            </div>
+
+            {posterHint && (
+              <div className="mb-3 p-3 rounded-xl bg-amber-50 border border-amber-200 text-amber-900 text-xs leading-relaxed">
+                <strong>Info Aktivasi Nano Banana:</strong> {posterHint}
+              </div>
+            )}
+
+            {/* Pure AI Poster Stage */}
+            <div className="rounded-2xl bg-slate-950/5 border border-slate-200 overflow-hidden flex items-center justify-center min-h-[420px] relative">
+              {posterLoading ? (
+                <div className="text-center p-8 space-y-3">
+                  <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">
+                    <Loader2 className="w-6 h-6 animate-spin" />
+                  </div>
+                  <p className="text-sm font-bold text-slate-800">
+                    AI sedang merancang poster iklan utuh...
+                  </p>
+                  <p className="text-xs text-slate-500 max-w-xs mx-auto">
+                    Menyusun pencahayaan produk, komposisi warna, tipografi headline, dan badge harga secara otomatis.
+                  </p>
+                </div>
+              ) : posterImageUrl ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img
+                  src={posterImageUrl}
+                  alt="Poster Iklan AI SADEWO"
+                  className="w-full h-auto max-h-[620px] object-contain"
+                />
+              ) : (
+                <div className="text-center p-8 space-y-3 max-w-sm">
+                  <div className="w-14 h-14 rounded-2xl bg-emerald-50 text-emerald-600 flex items-center justify-center mx-auto">
+                    <Sparkles className="w-7 h-7" />
+                  </div>
+                  <h3 className="font-bold text-slate-900 text-base">
+                    Poster 100% Dikerjakan AI
+                  </h3>
+                  <p className="text-xs text-slate-500 leading-relaxed">
+                    Pilih produk di sebelah kiri (atau upload foto asli dari HP), lalu klik{" "}
+                    <strong>Buat Poster Jadi dengan AI</strong>. Hasilnya langsung berupa gambar poster jadi siap upload tanpa perlu edit manual.
+                  </p>
+                </div>
+              )}
+            </div>
+
+            {/* Action Buttons */}
+            {posterImageUrl && (
+              <div className="mt-4 grid grid-cols-2 gap-2.5">
+                <button
+                  type="button"
+                  onClick={handleDownloadPoster}
+                  className="py-2.5 px-4 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold flex items-center justify-center gap-2 transition"
+                >
+                  <Download className="w-4 h-4" />
+                  Unduh Poster Jadi
+                </button>
+                <button
+                  type="button"
+                  onClick={handleSharePoster}
+                  className="py-2.5 px-4 rounded-xl bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-bold flex items-center justify-center gap-2 transition"
+                >
+                  <Share2 className="w-4 h-4" />
+                  Share ke WA / IG
+                </button>
+              </div>
+            )}
+            {shareMsg && (
+              <p className="mt-2 text-xs text-emerald-700 font-medium text-center">{shareMsg}</p>
+            )}
+            {posterPromptUsed && (
+              <details className="mt-3 text-xs text-slate-500">
+                <summary className="cursor-pointer font-semibold text-slate-600 hover:text-slate-900">
+                  Lihat Arahan Art Director AI
+                </summary>
+                <p className="mt-1.5 p-2.5 rounded-lg bg-slate-50 border border-slate-200 leading-relaxed">
+                  {posterPromptUsed}
+                </p>
+              </details>
+            )}
+          </div>
+
+          {/* Matching Caption & Hashtags Card */}
+          <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+            <div className="flex items-center justify-between gap-2">
+              <div>
+                <h3 className="font-bold text-slate-900 text-sm">Caption & Hashtag Siap Posting</h3>
+                {bestTime && (
+                  <p className="text-xs text-emerald-700 flex items-center gap-1 mt-0.5">
+                    <Clock className="w-3.5 h-3.5" /> Jam posting terbaik: {bestTime}
+                  </p>
+                )}
+              </div>
+              <div className="flex items-center gap-2">
+                <button
+                  type="button"
+                  onClick={handleGenerateCaptionOnly}
+                  disabled={captionLoading}
+                  className="px-3 py-1.5 rounded-lg border border-slate-200 hover:bg-slate-50 text-xs font-semibold text-slate-700"
+                >
+                  {captionLoading ? "Menulis..." : "Tulis Ulang"}
+                </button>
+                {result && (
+                  <button
+                    type="button"
+                    onClick={handleCopyCaption}
+                    className="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-slate-900 text-white text-xs font-semibold"
+                  >
+                    {copied ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
+                    {copied ? "Disalin!" : "Salin"}
+                  </button>
+                )}
+              </div>
+            </div>
+            {result ? (
+              <div className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-sm text-slate-800 whitespace-pre-line leading-relaxed">
+                {result.generated_caption}
+                {result.generated_hashtags && (
+                  <div className="mt-2 text-emerald-700 font-medium text-xs">
+                    {result.generated_hashtags}
+                  </div>
+                )}
+              </div>
+            ) : (
+              <p className="text-xs text-slate-500">
+                Caption promosi dan hashtag otomatis ikut dibuat saat kamu menekan tombol Buat Poster Jadi.
+              </p>
+            )}
+          </div>
+        </div>
+      </div>
+
+      {/* AI Video Script Director (Reels / TikTok) */}
+      <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
           <div>
-            <p className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-emerald-400">
-              <CalendarDays className="h-4 w-4" /> AI Autopilot Mingguan
-            </p>
-            <h2 className="mt-1 text-lg font-extrabold">Jadwal Konten 7 Hari Otomatis (Senin–Minggu)</h2>
-            <p className="mt-0.5 text-xs text-slate-300">
-              Cukup 1 klik — AI membaca katalog kamu dan menyusun 7 konten siap unggah untuk IG, TikTok, dan WA.
+            <h2 className="font-bold text-slate-900 flex items-center gap-2">
+              <Clapperboard className="w-4 h-4 text-emerald-600" />
+              Sutradara Naskah Video Reels / TikTok (15 Detik)
+            </h2>
+            <p className="text-xs text-slate-500 mt-0.5">
+              Buat storyboard video singkat lengkap dengan hook, teks layar, dan voiceover untuk produk yang sama.
             </p>
           </div>
           <button
             type="button"
-            onClick={handleAutopilot7Days}
-            disabled={autopilotLoading}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-xl bg-emerald-500 px-5 py-3 text-xs font-extrabold text-slate-950 transition hover:bg-emerald-400 disabled:opacity-60"
+            onClick={handleGenerateVideoScript}
+            disabled={videoLoading}
+            className="inline-flex items-center justify-center gap-2 px-4 py-2 rounded-xl bg-slate-900 hover:bg-slate-800 text-white text-xs font-bold disabled:opacity-60"
           >
-            {autopilotLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            Generate 7 Hari (−1 Token)
+            {videoLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Clapperboard className="w-3.5 h-3.5" />}
+            Buat Naskah Video AI
           </button>
         </div>
 
-        {autopilotPlan.length > 0 && (
-          <div className="mt-5 grid gap-3 sm:grid-cols-2 lg:grid-cols-4">
-            {autopilotPlan.map((d) => (
-              <div key={d.day} className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-3.5">
-                <div>
-                  <div className="flex items-center justify-between text-[10px] font-bold uppercase text-emerald-300">
-                    <span>{d.day} • {d.post_time}</span>
-                    <span className="rounded bg-white/10 px-1.5 py-0.5">{d.platform}</span>
+        {videoScript && (
+          <div className="space-y-3 pt-2">
+            <div className="p-3.5 rounded-xl bg-emerald-50 border border-emerald-200 text-xs text-emerald-950">
+              <strong>Hook 3 Detik Pertama:</strong> {videoScript.hook_text}
+              <div className="mt-1 text-emerald-800">
+                <strong>Saran Musik/Backsound:</strong> {videoScript.backsound_tip}
+              </div>
+            </div>
+            <div className="grid grid-cols-1 md:grid-cols-3 gap-3">
+              {videoScript.scenes?.map((sc, idx) => (
+                <div key={idx} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1.5">
+                  <div className="font-bold text-slate-900">{sc.time}</div>
+                  <div>
+                    <span className="text-slate-500">Visual:</span> {sc.shot}
                   </div>
-                  <p className="mt-2 text-xs font-bold text-white">{d.headline}</p>
-                  <p className="mt-1 line-clamp-3 text-[11px] leading-relaxed text-slate-300">{d.caption}</p>
+                  <div>
+                    <span className="text-slate-500">Teks Layar:</span>{" "}
+                    <span className="font-semibold text-emerald-700">{sc.overlay_text}</span>
+                  </div>
+                  <div>
+                    <span className="text-slate-500">Voiceover:</span> &ldquo;{sc.voiceover}&rdquo;
+                  </div>
                 </div>
+              ))}
+            </div>
+          </div>
+        )}
+      </div>
+
+      {/* Autopilot 7-Day Content Calendar */}
+      {autopilotPlan.length > 0 && (
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 className="font-bold text-slate-900 flex items-center gap-2">
+            <CalendarDays className="w-4 h-4 text-emerald-600" />
+            Jadwal Konten Autopilot 7 Hari
+          </h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-3">
+            {autopilotPlan.map((d, i) => (
+              <div key={i} className="p-4 rounded-xl border border-slate-200 bg-slate-50 space-y-2 text-xs">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-slate-900">{d.day}</span>
+                  <span className="px-2 py-0.5 rounded-full bg-emerald-100 text-emerald-800 font-semibold">
+                    {d.platform} • {d.post_time}
+                  </span>
+                </div>
+                <div className="font-semibold text-slate-800">{d.headline}</div>
+                <p className="text-slate-600 leading-relaxed">{d.caption}</p>
                 <button
                   type="button"
                   onClick={() => {
-                    navigator.clipboard.writeText(`${d.caption}
-
-${d.hashtags || ""}`);
+                    navigator.clipboard.writeText(`${d.caption}\n\n${d.hashtags || ""}`);
                     setCopiedDay(d.day);
-                    setTimeout(() => setCopiedDay(null), 1800);
+                    setTimeout(() => setCopiedDay(null), 2000);
                   }}
-                  className="mt-3 inline-flex items-center justify-center gap-1 rounded-lg bg-white/10 py-1.5 text-[11px] font-bold text-white hover:bg-white/20"
+                  className="text-emerald-700 font-semibold hover:underline"
                 >
-                  {copiedDay === d.day ? <Check className="h-3 w-3 text-emerald-400" /> : <Copy className="h-3 w-3" />}
                   {copiedDay === d.day ? "Tersalin!" : "Salin Caption"}
                 </button>
               </div>
             ))}
           </div>
-        )}
-      </div>
-
-      {/* Studio Poster Editor + Live HD Preview */}
-      <div className="grid gap-6 lg:grid-cols-12">
-        <form onSubmit={handleGenerate} className="space-y-4 rounded-3xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6 lg:col-span-6">
-          {error && <div className="rounded-xl bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">{error}</div>}
-
-          <div>
-            <label className="mb-1 block text-xs font-bold text-slate-700">Pilih Produk dari Katalog</label>
-            <select
-              value={productId}
-              onChange={(e) => handleSelectProduct(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:bg-white"
-            >
-              <option value="">-- Ketik Produk Manual --</option>
-              {products.map((p) => (
-                <option key={p.id} value={p.id}>
-                  {p.name} ({formatRupiah(p.sell_price)})
-                </option>
-              ))}
-            </select>
-          </div>
-
-          <div className="grid gap-3 sm:grid-cols-2">
-            <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">Nama Produk</label>
-              <input
-                required
-                value={productName}
-                onChange={(e) => setProductName(e.target.value)}
-                placeholder="Nama produk"
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:bg-white"
-              />
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">Harga Promo (Rp)</label>
-              <input
-                type="number"
-                required
-                value={price}
-                onChange={(e) => setPrice(e.target.value)}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2.5 text-sm outline-none focus:border-emerald-500 focus:bg-white"
-              />
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-bold text-slate-700">Label Badge Poster</label>
-            <input
-              value={promoBadge}
-              onChange={(e) => setPromoBadge(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold outline-none focus:border-emerald-500 focus:bg-white"
-            />
-          </div>
-
-          <div className="grid grid-cols-2 gap-3">
-            <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">Platform</label>
-              <select
-                value={platform}
-                onChange={(e) => setPlatform(e.target.value as "instagram" | "tiktok" | "whatsapp")}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
-              >
-                <option value="instagram">Instagram</option>
-                <option value="tiktok">TikTok</option>
-                <option value="whatsapp">WhatsApp</option>
-              </select>
-            </div>
-            <div>
-              <label className="mb-1 block text-xs font-bold text-slate-700">Ukuran Poster</label>
-              <select
-                value={posterRatio}
-                onChange={(e) => setPosterRatio(e.target.value as "4:5" | "9:16")}
-                className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs font-semibold"
-              >
-                <option value="4:5">4:5 Feed IG (1080×1350)</option>
-                <option value="9:16">9:16 Story / TikTok (1080×1920)</option>
-              </select>
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1.5 block text-xs font-bold text-slate-700">Pilih 5 Template Poster Profesional</label>
-            <div className="grid grid-cols-2 gap-2 sm:grid-cols-3">
-              {(Object.entries(POSTER_TEMPLATES) as [keyof typeof POSTER_TEMPLATES, (typeof POSTER_TEMPLATES)[keyof typeof POSTER_TEMPLATES]][]).map(
-                ([k, v]) => (
-                  <button
-                    key={k}
-                    type="button"
-                    onClick={() => setTemplate(k)}
-                    className={`rounded-xl border px-3 py-2 text-left text-[11px] font-bold transition ${
-                      template === k
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-800 ring-1 ring-emerald-600"
-                        : "border-slate-200 bg-white text-slate-600 hover:bg-slate-50"
-                    }`}
-                  >
-                    <span
-                      className="mb-1 inline-block h-2.5 w-8 rounded-full"
-                      style={{ background: `linear-gradient(90deg, ${v.bgStart}, ${v.accent})` }}
-                    />
-                    <span className="block truncate">{v.label}</span>
-                  </button>
-                )
-              )}
-            </div>
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-bold text-slate-700">Catatan Promo / Keunggulan</label>
-            <textarea
-              rows={2}
-              value={promoNote}
-              onChange={(e) => setPromoNote(e.target.value)}
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-sm outline-none focus:border-emerald-500 focus:bg-white"
-            />
-          </div>
-
-          <div>
-            <label className="mb-1 block text-xs font-bold text-slate-700">Foto Produk (Galeri / Kamera HP)</label>
-            <label className="flex cursor-pointer items-center justify-center gap-2 rounded-2xl border-2 border-dashed border-slate-300 bg-slate-50 py-3.5 text-xs font-bold text-slate-600 transition hover:border-emerald-400 hover:bg-emerald-50/40">
-              <Upload className="h-4 w-4 text-emerald-600" />
-              {photoPreview ? "Ganti Foto Produk" : "Unggah Foto Barang"}
-              <input type="file" accept="image/*" onChange={handlePhotoUpload} className="hidden" />
-            </label>
-          </div>
-
-          <button
-            type="submit"
-            disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 py-3.5 text-sm font-extrabold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-60"
-          >
-            {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            Buat Poster & Caption dengan AI (−1 Token)
-          </button>
-        </form>
-
-        {/* Live Poster Preview + Download */}
-        <div className="space-y-4 lg:col-span-6">
-          <div
-            className="relative overflow-hidden rounded-3xl p-6 shadow-lg transition"
-            style={{
-              background: `linear-gradient(135deg, ${pal.bgStart}, ${pal.bgEnd})`,
-              color: pal.text,
-            }}
-          >
-            <div className="flex items-center justify-between text-[11px] font-extrabold uppercase tracking-wider">
-              <span style={{ color: pal.accent }}>{store?.name || "SADEWO UMKM"}</span>
-              <span className="rounded-full bg-white/15 px-2.5 py-0.5 text-[10px]">
-                {posterRatio} • {platform}
-              </span>
-            </div>
-
-            <span
-              className="mt-3 inline-block rounded-full px-3 py-1 text-[10px] font-extrabold uppercase tracking-wider"
-              style={{ backgroundColor: pal.badgeBg, color: pal.badgeText }}
-            >
-              {promoBadge}
-            </span>
-
-            {photoPreview ? (
-              <img
-                src={photoPreview}
-                alt="Preview produk"
-                className="mt-4 h-56 w-full rounded-2xl object-cover shadow-md"
-              />
-            ) : (
-              <div className="mt-4 flex h-40 w-full flex-col items-center justify-center rounded-2xl border border-dashed border-white/25 bg-white/5 text-xs opacity-75">
-                <ImageIcon className="mb-1.5 h-6 w-6" />
-                Unggah foto produk untuk hasil poster maksimal
-              </div>
-            )}
-
-            <div className="mt-4 flex items-center gap-2.5">
-              <span className="text-xs font-semibold line-through opacity-70">{formatRupiah(strikeDisplay)}</span>
-              <span
-                className="rounded-lg px-3 py-1 text-sm font-black"
-                style={{ backgroundColor: pal.accent, color: pal.accentText }}
-              >
-                {formatRupiah(price)}
-              </span>
-            </div>
-
-            <h2 className="mt-3 text-2xl font-extrabold leading-tight">
-              {result?.poster_headline || productName || "Judul Poster Promosi Kamu"}
-            </h2>
-            <p className="mt-1.5 text-xs sm:text-sm" style={{ color: pal.subtext }}>
-              {result?.poster_subheadline || promoNote}
-            </p>
-
-            <div
-              className="mt-5 block rounded-2xl py-3 text-center text-xs font-extrabold shadow-sm"
-              style={{ backgroundColor: pal.accent, color: pal.accentText }}
-            >
-              {result?.poster_cta || "Pesan Sekarang via WhatsApp →"}
-            </div>
-          </div>
-
-          <div className="flex gap-2">
-            <button
-              type="button"
-              onClick={handleDownloadPoster}
-              className="flex flex-1 items-center justify-center gap-2 rounded-xl bg-slate-900 py-3 text-xs font-extrabold text-white transition hover:bg-slate-800"
-            >
-              <Download className="h-4 w-4" />
-              Unduh Poster HD PNG ({posterRatio})
-            </button>
-            {result && (
-              <button
-                type="button"
-                onClick={handleCopyCaption}
-                className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 bg-white px-4 py-3 text-xs font-bold text-slate-700 hover:bg-slate-50"
-              >
-                {copied ? <Check className="h-4 w-4 text-emerald-600" /> : <Copy className="h-4 w-4" />}
-                {copied ? "Tersalin" : "Salin"}
-              </button>
-            )}
-          </div>
-
-          {result && (
-            <div className="space-y-2.5 rounded-2xl border border-slate-200/80 bg-white p-5 shadow-2xs">
-              <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-                <Clock className="h-3.5 w-3.5" />
-                Jam Terbaik: {bestTime}
-              </span>
-              <p className="whitespace-pre-line text-sm leading-relaxed text-slate-800">{result.generated_caption}</p>
-              <p className="text-xs font-bold text-emerald-700">{result.generated_hashtags}</p>
-            </div>
-          )}
-          <canvas ref={canvasRef} className="hidden" />
         </div>
-      </div>
+      )}
 
+      {/* Recent History */}
       {history.length > 0 && (
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-2xs sm:p-6">
-          <h3 className="text-base font-extrabold text-slate-900">Riwayat Konten AI Terbaru</h3>
-          <div className="mt-4 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            {history.slice(0, 6).map((h) => (
-              <div key={h.id} className="rounded-2xl border border-slate-100 bg-slate-50 p-4">
-                <span className="text-[10px] font-bold uppercase text-emerald-700">{h.platform}</span>
-                <p className="mt-1 text-sm font-bold text-slate-900">{h.poster_headline}</p>
-                <p className="mt-1 line-clamp-3 text-xs text-slate-600">{h.generated_caption}</p>
+        <div className="bg-white rounded-2xl border border-slate-200 p-5 shadow-sm space-y-3">
+          <h2 className="font-bold text-slate-900 text-sm">Riwayat Promosi Terakhir</h2>
+          <div className="grid grid-cols-1 md:grid-cols-2 gap-3">
+            {history.slice(0, 4).map((item) => (
+              <div key={item.id} className="p-3.5 rounded-xl bg-slate-50 border border-slate-200 text-xs space-y-1">
+                <div className="flex items-center justify-between">
+                  <span className="font-bold text-slate-900 truncate">{item.poster_headline}</span>
+                  <span className="uppercase text-[10px] font-bold px-2 py-0.5 rounded bg-slate-200 text-slate-700">
+                    {item.platform}
+                  </span>
+                </div>
+                <p className="text-slate-600 line-clamp-2">{item.generated_caption}</p>
               </div>
             ))}
           </div>

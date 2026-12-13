@@ -5,23 +5,27 @@ import Link from "next/link";
 import {
   TrendingUp,
   Wallet,
-  ShoppingBag,
   AlertTriangle,
   Sparkles,
-  ArrowRight,
-  Bot,
-  PlusCircle,
-  MessageCircle,
-  Package,
-  Zap,
+  Camera,
+  Share2,
+  Radio,
+  Store,
+  ExternalLink,
   Copy,
   Check,
   Loader2,
+  X,
+  ShoppingBag,
+  ArrowRight,
+  MessageCircle,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
+import { getUmkmTheme } from "@/lib/umkm-themes";
+import QuickReceiptScanner from "@/components/QuickReceiptScanner";
 
 interface DashboardData {
-  store: { name: string; category?: string; subscription_plan: string; ai_token_balance: number };
+  store: { name: string; slug?: string; category?: string; subscription_plan: string; ai_token_balance: number };
   kpi: {
     revenue30d: number;
     profit30d: number;
@@ -29,7 +33,6 @@ interface DashboardData {
     revenueToday: number;
     customerCount: number;
   };
-  channels: { channel: string; totalRevenue: number; txCount: number }[];
   topProducts: { name: string; qty: number; sales: number }[];
   stockAlerts: {
     product_id: string;
@@ -42,13 +45,6 @@ interface DashboardData {
   }[];
 }
 
-interface AiTip {
-  title: string;
-  detail: string;
-  actionLabel: string;
-  actionHref: string;
-}
-
 function getGreeting() {
   const hour = new Date().getHours();
   if (hour < 11) return "Selamat Pagi";
@@ -59,30 +55,46 @@ function getGreeting() {
 
 export default function DashboardPage() {
   const [data, setData] = useState<DashboardData | null>(null);
-  const [tips, setTips] = useState<AiTip[]>([]);
   const [loading, setLoading] = useState(true);
-  const [autoRunning, setAutoRunning] = useState(false);
-  const [autoResult, setAutoResult] = useState<{
-    result: {
-      executiveBrief: string;
-      todayAdHeadline: string;
-      todayAdCaption: string;
-      restockOrderText: string;
-      waPromoMessage: string;
-    };
-    targetCustomer: { name: string; whatsapp_number: string } | null;
-    aiEngine: string;
+  const [showReceiptModal, setShowReceiptModal] = useState(false);
+  const [lastSynced, setLastSynced] = useState("Baru saja");
+
+  const [radarLoading, setRadarLoading] = useState(false);
+  const [radar, setRadar] = useState<{
+    momentLabel: string;
+    promoTitle: string;
+    strategyReason: string;
+    shareText: string;
   } | null>(null);
   const [copiedKey, setCopiedKey] = useState<string | null>(null);
 
-  async function handleDailyAutopilot() {
-    setAutoRunning(true);
+  function fetchLive(initial = false) {
+    fetch("/api/dashboard")
+      .then((r) => r.json())
+      .then((dashData) => {
+        if (dashData?.store) setData(dashData);
+        const now = new Date();
+        setLastSynced(now.toLocaleTimeString("id-ID", { hour: "2-digit", minute: "2-digit", second: "2-digit" }));
+      })
+      .finally(() => {
+        if (initial) setLoading(false);
+      });
+  }
+
+  useEffect(() => {
+    fetchLive(true);
+    const timer = setInterval(() => fetchLive(false), 15000);
+    return () => clearInterval(timer);
+  }, []);
+
+  async function handleRadarPromo() {
+    setRadarLoading(true);
     try {
-      const res = await fetch("/api/ai-autopilot-daily", { method: "POST" });
+      const res = await fetch("/api/ai-radar-promo", { method: "POST" });
       const d = await res.json();
-      if (d.result) setAutoResult(d);
+      if (d.radar) setRadar(d.radar);
     } finally {
-      setAutoRunning(false);
+      setRadarLoading(false);
     }
   }
 
@@ -92,24 +104,30 @@ export default function DashboardPage() {
     setTimeout(() => setCopiedKey(null), 1800);
   }
 
-  useEffect(() => {
-    Promise.all([
-      fetch("/api/dashboard").then((r) => r.json()),
-      fetch("/api/ai-copilot").then((r) => r.json()),
-    ])
-      .then(([dashData, tipData]) => {
-        setData(dashData);
-        setTips(tipData.tips || []);
-      })
-      .finally(() => setLoading(false));
-  }, []);
+  async function handleShareStore() {
+    const slug = data?.store?.slug || "kedai-kopi-sadewo";
+    const url = `${window.location.origin}/toko/${slug}`;
+    if (navigator.share) {
+      try {
+        await navigator.share({
+          title: data?.store?.name || "Toko Online SADEWO",
+          text: `Belanja mudah di ${data?.store?.name || "toko kami"}! Pilih produk & langsung pesan di sini:`,
+          url,
+        });
+        return;
+      } catch {
+        // fallback copy
+      }
+    }
+    copyText("store-link", url);
+  }
 
   if (loading) {
     return (
       <div className="space-y-4 animate-pulse">
-        <div className="h-24 rounded-3xl bg-slate-100" />
-        <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
-          {[1, 2, 3, 4].map((n) => (
+        <div className="h-44 rounded-3xl bg-slate-200/70" />
+        <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
+          {[1, 2, 3].map((n) => (
             <div key={n} className="h-28 rounded-2xl bg-white" />
           ))}
         </div>
@@ -117,334 +135,271 @@ export default function DashboardPage() {
     );
   }
 
-  const criticalCount =
-    data?.stockAlerts?.filter((s) => s.stock_status === "KRITIS" || s.stock_status === "SEGERA_RESTOK").length || 0;
-  const maxChannelRev = Math.max(...(data?.channels?.map((c) => c.totalRevenue) || [1]), 1);
-  const maxProductSales = Math.max(...(data?.topProducts?.map((p) => p.sales) || [1]), 1);
+  const theme = getUmkmTheme(data?.store?.category);
+  const storeSlug = data?.store?.slug || "kedai-kopi-sadewo";
+  const lowStocks = (data?.stockAlerts || []).filter(
+    (s) => s.stock_status === "KRITIS" || s.stock_status === "SEGERA_RESTOK"
+  );
 
   return (
-    <div className="space-y-5 sm:space-y-6">
-      {/* Header & Tombol Aksi Cepat Mobile-Friendly */}
-      <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-            {getGreeting()} • Dasbor Pemilik Toko
-          </p>
-          <h1 className="mt-1 text-2xl font-extrabold tracking-tight sm:text-3xl">
-            {data?.store?.name || "Toko UMKM"}
-          </h1>
-          <p className="mt-0.5 text-xs text-slate-900/70 sm:text-sm">
-            Pantau uang masuk, barang paling laris, dan 3 langkah pintar dari AI hari ini.
-          </p>
-        </div>
+    <div className="space-y-6 pb-8">
+      {/* Adaptive Editorial Hero Banner — Automatically matches UMKM category! */}
+      <div className="relative overflow-hidden rounded-[2rem] bg-slate-950 text-white shadow-lg">
+        {/* eslint-disable-next-line @next/next/no-img-element */}
+        <img
+          src={theme.heroImage}
+          alt={theme.label}
+          className="absolute inset-0 h-full w-full object-cover opacity-40"
+        />
+        <div className={`absolute inset-0 bg-gradient-to-r ${theme.accentBg}`} />
 
-        <div className="flex gap-2 overflow-x-auto pb-1 sm:pb-0">
-          <Link
-            href="/stok-prediksi"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold text-slate-900 border border-slate-200/80 hover:bg-slate-100"
-          >
-            <PlusCircle className="h-4 w-4 text-emerald-700" />
-            Catat Jualan
-          </Link>
-          <Link
-            href="/whatsapp"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-white px-3.5 py-2.5 text-xs font-bold text-slate-900 border border-slate-200/80 hover:bg-slate-100"
-          >
-            <MessageCircle className="h-4 w-4 text-emerald-700" />
-            Promo WA
-          </Link>
-          <Link
-            href="/studio-iklan"
-            className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-slate-900 px-4 py-2.5 text-xs font-extrabold text-white shadow-xs hover:bg-slate-800"
-          >
-            <Sparkles className="h-4 w-4 text-emerald-400" />
-            Iklan AI 7 Hari
-          </Link>
-        </div>
-      </div>
-
-      {/* PANEL UTAMA: 1-KLIK AI AUTOPILOT URUS TOKO HARI INI */}
-      <div className="rounded-3xl bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 p-5 text-white shadow-lg sm:p-7">
-        <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
+        <div className="relative z-10 p-6 sm:p-8 flex flex-col md:flex-row md:items-end md:justify-between gap-5">
           <div>
-            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-500/20 px-3 py-1 text-[11px] font-extrabold text-emerald-300">
-              <Zap className="h-3.5 w-3.5" /> SADEWO AI AUTOPILOT • ZERO REPOT
-            </span>
-            <h2 className="mt-2.5 text-xl font-extrabold sm:text-2xl">
-              Biarkan AI Mengurus Semua Tugas Toko Hari Ini
-            </h2>
-            <p className="mt-1 max-w-2xl text-xs text-slate-300 sm:text-sm">
-              Cukup 1 klik — AI langsung menganalisis omzet, menyiapkan iklan siap posting, menyusun pesan belanja restok ke supplier, dan menulis promo WA pelanggan.
-            </p>
-          </div>
-          <button
-            type="button"
-            onClick={handleDailyAutopilot}
-            disabled={autoRunning}
-            className="inline-flex shrink-0 items-center justify-center gap-2 rounded-2xl bg-emerald-500 px-6 py-3.5 text-xs font-extrabold text-slate-950 shadow-md transition hover:bg-emerald-400 disabled:opacity-60 sm:text-sm"
-          >
-            {autoRunning ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-            {autoRunning ? "AI Sedang Bekerja..." : "Jalankan AI Autopilot Sekarang"}
-          </button>
-        </div>
-
-        {autoResult && (
-          <div className="mt-6 space-y-4 border-t border-white/10 pt-5">
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <p className="text-xs leading-relaxed text-emerald-100 sm:text-sm">
-                <strong>Ringkasan AI:</strong> {autoResult.result.executiveBrief}
-              </p>
-              <span className="rounded-full bg-white/10 px-3 py-1 text-[10px] font-bold text-emerald-300">
-                {autoResult.aiEngine}
+            <div className="flex flex-wrap items-center gap-2">
+              <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold ${theme.accentBadge}`}>
+                {theme.label}
+              </span>
+              <span className="inline-flex items-center gap-1.5 rounded-full bg-white/10 px-3 py-1 text-[11px] font-semibold text-emerald-300">
+                <span className="h-2 w-2 animate-pulse rounded-full bg-emerald-400" />
+                Live {lastSynced}
               </span>
             </div>
-
-            <div className="grid gap-3 md:grid-cols-3">
-              <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-4">
-                <div>
-                  <p className="text-[11px] font-extrabold uppercase text-emerald-400">1. Iklan Hari Ini Siap Post</p>
-                  <p className="mt-1.5 text-xs font-bold text-white">{autoResult.result.todayAdHeadline}</p>
-                  <p className="mt-1 text-xs leading-relaxed text-slate-300">{autoResult.result.todayAdCaption}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => copyText("ad", autoResult.result.todayAdCaption)}
-                  className="mt-3 inline-flex items-center justify-center gap-1 rounded-xl bg-white/10 py-2 text-xs font-bold text-white hover:bg-white/20"
-                >
-                  {copiedKey === "ad" ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copiedKey === "ad" ? "Tersalin!" : "Salin Caption"}
-                </button>
-              </div>
-
-              <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-4">
-                <div>
-                  <p className="text-[11px] font-extrabold uppercase text-amber-300">2. Pesan Belanja Restok</p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{autoResult.result.restockOrderText}</p>
-                </div>
-                <button
-                  type="button"
-                  onClick={() => copyText("restock", autoResult.result.restockOrderText)}
-                  className="mt-3 inline-flex items-center justify-center gap-1 rounded-xl bg-white/10 py-2 text-xs font-bold text-white hover:bg-white/20"
-                >
-                  {copiedKey === "restock" ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                  {copiedKey === "restock" ? "Tersalin!" : "Salin Order Supplier"}
-                </button>
-              </div>
-
-              <div className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-4">
-                <div>
-                  <p className="text-[11px] font-extrabold uppercase text-sky-300">3. Promo WA Pelanggan</p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-300">{autoResult.result.waPromoMessage}</p>
-                </div>
-                {autoResult.targetCustomer ? (
-                  <a
-                    href={`https://wa.me/${autoResult.targetCustomer.whatsapp_number}?text=${encodeURIComponent(autoResult.result.waPromoMessage)}`}
-                    target="_blank"
-                    rel="noreferrer"
-                    className="mt-3 inline-flex items-center justify-center gap-1 rounded-xl bg-emerald-500 py-2 text-xs font-extrabold text-slate-950 hover:bg-emerald-400"
-                  >
-                    Kirim WA ke {autoResult.targetCustomer.name}
-                  </a>
-                ) : (
-                  <button
-                    type="button"
-                    onClick={() => copyText("wa", autoResult.result.waPromoMessage)}
-                    className="mt-3 inline-flex items-center justify-center gap-1 rounded-xl bg-white/10 py-2 text-xs font-bold text-white hover:bg-white/20"
-                  >
-                    {copiedKey === "wa" ? <Check className="h-3.5 w-3.5 text-emerald-400" /> : <Copy className="h-3.5 w-3.5" />}
-                    {copiedKey === "wa" ? "Tersalin!" : "Salin Pesan WA"}
-                  </button>
-                )}
-              </div>
-            </div>
+            <h1 className="mt-3 text-2xl sm:text-3xl font-extrabold tracking-tight">
+              {getGreeting()}, {data?.store?.name || "Pemilik Toko"}
+            </h1>
+            <p className="mt-1.5 text-xs sm:text-sm text-slate-200 max-w-xl">
+              Semua urusan toko jadi simpel: foto nota belanja biar stok langsung update, bikin poster AI langsung jadi, atau bagikan link tokomu ke pembeli.
+            </p>
           </div>
-        )}
+
+          <div className="flex items-center gap-2 shrink-0">
+            <Link
+              href={`/toko/${storeSlug}`}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-4 py-2.5 text-xs font-bold text-white backdrop-blur-xs transition"
+            >
+              <Store className="h-4 w-4 text-emerald-300" />
+              Lihat Toko Online
+              <ExternalLink className="h-3.5 w-3.5" />
+            </Link>
+          </div>
+        </div>
       </div>
 
-      {/* PANEL UTAMA AI-FIRST: 3 Rekomendasi Harian Otomatis */}
-      {tips.length > 0 && (
-        <div className="rounded-3xl bg-slate-900 p-5 text-[#F6F4EF] shadow-md sm:p-6">
-          <div className="flex items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
-              <div className="flex h-7 w-7 items-center justify-center rounded-lg bg-emerald-600 text-white">
-                <Bot className="h-4 w-4" />
-              </div>
-              <h2 className="text-xs font-extrabold uppercase tracking-wider text-emerald-400 sm:text-sm">
-                3 Aksi Pintar SADEWO AI Hari Ini
-              </h2>
+      {/* 3 TOMBOL AKSI UTAMA — SUPER SIMPEL UNTUK PELAKU UMKM */}
+      <div className="grid grid-cols-1 md:grid-cols-3 gap-4">
+        <button
+          type="button"
+          onClick={() => setShowReceiptModal(true)}
+          className="text-left group rounded-3xl border-2 border-emerald-500/40 bg-gradient-to-br from-emerald-600 to-teal-700 p-5 text-white shadow-md hover:shadow-lg transition"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-white/20">
+              <Camera className="h-6 w-6" />
             </div>
-            <span className="hidden rounded-full bg-white/10 px-2.5 py-1 text-[10px] font-bold text-slate-200 sm:inline-block">
-              Analisis Otomatis
+            <span className="rounded-full bg-white/20 px-2.5 py-1 text-[10px] font-extrabold">
+              PALING CEPAT
             </span>
           </div>
+          <h2 className="mt-4 text-lg font-extrabold">Foto Nota Belanja</h2>
+          <p className="mt-1 text-xs text-emerald-50 leading-relaxed">
+            Habis belanja minyak, gula, atau stok di warung/agen? Foto notanya, stok langsung bertambah otomatis!
+          </p>
+          <div className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold text-white group-hover:translate-x-1 transition">
+            Buka Kamera Nota <ArrowRight className="h-3.5 w-3.5" />
+          </div>
+        </button>
 
-          <div className="mt-4 grid gap-3 md:grid-cols-3">
-            {tips.map((tip, i) => (
-              <div
-                key={i}
-                className="flex flex-col justify-between rounded-2xl border border-white/10 bg-white/5 p-4 transition hover:bg-white/10"
-              >
-                <div>
-                  <p className="text-sm font-extrabold text-white">{tip.title}</p>
-                  <p className="mt-1.5 text-xs leading-relaxed text-slate-200/80">{tip.detail}</p>
-                </div>
-                <Link
-                  href={tip.actionHref || "/dashboard"}
-                  className="mt-3.5 inline-flex items-center gap-1 text-xs font-extrabold text-emerald-400 hover:underline"
+        <Link
+          href="/studio-iklan"
+          className="group rounded-3xl border border-slate-200 bg-white p-5 shadow-xs hover:border-emerald-400 hover:shadow-md transition"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-slate-900 text-emerald-400">
+              <Sparkles className="h-6 w-6" />
+            </div>
+            <span className="rounded-full bg-emerald-50 px-2.5 py-1 text-[10px] font-extrabold text-emerald-700">
+              NANO BANANA AI
+            </span>
+          </div>
+          <h2 className="mt-4 text-lg font-extrabold text-slate-900">Buat Poster AI Jadi</h2>
+          <p className="mt-1 text-xs text-slate-500 leading-relaxed">
+            AI langsung melukis poster iklan utuh siap upload ke IG & Status WA — bisa pakai foto produk aslimu.
+          </p>
+          <div className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 group-hover:translate-x-1 transition">
+            Buka Studio Poster <ArrowRight className="h-3.5 w-3.5" />
+          </div>
+        </Link>
+
+        <button
+          type="button"
+          onClick={handleShareStore}
+          className="text-left group rounded-3xl border border-slate-200 bg-white p-5 shadow-xs hover:border-emerald-400 hover:shadow-md transition"
+        >
+          <div className="flex items-center justify-between">
+            <div className="flex h-12 w-12 items-center justify-center rounded-2xl bg-emerald-50 text-emerald-700">
+              <Share2 className="h-6 w-6" />
+            </div>
+            <span className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-bold text-slate-700">
+              {copiedKey === "store-link" ? "Link Disalin!" : "SIAP SEBAR"}
+            </span>
+          </div>
+          <h2 className="mt-4 text-lg font-extrabold text-slate-900">Bagikan Toko ke Pembeli</h2>
+          <p className="mt-1 text-xs text-slate-500 leading-relaxed">
+            Kirim link tokomu ke grup WA & bio IG. Pembeli bisa langsung pesan, dapat struk digital, & stok terpotong otomatis.
+          </p>
+          <div className="mt-3 inline-flex items-center gap-1 text-xs font-extrabold text-emerald-700 group-hover:translate-x-1 transition">
+            Bagikan Link Toko <ArrowRight className="h-3.5 w-3.5" />
+          </div>
+        </button>
+      </div>
+
+      {/* Ringkasan Uang & Stok Simpel (4 Kartu Bersih) */}
+      <div className="grid grid-cols-2 lg:grid-cols-4 gap-3.5">
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs">
+          <p className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+            <Wallet className="h-4 w-4 text-emerald-600" /> Uang Masuk Hari Ini
+          </p>
+          <p className="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900">
+            {formatRupiah(data?.kpi?.revenueToday || 0)}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs">
+          <p className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+            <TrendingUp className="h-4 w-4 text-emerald-600" /> Omzet 30 Hari
+          </p>
+          <p className="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900">
+            {formatRupiah(data?.kpi?.revenue30d || 0)}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs">
+          <p className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+            <ShoppingBag className="h-4 w-4 text-indigo-600" /> Perkiraan Untung
+          </p>
+          <p className="mt-2 text-xl sm:text-2xl font-extrabold text-emerald-700">
+            {formatRupiah(data?.kpi?.profit30d || 0)}
+          </p>
+        </div>
+        <div className="rounded-2xl border border-slate-200/90 bg-white p-4 shadow-2xs">
+          <p className="text-xs font-semibold text-slate-500 flex items-center gap-1.5">
+            <AlertTriangle className={`h-4 w-4 ${lowStocks.length > 0 ? "text-amber-500" : "text-emerald-600"}`} />
+            Stok Perlu Belanja
+          </p>
+          <p className="mt-2 text-xl sm:text-2xl font-extrabold text-slate-900">
+            {lowStocks.length} Barang
+          </p>
+        </div>
+      </div>
+
+      {/* 2 Kolom Bawah: Peringatan Stok & Radar Promo Anti-Sepi */}
+      <div className="grid grid-cols-1 lg:grid-cols-2 gap-5">
+        {/* Stok Menipis */}
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs space-y-3">
+          <div className="flex items-center justify-between">
+            <h3 className="font-extrabold text-slate-900 text-base">Daftar Barang Perlu Restok</h3>
+            <Link href="/stok-prediksi" className="text-xs font-bold text-emerald-700 hover:underline">
+              Lihat Semua Stok
+            </Link>
+          </div>
+          {lowStocks.length === 0 ? (
+            <p className="text-xs text-slate-500 py-4">
+              Semua stok tokomu masih aman! Kalau habis kulakan, tinggal klik tombol <strong>Foto Nota Belanja</strong> di atas.
+            </p>
+          ) : (
+            <div className="space-y-2.5">
+              {lowStocks.slice(0, 4).map((s) => (
+                <div
+                  key={s.product_id}
+                  className="flex items-center justify-between rounded-2xl bg-amber-50/70 border border-amber-200/70 px-4 py-3"
                 >
-                  {tip.actionLabel || "Kerjakan Sekarang"} <ArrowRight className="h-3.5 w-3.5" />
-                </Link>
-              </div>
-            ))}
+                  <div>
+                    <p className="text-sm font-bold text-slate-900">{s.product_name}</p>
+                    <p className="text-xs text-amber-900">
+                      Sisa <strong>{s.stock_qty} {s.unit}</strong> • Saran beli +{s.recommended_restock_qty} {s.unit}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => setShowReceiptModal(true)}
+                    className="rounded-xl bg-white border border-amber-300 px-3 py-1.5 text-xs font-bold text-amber-900 hover:bg-amber-100 shrink-0"
+                  >
+                    Foto Nota
+                  </button>
+                </div>
+              ))}
+            </div>
+          )}
+        </div>
+
+        {/* Radar Promo Anti-Sepi */}
+        <div className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs flex flex-col justify-between space-y-4">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-extrabold text-amber-800">
+              <Radio className="h-3.5 w-3.5" /> RADAR PROMO ANTI-SEPI
+            </span>
+            <h3 className="mt-2.5 text-base font-extrabold text-slate-900">
+              Toko Lagi Sepi? AI Racik Promo Siap Sebar ke WA
+            </h3>
+            <p className="mt-1 text-xs text-slate-500">
+              AI membaca jam sekarang, hari, dan produk tokomu untuk membuat kalimat promo paling pas buat status WhatsApp.
+            </p>
+          </div>
+
+          {radar && (
+            <div className="rounded-2xl bg-slate-50 border border-slate-200 p-3.5 space-y-2 text-xs">
+              <div className="font-extrabold text-emerald-700">{radar.momentLabel} — {radar.promoTitle}</div>
+              <p className="text-slate-700 whitespace-pre-line leading-relaxed">{radar.shareText}</p>
+              <button
+                type="button"
+                onClick={() => copyText("radar", radar.shareText)}
+                className="inline-flex items-center gap-1.5 rounded-xl bg-slate-900 px-3 py-1.5 text-xs font-bold text-white"
+              >
+                {copiedKey === "radar" ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                {copiedKey === "radar" ? "Tersalin!" : "Salin Teks Promo WA"}
+              </button>
+            </div>
+          )}
+
+          <div className="flex flex-wrap gap-2">
+            <button
+              type="button"
+              onClick={handleRadarPromo}
+              disabled={radarLoading}
+              className="inline-flex items-center gap-2 rounded-xl bg-slate-900 hover:bg-slate-800 px-4 py-2.5 text-xs font-extrabold text-white disabled:opacity-60"
+            >
+              {radarLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-emerald-400" />}
+              {radar ? "Buat Ide Promo Lain" : "Cari Ide Promo Sekarang"}
+            </button>
+            <Link
+              href="/whatsapp"
+              className="inline-flex items-center gap-1.5 rounded-xl border border-slate-200 px-4 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+            >
+              <MessageCircle className="h-4 w-4 text-emerald-600" />
+              Buka Promo WA
+            </Link>
+          </div>
+        </div>
+      </div>
+
+      {/* Modal Foto Nota Belanja Langsung dari Beranda */}
+      {showReceiptModal && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs overflow-y-auto">
+          <div className="relative w-full max-w-2xl my-auto">
+            <button
+              type="button"
+              onClick={() => setShowReceiptModal(false)}
+              className="absolute -top-3 -right-3 z-10 flex h-9 w-9 items-center justify-center rounded-full bg-white text-slate-700 shadow-lg border border-slate-200 hover:bg-slate-100"
+              aria-label="Tutup"
+            >
+              <X className="h-4 w-4" />
+            </button>
+            <QuickReceiptScanner
+              receiptExample={theme.receiptExample}
+              onSaved={() => fetchLive(false)}
+            />
           </div>
         </div>
       )}
-
-      {/* 4 KPI Cards (2 kolom rapi di HP, 4 kolom di Desktop) */}
-      <div className="grid grid-cols-2 gap-3 sm:gap-4 lg:grid-cols-4">
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
-          <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500">
-            <span>Uang Masuk (30 Hr)</span>
-            <Wallet className="h-4 w-4 text-emerald-700" />
-          </div>
-          <p className="mt-2 text-lg font-extrabold sm:text-2xl">{formatRupiah(data?.kpi?.revenue30d || 0)}</p>
-          <p className="mt-1 text-[11px] text-neutral-500">Hari ini: {formatRupiah(data?.kpi?.revenueToday || 0)}</p>
-        </div>
-
-        <div className="rounded-2xl bg-emerald-50 p-4 sm:p-5">
-          <div className="flex items-center justify-between text-[11px] font-bold text-emerald-700">
-            <span>Untung Bersih</span>
-            <TrendingUp className="h-4 w-4 text-emerald-700" />
-          </div>
-          <p className="mt-2 text-lg font-extrabold text-slate-900 sm:text-2xl">
-            {formatRupiah(data?.kpi?.profit30d || 0)}
-          </p>
-          <p className="mt-1 text-[11px] text-emerald-700">Otomatis dari jual − modal</p>
-        </div>
-
-        <div className="rounded-2xl border border-slate-200/80 bg-white p-4 sm:p-5">
-          <div className="flex items-center justify-between text-[11px] font-bold text-neutral-500">
-            <span>Nota & Pembeli</span>
-            <ShoppingBag className="h-4 w-4 text-emerald-700" />
-          </div>
-          <p className="mt-2 text-lg font-extrabold sm:text-2xl">{data?.kpi?.txCount30d || 0} Nota</p>
-          <p className="mt-1 text-[11px] text-neutral-500">{data?.kpi?.customerCount || 0} kontak WA tersimpan</p>
-        </div>
-
-        <div className="rounded-2xl bg-slate-100 p-4 sm:p-5">
-          <div className="flex items-center justify-between text-[11px] font-bold text-emerald-700">
-            <span>Perlu Restok</span>
-            <AlertTriangle className="h-4 w-4 text-emerald-700" />
-          </div>
-          <p className="mt-2 text-lg font-extrabold sm:text-2xl">{criticalCount} Barang</p>
-          <p className="mt-1 text-[11px] text-slate-900/70">Segera cek minggu ini</p>
-        </div>
-      </div>
-
-      {/* Grid Analitik Visual */}
-      <div className="grid gap-5 lg:grid-cols-2">
-        {/* Stok Harus Diperhatikan */}
-        <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6">
-          <div className="flex items-center justify-between">
-            <h2 className="flex items-center gap-2 text-base font-extrabold">
-              <Package className="h-4 w-4 text-emerald-700" /> Status Stok & Prediksi 7 Hari
-            </h2>
-            <Link href="/stok-prediksi" className="inline-flex items-center gap-1 text-xs font-bold text-emerald-700">
-              Kelola <ArrowRight className="h-3.5 w-3.5" />
-            </Link>
-          </div>
-          <div className="mt-4 space-y-2.5">
-            {data?.stockAlerts?.length ? (
-              data.stockAlerts.map((item) => (
-                <div key={item.product_id} className="flex items-center justify-between gap-2 rounded-2xl bg-slate-50 px-4 py-3">
-                  <div className="min-w-0">
-                    <p className="truncate text-sm font-bold">{item.product_name}</p>
-                    <p className="text-xs text-neutral-600">
-                      Sisa <strong>{item.stock_qty} {item.unit}</strong> • Butuh 7 hr: {item.forecast_next_7d}
-                    </p>
-                  </div>
-                  <span
-                    className={`shrink-0 rounded-full px-2.5 py-1 text-[11px] font-extrabold ${
-                      item.stock_status === "KRITIS"
-                        ? "bg-red-100 text-red-700"
-                        : item.stock_status === "SEGERA_RESTOK"
-                        ? "bg-amber-100 text-amber-800"
-                        : item.stock_status === "KURANG_LAKU"
-                        ? "bg-neutral-200 text-neutral-700"
-                        : "bg-emerald-50 text-emerald-700"
-                    }`}
-                  >
-                    {item.stock_status === "KRITIS"
-                      ? `Beli +${Math.max(item.recommended_restock_qty, 5)}`
-                      : item.stock_status.replace("_", " ")}
-                  </span>
-                </div>
-              ))
-            ) : (
-              <div className="rounded-2xl bg-slate-50 p-5 text-center text-xs text-neutral-500">
-                Belum ada produk. Tambahkan produk pertama kamu di menu <strong>Stok & Prediksi</strong>.
-              </div>
-            )}
-          </div>
-        </div>
-
-        {/* Grafik Batang Visual: Barang Terlaris & Saluran */}
-        <div className="space-y-5">
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6">
-            <h2 className="text-base font-extrabold">Barang Paling Laris (30 Hari)</h2>
-            <div className="mt-4 space-y-3.5">
-              {data?.topProducts?.length ? (
-                data.topProducts.map((p, idx) => {
-                  const pct = Math.max(12, Math.round((p.sales / maxProductSales) * 100));
-                  return (
-                    <div key={p.name}>
-                      <div className="flex items-center justify-between text-xs sm:text-sm">
-                        <span className="font-bold">
-                          {idx + 1}. {p.name}
-                        </span>
-                        <span className="font-semibold text-neutral-600">
-                          {p.qty}x • {formatRupiah(p.sales)}
-                        </span>
-                      </div>
-                      <div className="mt-1.5 h-2 w-full overflow-hidden rounded-full bg-slate-100">
-                        <div className="h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} />
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <p className="text-xs text-neutral-500">Belum ada penjualan tercatat.</p>
-              )}
-            </div>
-          </div>
-
-          <div className="rounded-3xl border border-slate-200/80 bg-white p-5 sm:p-6">
-            <h2 className="text-base font-extrabold">Perbandingan Saluran (Kasir & Online)</h2>
-            <div className="mt-4 space-y-3">
-              {data?.channels?.length ? (
-                data.channels.map((ch) => {
-                  const pct = Math.max(12, Math.round((ch.totalRevenue / maxChannelRev) * 100));
-                  return (
-                    <div key={ch.channel}>
-                      <div className="flex items-center justify-between text-xs">
-                        <span className="font-extrabold uppercase text-emerald-700">{ch.channel}</span>
-                        <span className="font-bold">
-                          {formatRupiah(ch.totalRevenue)} ({ch.txCount} nota)
-                        </span>
-                      </div>
-                      <div className="mt-1 h-2 w-full overflow-hidden rounded-full bg-slate-50">
-                        <div className="h-full rounded-full bg-emerald-600" style={{ width: `${pct}%` }} />
-                      </div>
-                    </div>
-                  );
-                })
-              ) : (
-                <p className="text-xs text-neutral-500">Belum ada data saluran.</p>
-              )}
-            </div>
-          </div>
-        </div>
-      </div>
     </div>
   );
 }

@@ -1,8 +1,21 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import { MessageCircle, Send, UserPlus, Bot, ExternalLink, Loader2, Sparkles } from "lucide-react";
+import {
+  MessageCircle,
+  Send,
+  UserPlus,
+  Bot,
+  ExternalLink,
+  Loader2,
+  Sparkles,
+  Camera,
+  Copy,
+  Check,
+  ShieldCheck,
+} from "lucide-react";
 import { formatRupiah } from "@/lib/format";
+import VoiceMicButton from "@/components/VoiceMicButton";
 
 interface CustomerRow {
   id: string;
@@ -13,10 +26,15 @@ interface CustomerRow {
   total_spent: string;
 }
 
+interface ClosingReply {
+  style: string;
+  text: string;
+}
+
 const SAMPLE_BUYER_CHATS = [
   "Kak, produk terlaris masih ready? Harganya berapa?",
-  "Ada promo spesial hari ini nggak Kak?",
-  "Stok masih aman buat pesan 3 pcs?",
+  "Bisa kurang gak kak harganya? Ongkirnya lumayan mahal nih",
+  "Stok masih aman buat pesan 3 pcs hari ini?",
 ];
 
 export default function WhatsAppPage() {
@@ -27,6 +45,15 @@ export default function WhatsAppPage() {
   );
   const [draftLoading, setDraftLoading] = useState(false);
   const [newCust, setNewCust] = useState({ name: "", whatsapp_number: "", segment: "baru" });
+
+  // AI Penyelamat Chat WA (Closing Assistant + Vision Screenshot Reader)
+  const [closingInput, setClosingInput] = useState("Kak harganya bisa kurang dikit nggak? Soalnya sekalian bayar ongkir nih");
+  const [closingLoading, setClosingLoading] = useState(false);
+  const [closingIntent, setClosingIntent] = useState("");
+  const [closingEngine, setClosingEngine] = useState("");
+  const [closingReplies, setClosingReplies] = useState<ClosingReply[]>([]);
+  const [copiedIdx, setCopiedIdx] = useState<number | null>(null);
+  const [closingErr, setClosingErr] = useState("");
 
   const [chatInput, setChatInput] = useState("");
   const [chatHistory, setChatHistory] = useState<{ from: "buyer" | "bot"; text: string; via?: string }[]>([]);
@@ -41,6 +68,38 @@ export default function WhatsAppPage() {
   useEffect(() => {
     loadData();
   }, []);
+
+  async function runClosingAssistant(payload: { buyerMessage?: string; screenshotDataUrl?: string }) {
+    setClosingErr("");
+    setClosingLoading(true);
+    try {
+      const res = await fetch("/api/whatsapp/closing-assistant", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify(payload),
+      });
+      const data = await res.json();
+      if (!res.ok) setClosingErr(data.error || "Gagal meracik balasan AI");
+      else {
+        if (data.extractedMessage) setClosingInput(data.extractedMessage);
+        setClosingIntent(data.detectedIntent || "");
+        setClosingReplies(data.replies || []);
+        setClosingEngine(data.aiEngine || "Groq AI");
+      }
+    } finally {
+      setClosingLoading(false);
+    }
+  }
+
+  function handleScreenshotUpload(e: React.ChangeEvent<HTMLInputElement>) {
+    const file = e.target.files?.[0];
+    if (!file) return;
+    const reader = new FileReader();
+    reader.onload = () => {
+      runClosingAssistant({ screenshotDataUrl: String(reader.result) });
+    };
+    reader.readAsDataURL(file);
+  }
 
   async function handleAiDraft() {
     setDraftLoading(true);
@@ -95,13 +154,91 @@ export default function WhatsAppPage() {
   return (
     <div className="space-y-6">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">
-          Modul 04 • Pengirim Promo & Balas Chat WA Otomatis
+        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
+          <Sparkles className="h-3.5 w-3.5" /> Pilar 03 • AI Closing Assistant & Bot WA 24 Jam
+        </span>
+        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
+          CRM Pelanggan, Penyelamat Chat WA & Bot 24 Jam
+        </h1>
+        <p className="mt-1 text-xs text-slate-500 sm:text-sm">
+          Upload screenshot chat pembeli atau ketik keberatannya — AI membaca stok asli toko dan membuatkan 3 balasan jitu agar pembeli langsung closing.
         </p>
-        <h1 className="mt-1 text-2xl font-extrabold">CRM Pelanggan & Bot WhatsApp 24 Jam</h1>
-        <p className="text-xs text-slate-900/70 sm:text-sm">
-          Kelompokkan pembeli, biarkan AI menulis pesan promo sesuai segmen, kirim 1 klik via WhatsApp, dan uji bot 24 jam.
-        </p>
+      </div>
+
+      {/* PANEL UNGGULAN BARU: AI PENYELAMAT CHAT WA (CLOSING ASSISTANT + VISION SCREENSHOT) */}
+      <div className="rounded-3xl border-2 border-emerald-500/30 bg-white p-5 shadow-sm sm:p-6">
+        <div className="flex flex-wrap items-center justify-between gap-2">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-extrabold text-emerald-700">
+              <ShieldCheck className="h-3.5 w-3.5" /> AI PENYELAMAT CHAT WA • BACA SCREENSHOT & STOK ASLI
+            </span>
+            <h2 className="mt-2 text-lg font-extrabold text-slate-900">
+              Pembeli Nawar atau Mau Kabur? Biar AI Buatkan 3 Balasan Closing
+            </h2>
+          </div>
+          {closingEngine && (
+            <span className="rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">{closingEngine}</span>
+          )}
+        </div>
+
+        <div className="mt-3 flex flex-col gap-2 sm:flex-row">
+          <input
+            value={closingInput}
+            onChange={(e) => setClosingInput(e.target.value)}
+            placeholder="Tempel chat pembeli di sini (atau upload screenshot chat WA)..."
+            className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-4 py-3 text-xs outline-none focus:border-emerald-500 focus:bg-white sm:text-sm"
+          />
+          <VoiceMicButton onTranscript={(t) => setClosingInput(t)} label="Suara" />
+          <label className="inline-flex cursor-pointer items-center justify-center gap-1.5 rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-xs font-extrabold text-slate-800 hover:border-emerald-500 hover:bg-emerald-50">
+            <Camera className="h-3.5 w-3.5 text-emerald-600" /> Scan Screenshot
+            <input type="file" accept="image/*" onChange={handleScreenshotUpload} className="hidden" />
+          </label>
+          <button
+            type="button"
+            onClick={() => runClosingAssistant({ buyerMessage: closingInput })}
+            disabled={closingLoading}
+            className="inline-flex items-center justify-center gap-2 rounded-xl bg-emerald-600 px-5 py-3 text-xs font-extrabold text-white hover:bg-emerald-700 disabled:opacity-60 sm:text-sm"
+          >
+            {closingLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
+            Buatkan 3 Balasan
+          </button>
+        </div>
+
+        {closingErr && <p className="mt-2 text-xs font-bold text-rose-600">{closingErr}</p>}
+
+        {closingReplies.length > 0 && (
+          <div className="mt-4 space-y-3">
+            {closingIntent && (
+              <p className="rounded-xl bg-slate-50 px-3.5 py-2 text-xs font-semibold text-slate-700">
+                🎯 Analisis AI: <span className="font-extrabold text-slate-900">{closingIntent}</span>
+              </p>
+            )}
+            <div className="grid gap-3 md:grid-cols-3">
+              {closingReplies.map((r, idx) => (
+                <div key={idx} className="flex flex-col justify-between rounded-2xl border border-slate-200 bg-slate-50/70 p-4">
+                  <div>
+                    <span className="inline-block rounded-full bg-emerald-100 px-2.5 py-0.5 text-[10px] font-extrabold text-emerald-800">
+                      {r.style}
+                    </span>
+                    <p className="mt-2 text-xs leading-relaxed text-slate-800">{r.text}</p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => {
+                      navigator.clipboard.writeText(r.text);
+                      setCopiedIdx(idx);
+                      setTimeout(() => setCopiedIdx(null), 1800);
+                    }}
+                    className="mt-3 inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 px-3 py-2 text-xs font-extrabold text-white hover:bg-emerald-700"
+                  >
+                    {copiedIdx === idx ? <Check className="h-3.5 w-3.5" /> : <Copy className="h-3.5 w-3.5" />}
+                    {copiedIdx === idx ? "Balasan Tersalin!" : "Salin Balasan WA"}
+                  </button>
+                </div>
+              ))}
+            </div>
+          </div>
+        )}
       </div>
 
       <div className="grid gap-6 lg:grid-cols-2">
@@ -131,7 +268,7 @@ export default function WhatsAppPage() {
                 type="button"
                 onClick={handleAiDraft}
                 disabled={draftLoading}
-                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 hover:bg-[#d5e4dc]"
+                className="inline-flex items-center gap-1 rounded-lg bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 hover:bg-emerald-100"
               >
                 {draftLoading ? <Loader2 className="h-3 w-3 animate-spin" /> : <Sparkles className="h-3 w-3" />}
                 Buatkan Pesan AI
@@ -249,7 +386,7 @@ export default function WhatsAppPage() {
                 key={sample}
                 type="button"
                 onClick={() => sendBuyerMessage(sample)}
-                className="rounded-full bg-emerald-50 px-3 py-1 text-[11px] font-bold text-emerald-700 hover:bg-[#d5e4dc]"
+                className="rounded-full bg-slate-100 px-3 py-1 text-[11px] font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"
               >
                 {sample}
               </button>
@@ -261,20 +398,20 @@ export default function WhatsAppPage() {
               e.preventDefault();
               sendBuyerMessage(chatInput);
             }}
-            className="flex gap-2 border-t bg-slate-50 p-3"
+            className="flex gap-2 border-t bg-white p-3"
           >
             <input
               value={chatInput}
               onChange={(e) => setChatInput(e.target.value)}
-              placeholder="Ketik pertanyaan pembeli..."
-              className="flex-1 rounded-xl border border-neutral-300 bg-white px-3.5 py-2.5 text-xs"
+              placeholder="Ketik pesan seperti calon pembeli..."
+              className="flex-1 rounded-xl border border-slate-200 px-3 py-2 text-xs outline-none focus:border-emerald-500"
             />
             <button
               type="submit"
               disabled={simLoading}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-[#075E54] px-4 py-2.5 text-xs font-extrabold text-white hover:bg-[#064e46] disabled:opacity-60"
+              className="inline-flex items-center gap-1 rounded-xl bg-[#075E54] px-4 py-2 text-xs font-extrabold text-white disabled:opacity-60"
             >
-              {simLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              {simLoading ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <Send className="h-3.5 w-3.5" />}
               Kirim
             </button>
           </form>
