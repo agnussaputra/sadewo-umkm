@@ -37,7 +37,7 @@ export const viewport: Viewport = {
   width: "device-width",
   initialScale: 1,
   maximumScale: 1,
-  themeColor: "#F7F6F2",
+  themeColor: "#F4F6F8",
 };
 
 export default function RootLayout({
@@ -47,7 +47,7 @@ export default function RootLayout({
 }>) {
   return (
     <html lang="id" className={`${jakarta.variable} ${instrumentSerif.variable} scroll-smooth`}>
-      <body className="min-h-screen bg-[#F7F6F2] font-sans text-[#141413] antialiased selection:bg-[#1B4332] selection:text-white">
+      <body className="min-h-screen bg-[#F4F6F8] font-sans text-[#111827] antialiased selection:bg-[#00B14F] selection:text-white">
         {children}
       </body>
     </html>

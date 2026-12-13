@@ -130,13 +130,13 @@ async function composeZeroTypoPosterPng(bgUrl: string, meta: PosterOverlayMeta):
 
       // Accent palette per style
       const accentMap: Record<string, string> = {
-        cafe_editorial: "#E9C46A",
+        cafe_editorial: "#FEF08A",
         flash_sale_bold: "#FACC15",
         luxury_minimal: "#D4A373",
         street_food_vibrant: "#34D399",
         pastel_aesthetic: "#F9A8D4",
       };
-      const accent = accentMap[meta.styleKey] || "#E9C46A";
+      const accent = accentMap[meta.styleKey] || "#FEF08A";
 
       // Subtle editorial inner border
       ctx.strokeStyle = "rgba(255,255,255,0.22)";
@@ -157,7 +157,7 @@ async function composeZeroTypoPosterPng(bgUrl: string, meta: PosterOverlayMeta):
         ctx.beginPath();
         ctx.roundRect(84, 144, bw, 52, 26);
         ctx.fill();
-        ctx.fillStyle = "#141413";
+        ctx.fillStyle = "#111827";
         ctx.fillText(badgeText, 111, 178);
       }
 
@@ -201,7 +201,7 @@ async function composeZeroTypoPosterPng(bgUrl: string, meta: PosterOverlayMeta):
         ctx.beginPath();
         ctx.roundRect(84, pillY, pw, pillH, 20);
         ctx.fill();
-        ctx.fillStyle = "#141413";
+        ctx.fillStyle = "#111827";
         ctx.fillText(meta.priceLabel, 116, pillY + 54);
         bottomY = pillY - 30;
       }
@@ -538,14 +538,14 @@ export default function StudioIklanPage() {
   return (
     <div className="space-y-6 pb-8">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white text-[#141413] rounded-2xl p-6 hairline">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white text-[#111827] rounded-2xl p-6 hairline">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2F6F3] text-[#1B4332] text-xs font-semibold mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF3] text-[#00B14F] text-xs font-semibold mb-2">
             <Sparkles className="w-3.5 h-3.5" />
             Nano Banana Full-Poster AI Studio
           </div>
           <h1 className="text-2xl font-bold tracking-tight">Studio Poster AI Langsung Jadi</h1>
-          <p className="text-sm text-[#6B6860] mt-1 max-w-2xl">
+          <p className="text-sm text-[#6B7280] mt-1 max-w-2xl">
             Bukan tempel teks di template kaku. AI langsung melukis seluruh poster iklan secara utuh
             (foto produk, pencahayaan, tipografi Indonesia, harga, dan layout) — bisa juga pakai foto produk aslimu!
           </p>
@@ -866,7 +866,7 @@ export default function StudioIklanPage() {
             )}
 
             {/* Pure AI Poster Stage */}
-            <div className="rounded-2xl bg-[#EAE7DF] hairline p-4 overflow-hidden flex items-center justify-center min-h-[420px] relative">
+            <div className="rounded-2xl bg-[#E5E7EB] hairline p-4 overflow-hidden flex items-center justify-center min-h-[420px] relative">
               {posterLoading ? (
                 <div className="text-center p-8 space-y-3">
                   <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">

@@ -13,8 +13,8 @@ html {
 }
 
 body {
-  background-color: #F7F6F2;
-  color: #141413;
+  background-color: #F4F6F8;
+  color: #111827;
   -webkit-tap-highlight-color: transparent;
   overscroll-behavior-y: none;
   overflow-x: clip;
@@ -30,7 +30,7 @@ body {
 }
 
 .hairline {
-  border: 1px solid #E6E3DC;
+  border: 1px solid #E5E7EB;
 }
 
 .pb-safe {

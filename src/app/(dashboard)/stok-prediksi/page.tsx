@@ -650,30 +650,30 @@ export default function StokPrediksiPage() {
       </div>
 
       {/* Kelola Daftar Produk & Stok — Ramah HP (Edit, -1/+1, Kosongkan, Hapus) */}
-      <div className="rounded-3xl border border-[#E6E3DC] bg-white p-4 sm:p-5 shadow-xs space-y-4">
+      <div className="rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>
-            <h2 className="text-base font-extrabold text-[#141413]">
+            <h2 className="text-base font-extrabold text-[#111827]">
               Kelola Daftar Produk &amp; Stok ({products.length})
             </h2>
-            <p className="text-xs text-[#6B6860] mt-0.5">
+            <p className="text-xs text-[#6B7280] mt-0.5">
               Ubah harga, tambah/kurangi stok cepat, kosongkan stok, atau hapus produk dari etalase.
             </p>
           </div>
           <div className="relative w-full sm:w-64">
-            <Search className="h-3.5 w-3.5 text-[#8A867E] absolute left-3 top-1/2 -translate-y-1/2" />
+            <Search className="h-3.5 w-3.5 text-[#6B7280] absolute left-3 top-1/2 -translate-y-1/2" />
             <input
               type="text"
               value={prodSearch}
               onChange={(e) => setProdSearch(e.target.value)}
               placeholder="Cari nama produk atau SKU..."
-              className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] pl-8 pr-3 py-2.5 text-xs outline-none focus:border-[#1B4332] focus:bg-white"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] pl-8 pr-3 py-2.5 text-xs outline-none focus:border-[#00B14F] focus:bg-white"
             />
           </div>
         </div>
 
         {products.length === 0 ? (
-          <div className="rounded-2xl bg-[#FAF9F6] border border-[#E6E3DC] p-6 text-center text-xs text-[#6B6860]">
+          <div className="rounded-2xl bg-[#F8FAFC] border border-[#E5E7EB] p-6 text-center text-xs text-[#6B7280]">
             Belum ada produk aktif. Foto nota belanja di atas atau tambah produk manual di bawah.
           </div>
         ) : (
@@ -694,44 +694,44 @@ export default function StokPrediksiPage() {
                 return (
                   <div
                     key={p.id}
-                    className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F6] p-3.5 flex flex-col justify-between gap-3"
+                    className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-3.5 flex flex-col justify-between gap-3"
                   >
                     <div className="flex items-start justify-between gap-2">
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5 flex-wrap">
-                          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-white border border-[#E6E3DC] text-[#5C5B57]">
+                          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-white border border-[#E5E7EB] text-[#4B5563]">
                             {p.sku}
                           </span>
-                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#E9F5EE] text-[#1B4332]">
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#ECFDF3] text-[#00B14F]">
                             {p.category}
                           </span>
                         </div>
-                        <p className="mt-1.5 text-sm font-bold text-[#141413] leading-snug">{p.name}</p>
-                        <p className="mt-0.5 text-[11px] text-[#5C5B57] tabular-nums">
-                          Jual <strong className="text-[#141413]">{formatRupiah(Number(p.sell_price))}</strong> • Modal{" "}
+                        <p className="mt-1.5 text-sm font-bold text-[#111827] leading-snug">{p.name}</p>
+                        <p className="mt-0.5 text-[11px] text-[#4B5563] tabular-nums">
+                          Jual <strong className="text-[#111827]">{formatRupiah(Number(p.sell_price))}</strong> • Modal{" "}
                           {formatRupiah(Number(p.cost_price))} • Untung{" "}
-                          <span className={margin >= 0 ? "text-[#1B4332] font-semibold" : "text-red-600 font-semibold"}>
+                          <span className={margin >= 0 ? "text-[#00B14F] font-semibold" : "text-red-600 font-semibold"}>
                             {formatRupiah(margin)}
                           </span>
                         </p>
                       </div>
                       <div className="text-right shrink-0">
-                        <p className={`text-base font-extrabold tabular-nums ${p.stock_qty <= 5 ? "text-amber-700" : "text-[#141413]"}`}>
+                        <p className={`text-base font-extrabold tabular-nums ${p.stock_qty <= 5 ? "text-amber-700" : "text-[#111827]"}`}>
                           {p.stock_qty}
                         </p>
-                        <p className="text-[10px] text-[#6B6860]">{p.unit}</p>
+                        <p className="text-[10px] text-[#6B7280]">{p.unit}</p>
                       </div>
                     </div>
 
                     {/* Tombol Aksi Jempol Ramah HP */}
-                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[#E6E3DC] pt-2.5">
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[#E5E7EB] pt-2.5">
                       <div className="flex items-center gap-1">
                         <button
                           type="button"
                           disabled={busy || p.stock_qty <= 0}
                           onClick={() => handleAdjustStock(p.id, -1)}
                           title="Kurangi 1 stok"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white border border-[#E6E3DC] text-[#141413] hover:bg-[#F2F0EA] disabled:opacity-40 cursor-pointer"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white border border-[#E5E7EB] text-[#111827] hover:bg-[#F1F5F9] disabled:opacity-40 cursor-pointer"
                         >
                           <Minus className="h-3.5 w-3.5" />
                         </button>
@@ -740,7 +740,7 @@ export default function StokPrediksiPage() {
                           disabled={busy}
                           onClick={() => handleAdjustStock(p.id, 1)}
                           title="Tambah 1 stok"
-                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#1B4332] text-white hover:bg-[#143326] disabled:opacity-40 cursor-pointer"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#00B14F] text-white hover:bg-[#009944] disabled:opacity-40 cursor-pointer"
                         >
                           <Plus className="h-3.5 w-3.5" />
                         </button>
@@ -749,7 +749,7 @@ export default function StokPrediksiPage() {
                           disabled={busy || p.stock_qty === 0}
                           onClick={() => handleZeroStock(p.id)}
                           title="Kosongkan stok jadi 0"
-                          className="inline-flex h-8 items-center gap-1 rounded-lg bg-white border border-[#E6E3DC] px-2 text-[11px] font-semibold text-[#5C5B57] hover:bg-amber-50 hover:text-amber-800 disabled:opacity-40 cursor-pointer"
+                          className="inline-flex h-8 items-center gap-1 rounded-lg bg-white border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#4B5563] hover:bg-amber-50 hover:text-amber-800 disabled:opacity-40 cursor-pointer"
                         >
                           <RotateCcw className="h-3 w-3" /> 0
                         </button>
@@ -770,7 +770,7 @@ export default function StokPrediksiPage() {
                               unit: p.unit,
                             })
                           }
-                          className="inline-flex h-8 items-center gap-1 rounded-lg bg-white border border-[#E6E3DC] px-2.5 text-[11px] font-semibold text-[#141413] hover:bg-[#F2F0EA] cursor-pointer"
+                          className="inline-flex h-8 items-center gap-1 rounded-lg bg-white border border-[#E5E7EB] px-2.5 text-[11px] font-semibold text-[#111827] hover:bg-[#F1F5F9] cursor-pointer"
                         >
                           <Pencil className="h-3 w-3" /> Edit
                         </button>
@@ -788,7 +788,7 @@ export default function StokPrediksiPage() {
                             <button
                               type="button"
                               onClick={() => setConfirmDeleteId(null)}
-                              className="h-8 rounded-lg bg-white border border-[#E6E3DC] px-2 text-[11px] font-semibold text-[#5C5B57] cursor-pointer"
+                              className="h-8 rounded-lg bg-white border border-[#E5E7EB] px-2 text-[11px] font-semibold text-[#4B5563] cursor-pointer"
                             >
                               Batal
                             </button>
@@ -817,78 +817,78 @@ export default function StokPrediksiPage() {
         <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 sm:p-4 backdrop-blur-xs">
           <form
             onSubmit={handleSaveEditProduct}
-            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white p-5 pb-safe shadow-2xl space-y-3.5 border border-[#E6E3DC] max-h-[90vh] overflow-y-auto"
+            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white p-5 pb-safe shadow-2xl space-y-3.5 border border-[#E5E7EB] max-h-[90vh] overflow-y-auto"
           >
-            <div className="mx-auto h-1 w-10 rounded-full bg-[#E6E3DC] sm:hidden" />
+            <div className="mx-auto h-1 w-10 rounded-full bg-[#E5E7EB] sm:hidden" />
             <div className="flex items-center justify-between">
-              <h3 className="font-editorial text-2xl text-[#141413]">Edit Produk &amp; Stok</h3>
+              <h3 className="font-editorial text-2xl text-[#111827]">Edit Produk &amp; Stok</h3>
               <button
                 type="button"
                 onClick={() => setEditingProd(null)}
-                className="p-1.5 rounded-lg text-[#6B6860] hover:bg-[#F2F0EA] cursor-pointer"
+                className="p-1.5 rounded-lg text-[#6B7280] hover:bg-[#F1F5F9] cursor-pointer"
               >
                 <X className="h-4 w-4" />
               </button>
             </div>
 
             <div>
-              <label className="block text-[11px] font-bold text-[#5C5B57] mb-1">Nama Produk</label>
+              <label className="block text-[11px] font-bold text-[#4B5563] mb-1">Nama Produk</label>
               <input
                 required
                 value={editingProd.name}
                 onChange={(e) => setEditingProd({ ...editingProd, name: e.target.value })}
-                className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-2.5 text-sm outline-none focus:border-[#1B4332]"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5 text-sm outline-none focus:border-[#00B14F]"
               />
             </div>
 
             <div className="grid grid-cols-2 gap-2.5">
               <div>
-                <label className="block text-[11px] font-bold text-[#5C5B57] mb-1">Harga Modal (Rp)</label>
+                <label className="block text-[11px] font-bold text-[#4B5563] mb-1">Harga Modal (Rp)</label>
                 <input
                   type="number"
                   min={0}
                   value={editingProd.cost_price}
                   onChange={(e) => setEditingProd({ ...editingProd, cost_price: e.target.value })}
-                  className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-2.5 text-sm outline-none focus:border-[#1B4332]"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5 text-sm outline-none focus:border-[#00B14F]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#5C5B57] mb-1">Harga Jual (Rp)</label>
+                <label className="block text-[11px] font-bold text-[#4B5563] mb-1">Harga Jual (Rp)</label>
                 <input
                   type="number"
                   min={0}
                   value={editingProd.sell_price}
                   onChange={(e) => setEditingProd({ ...editingProd, sell_price: e.target.value })}
-                  className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-2.5 text-sm outline-none focus:border-[#1B4332]"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5 text-sm outline-none focus:border-[#00B14F]"
                 />
               </div>
             </div>
 
             <div className="grid grid-cols-3 gap-2.5">
               <div>
-                <label className="block text-[11px] font-bold text-[#5C5B57] mb-1">Stok Saat Ini</label>
+                <label className="block text-[11px] font-bold text-[#4B5563] mb-1">Stok Saat Ini</label>
                 <input
                   type="number"
                   min={0}
                   value={editingProd.stock_qty}
                   onChange={(e) => setEditingProd({ ...editingProd, stock_qty: e.target.value })}
-                  className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3 py-2.5 text-sm outline-none focus:border-[#1B4332]"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 py-2.5 text-sm outline-none focus:border-[#00B14F]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#5C5B57] mb-1">Satuan</label>
+                <label className="block text-[11px] font-bold text-[#4B5563] mb-1">Satuan</label>
                 <input
                   value={editingProd.unit}
                   onChange={(e) => setEditingProd({ ...editingProd, unit: e.target.value })}
-                  className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3 py-2.5 text-sm outline-none focus:border-[#1B4332]"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 py-2.5 text-sm outline-none focus:border-[#00B14F]"
                 />
               </div>
               <div>
-                <label className="block text-[11px] font-bold text-[#5C5B57] mb-1">Kategori</label>
+                <label className="block text-[11px] font-bold text-[#4B5563] mb-1">Kategori</label>
                 <input
                   value={editingProd.category}
                   onChange={(e) => setEditingProd({ ...editingProd, category: e.target.value })}
-                  className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3 py-2.5 text-sm outline-none focus:border-[#1B4332]"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3 py-2.5 text-sm outline-none focus:border-[#00B14F]"
                 />
               </div>
             </div>
@@ -897,14 +897,14 @@ export default function StokPrediksiPage() {
               <button
                 type="button"
                 onClick={() => setEditingProd(null)}
-                className="flex-1 rounded-xl border border-[#E6E3DC] py-3 text-xs font-bold text-[#5C5B57] cursor-pointer"
+                className="flex-1 rounded-xl border border-[#E5E7EB] py-3 text-xs font-bold text-[#4B5563] cursor-pointer"
               >
                 Batal
               </button>
               <button
                 type="submit"
                 disabled={busy}
-                className="flex-1 rounded-xl bg-[#1B4332] py-3 text-xs font-bold text-white hover:bg-[#143326] disabled:opacity-60 cursor-pointer"
+                className="flex-1 rounded-xl bg-[#00B14F] py-3 text-xs font-bold text-white hover:bg-[#009944] disabled:opacity-60 cursor-pointer"
               >
                 {busy ? "Menyimpan..." : "Simpan Perubahan"}
               </button>
@@ -914,15 +914,15 @@ export default function StokPrediksiPage() {
       )}
 
       {/* Prediksi Stok 7 Hari — Mobile Cards + Desktop Table */}
-      <div className="rounded-3xl border border-[#E6E3DC] bg-white p-4 sm:p-5 shadow-xs">
-        <h2 className="text-base font-extrabold text-[#141413]">Prediksi Stok &amp; Rekomendasi Belanja 7 Hari</h2>
+      <div className="rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5 shadow-xs">
+        <h2 className="text-base font-extrabold text-[#111827]">Prediksi Stok &amp; Rekomendasi Belanja 7 Hari</h2>
 
         {/* Mobile Forecast Cards (Anti-Overflow) */}
         <div className="mt-3 space-y-2.5 md:hidden">
           {forecast.map((f) => (
-            <div key={f.product_id} className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F6] p-3.5 space-y-2">
+            <div key={f.product_id} className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-3.5 space-y-2">
               <div className="flex items-start justify-between gap-2">
-                <p className="text-xs font-bold text-[#141413] leading-snug">{f.product_name}</p>
+                <p className="text-xs font-bold text-[#111827] leading-snug">{f.product_name}</p>
                 <span
                   className={`shrink-0 rounded-full px-2 py-0.5 text-[10px] font-extrabold ${
                     f.stock_status === "KRITIS"
@@ -935,8 +935,8 @@ export default function StokPrediksiPage() {
                   {f.stock_status}
                 </span>
               </div>
-              <div className="flex items-center justify-between text-[11px] text-[#5C5B57] tabular-nums">
-                <span>Stok: <strong className="text-[#141413]">{f.stock_qty} {f.unit}</strong></span>
+              <div className="flex items-center justify-between text-[11px] text-[#4B5563] tabular-nums">
+                <span>Stok: <strong className="text-[#111827]">{f.stock_qty} {f.unit}</strong></span>
                 <span>Laku 14h: <strong>{f.sold_last_14_days}</strong></span>
                 <span>Prediksi 7h: <strong>{f.forecast_next_7d}</strong></span>
               </div>
@@ -944,7 +944,7 @@ export default function StokPrediksiPage() {
                 type="button"
                 onClick={() => handleQuickRestock(f.product_id, Math.max(10, Number(f.recommended_restock_qty) || 10))}
                 disabled={busy}
-                className="w-full inline-flex items-center justify-center gap-1 rounded-xl bg-[#E9F5EE] py-2 text-[11px] font-extrabold text-[#1B4332] hover:bg-[#1B4332] hover:text-white transition"
+                className="w-full inline-flex items-center justify-center gap-1 rounded-xl bg-[#ECFDF3] py-2 text-[11px] font-extrabold text-[#00B14F] hover:bg-[#00B14F] hover:text-white transition"
               >
                 <PackagePlus className="h-3.5 w-3.5" /> +Restok Cepat ({Math.max(10, Number(f.recommended_restock_qty) || 10)} {f.unit})
               </button>

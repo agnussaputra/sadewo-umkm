@@ -367,13 +367,13 @@ export default function WhatsAppPage() {
       {/* Header Editorial */}
       <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
         <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1B4332]">
+          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00B14F]">
             Pilar 03 • WhatsApp CRM Terhubung Langsung
           </p>
-          <h1 className="font-serif text-3xl sm:text-4xl text-[#141413] mt-1 tracking-tight">
+          <h1 className="font-serif text-3xl sm:text-4xl text-[#111827] mt-1 tracking-tight">
             WhatsApp CRM &amp; Broadcast
           </h1>
-          <p className="text-sm text-[#5C5B57] mt-1 max-w-2xl">
+          <p className="text-sm text-[#4B5563] mt-1 max-w-2xl">
             Hubungkan langsung ke WhatsApp asli untuk kirim promo pelanggan 1-klik, otomatis tangkap kontak pembeli, dan balas chat 24 jam pakai stok asli.
           </p>
         </div>
@@ -381,40 +381,40 @@ export default function WhatsAppPage() {
         <button
           onClick={handleTestSendSelf}
           disabled={testSending}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E6E3DC] hover:border-[#1B4332] text-xs font-semibold text-[#141413] transition-colors cursor-pointer shrink-0"
+          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#00B14F] text-xs font-semibold text-[#111827] transition-colors cursor-pointer shrink-0"
         >
-          {testSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <PhoneCall className="w-3.5 h-3.5 text-[#1B4332]" />}
+          {testSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <PhoneCall className="w-3.5 h-3.5 text-[#00B14F]" />}
           Tes Kirim ke WA Toko
         </button>
       </div>
 
       {/* Status Koneksi WhatsApp Real + Panduan Hubungkan Otomatis */}
-      <div className="bg-white rounded-2xl border border-[#E6E3DC] p-5 space-y-4">
+      <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div className="flex items-start gap-3">
             <div
               className={`w-10 h-10 rounded-xl flex items-center justify-center shrink-0 ${
-                waStatus?.connected ? "bg-[#E9F5EE] text-[#1B4332]" : "bg-[#FEF3C7] text-[#92400E]"
+                waStatus?.connected ? "bg-[#ECFDF3] text-[#00B14F]" : "bg-[#FEF3C7] text-[#92400E]"
               }`}
             >
               <Wifi className="w-5 h-5" />
             </div>
             <div>
               <div className="flex items-center gap-2 flex-wrap">
-                <span className="text-sm font-bold text-[#141413]">
+                <span className="text-sm font-bold text-[#111827]">
                   {waStatus?.label || "Memeriksa koneksi WhatsApp..."}
                 </span>
                 <span
                   className={`text-[10px] font-semibold px-2.5 py-0.5 rounded-full ${
                     waStatus?.connected
-                      ? "bg-[#E9F5EE] text-[#1B4332]"
-                      : "bg-[#F7F6F2] text-[#5C5B57] border border-[#E6E3DC]"
+                      ? "bg-[#ECFDF3] text-[#00B14F]"
+                      : "bg-[#F4F6F8] text-[#4B5563] border border-[#E5E7EB]"
                   }`}
                 >
                   {waStatus?.connected ? "Auto-Send & Bot 24 Jam Aktif" : "Mode Direct 1-Klik Aktif"}
                 </span>
               </div>
-              <p className="text-xs text-[#5C5B57] mt-1">
+              <p className="text-xs text-[#4B5563] mt-1">
                 {waStatus?.connected
                   ? "Pesan broadcast langsung terkirim otomatis dari server, dan chat masuk dari pembeli otomatis dibalas AI sesuai stok."
                   : "Saat ini kamu sudah bisa langsung kirim pesan ke aplikasi WhatsApp asli lewat antrean 1-klik. Untuk kirim massal otomatis & balas chat 24 jam, sambungkan token Fonnte (gratis scan QR WA biasa)."}
@@ -424,7 +424,7 @@ export default function WhatsAppPage() {
 
           <button
             onClick={() => setShowSetupGuide((v) => !v)}
-            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#1B4332] hover:underline shrink-0 cursor-pointer"
+            className="inline-flex items-center gap-1.5 text-xs font-semibold text-[#00B14F] hover:underline shrink-0 cursor-pointer"
           >
             {showSetupGuide ? "Tutup Panduan" : "Cara Hubungkan WA Otomatis (2 Menit)"}
             {showSetupGuide ? <ChevronUp className="w-4 h-4" /> : <ChevronDown className="w-4 h-4" />}
@@ -432,15 +432,15 @@ export default function WhatsAppPage() {
         </div>
 
         {showSetupGuide && (
-          <div className="pt-4 border-t border-[#E6E3DC] grid md:grid-cols-2 gap-4 text-xs text-[#3F3E3B]">
-            <div className="bg-[#F7F6F2] rounded-xl p-4 space-y-2 border border-[#E6E3DC]">
-              <p className="font-bold text-[#141413]">Opsi Paling Praktis: Fonnte (Pakai Nomor WA Biasa)</p>
+          <div className="pt-4 border-t border-[#E5E7EB] grid md:grid-cols-2 gap-4 text-xs text-[#3F3E3B]">
+            <div className="bg-[#F4F6F8] rounded-xl p-4 space-y-2 border border-[#E5E7EB]">
+              <p className="font-bold text-[#111827]">Opsi Paling Praktis: Fonnte (Pakai Nomor WA Biasa)</p>
               <ol className="list-decimal pl-4 space-y-1.5 leading-relaxed">
                 <li>
                   Daftar gratis di <strong>fonnte.com</strong> lalu tambahkan perangkat &amp; scan QR dari WhatsApp HP toko kamu.
                 </li>
                 <li>
-                  Salin <strong>Device Token</strong> dari Fonnte, lalu masukkan ke Vercel Environment Variables dengan nama <code className="bg-white px-1.5 py-0.5 rounded border border-[#E6E3DC]">FONNTE_TOKEN</code> dan klik Redeploy.
+                  Salin <strong>Device Token</strong> dari Fonnte, lalu masukkan ke Vercel Environment Variables dengan nama <code className="bg-white px-1.5 py-0.5 rounded border border-[#E5E7EB]">FONNTE_TOKEN</code> dan klik Redeploy.
                 </li>
                 <li>
                   Untuk <strong>Bot Balas Otomatis 24 Jam</strong>, tempel URL Webhook di samping ke kolom <em>Webhook URL</em> di pengaturan perangkat Fonnte.
@@ -448,21 +448,21 @@ export default function WhatsAppPage() {
               </ol>
             </div>
 
-            <div className="bg-[#F7F6F2] rounded-xl p-4 space-y-3 border border-[#E6E3DC]">
-              <p className="font-bold text-[#141413]">URL Webhook Bot 24 Jam (Fonnte &amp; Meta Cloud API)</p>
+            <div className="bg-[#F4F6F8] rounded-xl p-4 space-y-3 border border-[#E5E7EB]">
+              <p className="font-bold text-[#111827]">URL Webhook Bot 24 Jam (Fonnte &amp; Meta Cloud API)</p>
               <div className="flex items-center gap-2">
-                <code className="flex-1 bg-white px-3 py-2 rounded-lg border border-[#E6E3DC] text-[11px] truncate text-[#141413]">
+                <code className="flex-1 bg-white px-3 py-2 rounded-lg border border-[#E5E7EB] text-[11px] truncate text-[#111827]">
                   {waStatus?.webhookUrl || "https://sadewo-umkm.vercel.app/api/whatsapp/webhook"}
                 </code>
                 <button
                   onClick={copyWebhookUrl}
-                  className="px-3 py-2 rounded-lg bg-[#141413] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
+                  className="px-3 py-2 rounded-lg bg-[#111827] text-white text-[11px] font-semibold inline-flex items-center gap-1 cursor-pointer"
                 >
                   {copiedWebhook ? <Check className="w-3.5 h-3.5" /> : <Copy className="w-3.5 h-3.5" />}
                   {copiedWebhook ? "Disalin" : "Salin"}
                 </button>
               </div>
-              <p className="text-[11px] text-[#5C5B57] leading-relaxed">
+              <p className="text-[11px] text-[#4B5563] leading-relaxed">
                 Setiap pembeli yang chat ke WA toko kamu akan otomatis dicatat ke daftar pelanggan CRM di bawah dan langsung dibalas AI berdasarkan stok produk real-time.
               </p>
             </div>
@@ -471,7 +471,7 @@ export default function WhatsAppPage() {
       </div>
 
       {notice && (
-        <div className="bg-[#E9F5EE] border border-[#B7E4C7] text-[#1B4332] px-4 py-3 rounded-xl text-xs font-medium flex items-center gap-2">
+        <div className="bg-[#ECFDF3] border border-[#BBF7D0] text-[#00B14F] px-4 py-3 rounded-xl text-xs font-medium flex items-center gap-2">
           <CheckCircle2 className="w-4 h-4 shrink-0" />
           <span>{notice}</span>
         </div>
@@ -481,19 +481,19 @@ export default function WhatsAppPage() {
       <div className="grid lg:grid-cols-12 gap-6">
         {/* Kiri: Composer & Pengiriman WhatsApp Nyata */}
         <div className="lg:col-span-7 space-y-6">
-          <div className="bg-white rounded-2xl border border-[#E6E3DC] p-5 space-y-4">
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
             <div className="flex items-center justify-between gap-2">
               <div>
-                <h2 className="font-serif text-2xl text-[#141413]">Kirim Promo ke WhatsApp</h2>
-                <p className="text-xs text-[#5C5B57]">
-                  Gunakan <code className="bg-[#F7F6F2] px-1 rounded">{"{nama}"}</code> agar nama tiap pelanggan terisi otomatis.
+                <h2 className="font-serif text-2xl text-[#111827]">Kirim Promo ke WhatsApp</h2>
+                <p className="text-xs text-[#4B5563]">
+                  Gunakan <code className="bg-[#F4F6F8] px-1 rounded">{"{nama}"}</code> agar nama tiap pelanggan terisi otomatis.
                 </p>
               </div>
               <button
                 type="button"
                 onClick={handleAiDraft}
                 disabled={draftLoading}
-                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#E9F5EE] hover:bg-[#D8F3DC] text-[#1B4332] text-xs font-semibold transition-colors cursor-pointer shrink-0"
+                className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#ECFDF3] hover:bg-[#ECFDF3] text-[#00B14F] text-xs font-semibold transition-colors cursor-pointer shrink-0"
               >
                 {draftLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                 Buatkan Teks AI
@@ -502,7 +502,7 @@ export default function WhatsAppPage() {
 
             {/* Filter Segmen */}
             <div>
-              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#5C5B57] mb-2">
+              <label className="block text-[11px] font-semibold uppercase tracking-wider text-[#4B5563] mb-2">
                 Target Segmen Pelanggan
               </label>
               <div className="flex flex-wrap gap-2">
@@ -519,8 +519,8 @@ export default function WhatsAppPage() {
                       onClick={() => setTargetSegment(s.key)}
                       className={`px-3 py-1.5 rounded-full text-xs font-semibold transition-colors cursor-pointer border ${
                         active
-                          ? "bg-[#1B4332] text-white border-[#1B4332]"
-                          : "bg-[#F7F6F2] text-[#3F3E3B] border-[#E6E3DC] hover:border-[#1B4332]"
+                          ? "bg-[#00B14F] text-white border-[#00B14F]"
+                          : "bg-[#F4F6F8] text-[#3F3E3B] border-[#E5E7EB] hover:border-[#00B14F]"
                       }`}
                     >
                       {s.label} ({count})
@@ -531,23 +531,23 @@ export default function WhatsAppPage() {
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#141413] mb-1.5">Judul Kampanye</label>
+              <label className="block text-xs font-semibold text-[#111827] mb-1.5">Judul Kampanye</label>
               <input
                 type="text"
                 value={campaignTitle}
                 onChange={(e) => setCampaignTitle(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] focus:bg-white focus:border-[#1B4332] text-sm text-[#141413] outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-[#F4F6F8] focus:bg-white focus:border-[#00B14F] text-sm text-[#111827] outline-none"
                 placeholder="Contoh: Promo Akhir Pekan Sembako"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-semibold text-[#141413] mb-1.5">Isi Pesan WhatsApp</label>
+              <label className="block text-xs font-semibold text-[#111827] mb-1.5">Isi Pesan WhatsApp</label>
               <textarea
                 rows={4}
                 value={messageTemplate}
                 onChange={(e) => setMessageTemplate(e.target.value)}
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] focus:bg-white focus:border-[#1B4332] text-sm text-[#141413] outline-none leading-relaxed"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-[#F4F6F8] focus:bg-white focus:border-[#00B14F] text-sm text-[#111827] outline-none leading-relaxed"
               />
             </div>
 
@@ -555,7 +555,7 @@ export default function WhatsAppPage() {
               type="button"
               onClick={handleSendRealWhatsapp}
               disabled={sendingWa || filteredCustomers.length === 0}
-              className="w-full py-3 px-4 rounded-xl bg-[#1B4332] hover:bg-[#143326] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
+              className="w-full py-3 px-4 rounded-xl bg-[#00B14F] hover:bg-[#009944] text-white text-sm font-semibold flex items-center justify-center gap-2 transition-colors disabled:opacity-40 cursor-pointer"
             >
               {sendingWa ? (
                 <Loader2 className="w-4 h-4 animate-spin" />
@@ -569,8 +569,8 @@ export default function WhatsAppPage() {
 
             {/* Antrean Pengiriman Nyata */}
             {deliveryQueue.length > 0 && (
-              <div className="pt-4 border-t border-[#E6E3DC] space-y-2.5">
-                <p className="text-xs font-bold text-[#141413]">
+              <div className="pt-4 border-t border-[#E5E7EB] space-y-2.5">
+                <p className="text-xs font-bold text-[#111827]">
                   Status &amp; Antrean Pengiriman ({deliveryQueue.length} Pelanggan)
                 </p>
                 <div className="space-y-2 max-h-64 overflow-y-auto pr-1">
@@ -579,16 +579,16 @@ export default function WhatsAppPage() {
                     return (
                       <div
                         key={idx}
-                        className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F7F6F2] border border-[#E6E3DC]"
+                        className="flex items-center justify-between gap-3 p-3 rounded-xl bg-[#F4F6F8] border border-[#E5E7EB]"
                       >
                         <div className="min-w-0">
-                          <p className="text-xs font-bold text-[#141413] truncate">{item.name}</p>
-                          <p className="text-[11px] text-[#5C5B57] tabular-nums">
+                          <p className="text-xs font-bold text-[#111827] truncate">{item.name}</p>
+                          <p className="text-[11px] text-[#4B5563] tabular-nums">
                             +{item.phone} • {isDone ? "Terkirim" : item.detail}
                           </p>
                         </div>
                         {item.status === "sent" ? (
-                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#E9F5EE] text-[#1B4332] text-[11px] font-semibold shrink-0">
+                          <span className="inline-flex items-center gap-1 px-2.5 py-1 rounded-full bg-[#ECFDF3] text-[#00B14F] text-[11px] font-semibold shrink-0">
                             <CheckCircle2 className="w-3.5 h-3.5" /> Terkirim
                           </span>
                         ) : (
@@ -599,7 +599,7 @@ export default function WhatsAppPage() {
                             onClick={() => setOpenedPhones((prev) => ({ ...prev, [item.phone]: true }))}
                             className={`inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg text-[11px] font-semibold shrink-0 transition-colors ${
                               openedPhones[item.phone]
-                                ? "bg-[#E9F5EE] text-[#1B4332]"
+                                ? "bg-[#ECFDF3] text-[#00B14F]"
                                 : "bg-[#25D366] hover:bg-[#1EB958] text-white"
                             }`}
                           >
@@ -617,14 +617,14 @@ export default function WhatsAppPage() {
           </div>
 
           {/* AI Penyelamat Chat WA (Closing Assistant) */}
-          <div className="bg-white rounded-2xl border border-[#E6E3DC] p-5 space-y-4">
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
             <div className="flex items-start gap-3">
-              <div className="w-9 h-9 rounded-xl bg-[#F7F6F2] border border-[#E6E3DC] flex items-center justify-center shrink-0">
-                <ShieldAlert className="w-4 h-4 text-[#1B4332]" />
+              <div className="w-9 h-9 rounded-xl bg-[#F4F6F8] border border-[#E5E7EB] flex items-center justify-center shrink-0">
+                <ShieldAlert className="w-4 h-4 text-[#00B14F]" />
               </div>
               <div>
-                <h2 className="font-serif text-xl text-[#141413]">AI Penyelamat Chat Closing</h2>
-                <p className="text-xs text-[#5C5B57]">
+                <h2 className="font-serif text-xl text-[#111827]">AI Penyelamat Chat Closing</h2>
+                <p className="text-xs text-[#4B5563]">
                   Pembeli nawar sadis atau cuma read? Tempel chat atau upload screenshot WA, AI buatkan 3 balasan persuasif.
                 </p>
               </div>
@@ -636,11 +636,11 @@ export default function WhatsAppPage() {
                 value={closingChatText}
                 onChange={(e) => setClosingChatText(e.target.value)}
                 placeholder='Contoh: "Kok mahal banget kak, di sebelah cuma 30 ribu..."'
-                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] focus:bg-white focus:border-[#1B4332] text-xs text-[#141413] outline-none"
+                className="w-full px-3.5 py-2.5 rounded-xl border border-[#E5E7EB] bg-[#F4F6F8] focus:bg-white focus:border-[#00B14F] text-xs text-[#111827] outline-none"
               />
               <div className="flex flex-wrap items-center justify-between gap-2">
-                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F7F6F2] hover:bg-[#ECEAE4] border border-[#E6E3DC] text-xs font-semibold text-[#141413] cursor-pointer">
-                  <ImagePlus className="w-3.5 h-3.5 text-[#1B4332]" />
+                <label className="inline-flex items-center gap-1.5 px-3 py-2 rounded-xl bg-[#F4F6F8] hover:bg-[#ECEAE4] border border-[#E5E7EB] text-xs font-semibold text-[#111827] cursor-pointer">
+                  <ImagePlus className="w-3.5 h-3.5 text-[#00B14F]" />
                   {closingImage ? "Screenshot Siap ✓" : "Upload Screenshot Chat"}
                   <input type="file" accept="image/*" onChange={handleClosingUpload} className="hidden" />
                 </label>
@@ -648,7 +648,7 @@ export default function WhatsAppPage() {
                 <button
                   type="submit"
                   disabled={closingLoading || (!closingChatText.trim() && !closingImage)}
-                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#141413] hover:bg-[#2B2B29] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
+                  className="inline-flex items-center gap-1.5 px-4 py-2 rounded-xl bg-[#111827] hover:bg-[#2B2B29] text-white text-xs font-semibold disabled:opacity-40 cursor-pointer"
                 >
                   {closingLoading ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <Sparkles className="w-3.5 h-3.5" />}
                   Buatkan Balasan Closing
@@ -657,14 +657,14 @@ export default function WhatsAppPage() {
             </form>
 
             {closingResult?.replies && (
-              <div className="space-y-2.5 pt-2 border-t border-[#E6E3DC]">
+              <div className="space-y-2.5 pt-2 border-t border-[#E5E7EB]">
                 {closingResult.diagnosis && (
-                  <p className="text-xs text-[#5C5B57] italic">{closingResult.diagnosis}</p>
+                  <p className="text-xs text-[#4B5563] italic">{closingResult.diagnosis}</p>
                 )}
                 {closingResult.replies.map((r, i) => (
-                  <div key={i} className="p-3 rounded-xl bg-[#F7F6F2] border border-[#E6E3DC] space-y-2">
+                  <div key={i} className="p-3 rounded-xl bg-[#F4F6F8] border border-[#E5E7EB] space-y-2">
                     <div className="flex items-center justify-between">
-                      <span className="text-[11px] font-bold text-[#1B4332]">{r.style}</span>
+                      <span className="text-[11px] font-bold text-[#00B14F]">{r.style}</span>
                       <button
                         type="button"
                         onClick={() => {
@@ -672,13 +672,13 @@ export default function WhatsAppPage() {
                           setCopiedIdx(i);
                           setTimeout(() => setCopiedIdx(null), 1500);
                         }}
-                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#141413] hover:text-[#1B4332] cursor-pointer"
+                        className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#111827] hover:text-[#00B14F] cursor-pointer"
                       >
                         {copiedIdx === i ? <Check className="w-3 h-3" /> : <Copy className="w-3 h-3" />}
                         {copiedIdx === i ? "Disalin" : "Salin"}
                       </button>
                     </div>
-                    <p className="text-xs text-[#141413] leading-relaxed">{r.text}</p>
+                    <p className="text-xs text-[#111827] leading-relaxed">{r.text}</p>
                   </div>
                 ))}
               </div>
@@ -689,10 +689,10 @@ export default function WhatsAppPage() {
         {/* Kanan: Database Pelanggan CRM + Uji Otak Bot 24 Jam */}
         <div className="lg:col-span-5 space-y-6">
           {/* Tambah Pelanggan */}
-          <div className="bg-white rounded-2xl border border-[#E6E3DC] p-5 space-y-4">
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-4">
             <div className="flex items-center gap-2">
-              <UserPlus className="w-4 h-4 text-[#1B4332]" />
-              <h2 className="font-serif text-xl text-[#141413]">Tambah Kontak Pelanggan</h2>
+              <UserPlus className="w-4 h-4 text-[#00B14F]" />
+              <h2 className="font-serif text-xl text-[#111827]">Tambah Kontak Pelanggan</h2>
             </div>
 
             <form onSubmit={handleAddCustomer} className="space-y-3">
@@ -703,7 +703,7 @@ export default function WhatsAppPage() {
                   value={name}
                   onChange={(e) => setName(e.target.value)}
                   placeholder="Nama pelanggan"
-                  className="px-3 py-2 rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] focus:bg-white focus:border-[#1B4332] text-xs outline-none"
+                  className="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-[#F4F6F8] focus:bg-white focus:border-[#00B14F] text-xs outline-none"
                 />
                 <input
                   type="tel"
@@ -711,14 +711,14 @@ export default function WhatsAppPage() {
                   value={wa}
                   onChange={(e) => setWa(e.target.value)}
                   placeholder="0812xxxxxxxx"
-                  className="px-3 py-2 rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] focus:bg-white focus:border-[#1B4332] text-xs outline-none tabular-nums"
+                  className="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-[#F4F6F8] focus:bg-white focus:border-[#00B14F] text-xs outline-none tabular-nums"
                 />
               </div>
               <div className="grid grid-cols-2 gap-2.5">
                 <select
                   value={segment}
                   onChange={(e) => setSegment(e.target.value as Customer["segment"])}
-                  className="px-3 py-2 rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] text-xs outline-none"
+                  className="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-[#F4F6F8] text-xs outline-none"
                 >
                   <option value="baru">Pelanggan Baru</option>
                   <option value="langganan">Langganan</option>
@@ -730,13 +730,13 @@ export default function WhatsAppPage() {
                   value={notes}
                   onChange={(e) => setNotes(e.target.value)}
                   placeholder="Catatan (opsional)"
-                  className="px-3 py-2 rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] focus:bg-white text-xs outline-none"
+                  className="px-3 py-2 rounded-xl border border-[#E5E7EB] bg-[#F4F6F8] focus:bg-white text-xs outline-none"
                 />
               </div>
               <button
                 type="submit"
                 disabled={savingCust}
-                className="w-full py-2.5 rounded-xl bg-[#141413] hover:bg-[#2B2B29] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
+                className="w-full py-2.5 rounded-xl bg-[#111827] hover:bg-[#2B2B29] text-white text-xs font-semibold flex items-center justify-center gap-1.5 cursor-pointer"
               >
                 {savingCust ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <UserPlus className="w-3.5 h-3.5" />}
                 Simpan ke CRM
@@ -744,12 +744,12 @@ export default function WhatsAppPage() {
             </form>
 
             {/* Daftar Pelanggan Real dengan Tombol Chat WA Langsung */}
-            <div className="pt-3 border-t border-[#E6E3DC] space-y-2 max-h-72 overflow-y-auto">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C5B57]">
+            <div className="pt-3 border-t border-[#E5E7EB] space-y-2 max-h-72 overflow-y-auto">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
                 Daftar Pelanggan ({customers.length})
               </p>
               {customers.length === 0 ? (
-                <p className="text-xs text-[#8E8B82] py-4 text-center">
+                <p className="text-xs text-[#6B7280] py-4 text-center">
                   Belum ada pelanggan. Tambahkan di atas atau biarkan otomatis terisi dari Etalase &amp; Webhook WA.
                 </p>
               ) : (
@@ -761,16 +761,16 @@ export default function WhatsAppPage() {
                   return (
                     <div
                       key={c.id}
-                      className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F7F6F2] border border-[#E6E3DC]"
+                      className="flex items-center justify-between gap-2 p-2.5 rounded-xl bg-[#F4F6F8] border border-[#E5E7EB]"
                     >
                       <div className="min-w-0">
                         <div className="flex items-center gap-1.5">
-                          <p className="text-xs font-bold text-[#141413] truncate">{c.name}</p>
-                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-white border border-[#E6E3DC] text-[#5C5B57]">
+                          <p className="text-xs font-bold text-[#111827] truncate">{c.name}</p>
+                          <span className="text-[10px] px-1.5 py-0.5 rounded bg-white border border-[#E5E7EB] text-[#4B5563]">
                             {c.segment}
                           </span>
                         </div>
-                        <p className="text-[11px] text-[#5C5B57] tabular-nums">
+                        <p className="text-[11px] text-[#4B5563] tabular-nums">
                           +{cleanWa} • {c.total_orders}× order ({formatRupiah(Number(c.total_spent || 0))})
                         </p>
                       </div>
@@ -779,7 +779,7 @@ export default function WhatsAppPage() {
                           href={quickUrl}
                           target="_blank"
                           rel="noopener noreferrer"
-                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#E9F5EE] border border-[#E6E3DC] text-[#1B4332] text-[11px] font-semibold"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#ECFDF3] border border-[#E5E7EB] text-[#00B14F] text-[11px] font-semibold"
                         >
                           Chat WA
                           <ArrowUpRight className="w-3 h-3" />
@@ -798,7 +798,7 @@ export default function WhatsAppPage() {
                             onClick={() => setConfirmDelCustId(c.id)}
                             title="Hapus kontak"
                             aria-label="Hapus kontak pelanggan"
-                            className="p-1.5 rounded-lg bg-white hover:bg-red-50 border border-[#E6E3DC] text-[#8E8B82] hover:text-red-600 cursor-pointer"
+                            className="p-1.5 rounded-lg bg-white hover:bg-red-50 border border-[#E5E7EB] text-[#6B7280] hover:text-red-600 cursor-pointer"
                           >
                             <Trash2 className="w-3.5 h-3.5" />
                           </button>
@@ -812,23 +812,23 @@ export default function WhatsAppPage() {
           </div>
 
           {/* Pratinjau Otak Bot Webhook 24 Jam */}
-          <div className="bg-white rounded-2xl border border-[#E6E3DC] p-5 space-y-3">
+          <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-3">
             <div className="flex items-center gap-2">
-              <Bot className="w-4 h-4 text-[#1B4332]" />
-              <h2 className="font-serif text-xl text-[#141413]">Uji Otak Bot WA 24 Jam</h2>
+              <Bot className="w-4 h-4 text-[#00B14F]" />
+              <h2 className="font-serif text-xl text-[#111827]">Uji Otak Bot WA 24 Jam</h2>
             </div>
-            <p className="text-xs text-[#5C5B57]">
+            <p className="text-xs text-[#4B5563]">
               Coba ketik pertanyaan seperti pembeli untuk melihat balasan otomatis Webhook berbasis stok asli kamu.
             </p>
 
-            <div className="bg-[#F7F6F2] rounded-xl border border-[#E6E3DC] p-3 space-y-2 h-48 overflow-y-auto">
+            <div className="bg-[#F4F6F8] rounded-xl border border-[#E5E7EB] p-3 space-y-2 h-48 overflow-y-auto">
               {simLog.map((m, idx) => (
                 <div key={idx} className={`flex ${m.from === "buyer" ? "justify-end" : "justify-start"}`}>
                   <div
                     className={`max-w-[85%] px-3 py-2 rounded-xl text-xs leading-relaxed ${
                       m.from === "buyer"
-                        ? "bg-[#1B4332] text-white"
-                        : "bg-white text-[#141413] border border-[#E6E3DC]"
+                        ? "bg-[#00B14F] text-white"
+                        : "bg-white text-[#111827] border border-[#E5E7EB]"
                     }`}
                   >
                     {m.text}
@@ -836,8 +836,8 @@ export default function WhatsAppPage() {
                 </div>
               ))}
               {simLoading && (
-                <div className="text-[11px] text-[#5C5B57] flex items-center gap-1.5">
-                  <Loader2 className="w-3 h-3 animate-spin text-[#1B4332]" /> Membaca stok database...
+                <div className="text-[11px] text-[#4B5563] flex items-center gap-1.5">
+                  <Loader2 className="w-3 h-3 animate-spin text-[#00B14F]" /> Membaca stok database...
                 </div>
               )}
             </div>
@@ -848,12 +848,12 @@ export default function WhatsAppPage() {
                 value={simInput}
                 onChange={(e) => setSimInput(e.target.value)}
                 placeholder='Contoh: "Minyak goreng ready kak?"'
-                className="flex-1 px-3 py-2 rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] focus:bg-white text-xs outline-none"
+                className="flex-1 px-3 py-2 rounded-xl border border-[#E5E7EB] bg-[#F4F6F8] focus:bg-white text-xs outline-none"
               />
               <button
                 type="submit"
                 disabled={simLoading || !simInput.trim()}
-                className="px-3.5 py-2 rounded-xl bg-[#1B4332] text-white text-xs font-semibold cursor-pointer disabled:opacity-40"
+                className="px-3.5 py-2 rounded-xl bg-[#00B14F] text-white text-xs font-semibold cursor-pointer disabled:opacity-40"
               >
                 Tes
               </button>
@@ -862,19 +862,19 @@ export default function WhatsAppPage() {
 
           {/* Riwayat Kampanye */}
           {campaigns.length > 0 && (
-            <div className="bg-white rounded-2xl border border-[#E6E3DC] p-5 space-y-2.5">
-              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#5C5B57]">
+            <div className="bg-white rounded-2xl border border-[#E5E7EB] p-5 space-y-2.5">
+              <p className="text-[11px] font-semibold uppercase tracking-wider text-[#4B5563]">
                 Riwayat Kampanye Terakhir
               </p>
               {campaigns.slice(0, 4).map((cp) => (
-                <div key={cp.id} className="p-2.5 rounded-xl bg-[#F7F6F2] border border-[#E6E3DC] flex items-center justify-between gap-2">
+                <div key={cp.id} className="p-2.5 rounded-xl bg-[#F4F6F8] border border-[#E5E7EB] flex items-center justify-between gap-2">
                   <div className="min-w-0">
-                    <p className="text-xs font-bold text-[#141413] truncate">{cp.title}</p>
-                    <p className="text-[11px] text-[#5C5B57]">
+                    <p className="text-xs font-bold text-[#111827] truncate">{cp.title}</p>
+                    <p className="text-[11px] text-[#4B5563]">
                       Segmen: {cp.target_segment} • {cp.recipient_count} penerima
                     </p>
                   </div>
-                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#E9F5EE] text-[#1B4332] shrink-0">
+                  <span className="text-[10px] font-semibold px-2 py-0.5 rounded-full bg-[#ECFDF3] text-[#00B14F] shrink-0">
                     {cp.status === "sent" ? "Terkirim" : "Siap"}
                   </span>
                 </div>

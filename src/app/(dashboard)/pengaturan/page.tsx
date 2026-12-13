@@ -84,15 +84,15 @@ export default function PengaturanPage() {
   return (
     <div className="max-w-2xl space-y-5 w-full overflow-x-hidden">
       <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#1B4332]">Pengaturan Usaha UMKM</p>
-        <h1 className="font-editorial mt-1 text-3xl text-[#141413]">Profil Toko &amp; Bot WhatsApp Sendiri</h1>
-        <p className="text-xs text-[#5C5B57] sm:text-sm mt-1">
+        <p className="text-xs font-bold uppercase tracking-wider text-[#00B14F]">Pengaturan Usaha UMKM</p>
+        <h1 className="font-editorial mt-1 text-3xl text-[#111827]">Profil Toko &amp; Bot WhatsApp Sendiri</h1>
+        <p className="text-xs text-[#4B5563] sm:text-sm mt-1">
           Atur identitas usaha dan hubungkan nomor WhatsApp tokomu sendiri agar bot AI membalas pembeli 24 jam pakai stok asli.
         </p>
       </div>
 
       {msg && (
-        <div className="flex items-center gap-2 rounded-2xl bg-[#E9F5EE] border border-[#B7E4C7] px-4 py-3 text-xs font-bold text-[#1B4332]">
+        <div className="flex items-center gap-2 rounded-2xl bg-[#ECFDF3] border border-[#BBF7D0] px-4 py-3 text-xs font-bold text-[#00B14F]">
           <CheckCircle2 className="h-4 w-4 shrink-0" /> {msg}
         </div>
       )}
@@ -104,29 +104,29 @@ export default function PengaturanPage() {
 
       <form onSubmit={handleSave} className="space-y-5">
         {/* Identitas Usaha */}
-        <div className="space-y-4 rounded-3xl border border-[#E6E3DC] bg-white p-5 sm:p-6">
-          <div className="flex items-center gap-2 text-sm font-extrabold text-[#141413]">
-            <Store className="h-4 w-4 text-[#1B4332]" /> Identitas Usaha
+        <div className="space-y-4 rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-6">
+          <div className="flex items-center gap-2 text-sm font-extrabold text-[#111827]">
+            <Store className="h-4 w-4 text-[#00B14F]" /> Identitas Usaha
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-[#3F3D38]">Nama Toko / UMKM</label>
+            <label className="mb-1 block text-xs font-bold text-[#374151]">Nama Toko / UMKM</label>
             <input
               required
               value={form.name}
               onChange={(e) => setForm({ ...form, name: e.target.value })}
               placeholder="Contoh: Warung Sembako Berkah / Kedai Kopi SADEWO"
-              className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-3 text-sm outline-none focus:border-[#1B4332] focus:bg-white"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-3 text-sm outline-none focus:border-[#00B14F] focus:bg-white"
             />
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#3F3D38]">Bidang Usaha</label>
+              <label className="mb-1 block text-xs font-bold text-[#374151]">Bidang Usaha</label>
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-3 text-sm outline-none focus:border-[#1B4332] focus:bg-white"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-3 text-sm outline-none focus:border-[#00B14F] focus:bg-white"
               >
                 <option value="kuliner">Kuliner / Kedai / Katering</option>
                 <option value="ritel">Ritel / Warung / Kelontong</option>
@@ -136,18 +136,18 @@ export default function PengaturanPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#3F3D38]">Kota / Daerah</label>
+              <label className="mb-1 block text-xs font-bold text-[#374151]">Kota / Daerah</label>
               <input
                 value={form.city}
                 onChange={(e) => setForm({ ...form, city: e.target.value })}
                 placeholder="Contoh: Tangerang Selatan"
-                className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-3 text-sm outline-none focus:border-[#1B4332] focus:bg-white"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-3 text-sm outline-none focus:border-[#00B14F] focus:bg-white"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-[#3F3D38]">
+            <label className="mb-1 block text-xs font-bold text-[#374151]">
               Nomor WhatsApp Usaha *(harus sama dengan nomor yang discan di Fonnte)*
             </label>
             <input
@@ -155,14 +155,14 @@ export default function PengaturanPage() {
               value={form.whatsapp_number}
               onChange={(e) => setForm({ ...form, whatsapp_number: e.target.value })}
               placeholder="0812xxxxxxxx"
-              className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-3 text-sm outline-none focus:border-[#1B4332] focus:bg-white"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-3 text-sm outline-none focus:border-[#00B14F] focus:bg-white"
             />
           </div>
 
-          <label className="flex items-center justify-between gap-3 rounded-2xl bg-[#FAF9F6] border border-[#E6E3DC] p-4 cursor-pointer">
+          <label className="flex items-center justify-between gap-3 rounded-2xl bg-[#F8FAFC] border border-[#E5E7EB] p-4 cursor-pointer">
             <div>
-              <p className="text-sm font-bold text-[#141413]">Aktifkan Bot Balas Chat WA 24 Jam</p>
-              <p className="text-xs text-[#5C5B57] mt-0.5">
+              <p className="text-sm font-bold text-[#111827]">Aktifkan Bot Balas Chat WA 24 Jam</p>
+              <p className="text-xs text-[#4B5563] mt-0.5">
                 AI otomatis menjawab pertanyaan harga, stok, dan mengirim link Etalase Online.
               </p>
             </div>
@@ -170,48 +170,48 @@ export default function PengaturanPage() {
               type="checkbox"
               checked={form.wa_auto_reply_enabled}
               onChange={(e) => setForm({ ...form, wa_auto_reply_enabled: e.target.checked })}
-              className="h-5 w-5 shrink-0 accent-[#1B4332]"
+              className="h-5 w-5 shrink-0 accent-[#00B14F]"
             />
           </label>
         </div>
 
         {/* Integrasi Bot WhatsApp Nomor Sendiri (Multi-Tenant Fonnte per UMKM) */}
-        <div className="space-y-4 rounded-3xl border border-[#E6E3DC] bg-white p-5 sm:p-6">
+        <div className="space-y-4 rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-6">
           <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2 text-sm font-extrabold text-[#141413]">
-              <MessageCircle className="h-4 w-4 text-[#1B4332]" />
+            <div className="flex items-center gap-2 text-sm font-extrabold text-[#111827]">
+              <MessageCircle className="h-4 w-4 text-[#00B14F]" />
               Bot WhatsApp Nomor Sendiri (Fonnte)
             </div>
             <span
               className={`rounded-full px-2.5 py-0.5 text-[10px] font-bold ${
                 hasOwnToken
-                  ? "bg-[#E9F5EE] text-[#1B4332]"
-                  : "bg-[#F2F0EA] text-[#6B6860]"
+                  ? "bg-[#ECFDF3] text-[#00B14F]"
+                  : "bg-[#F1F5F9] text-[#6B7280]"
               }`}
             >
               {hasOwnToken ? "Token Toko Terpasang" : "Belum Diisi (Opsional)"}
             </span>
           </div>
 
-          <p className="text-xs leading-relaxed text-[#5C5B57]">
+          <p className="text-xs leading-relaxed text-[#4B5563]">
             Ingin broadcast promo &amp; bot balas chat 24 jam memakai <strong>nomor WhatsApp tokomu sendiri</strong>? Tempel Token Device Fonnte milik tokomu di bawah ini.
           </p>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-[#3F3D38]">Token Device Fonnte Toko</label>
+            <label className="mb-1 block text-xs font-bold text-[#374151]">Token Device Fonnte Toko</label>
             <div className="relative">
               <input
                 type={showToken ? "text" : "password"}
                 value={form.fonnte_token}
                 onChange={(e) => setForm({ ...form, fonnte_token: e.target.value })}
                 placeholder="Tempel token dari dashboard fonnte.com..."
-                className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] pl-3.5 pr-10 py-3 font-mono text-xs sm:text-sm outline-none focus:border-[#1B4332] focus:bg-white"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] pl-3.5 pr-10 py-3 font-mono text-xs sm:text-sm outline-none focus:border-[#00B14F] focus:bg-white"
               />
               <button
                 type="button"
                 onClick={() => setShowToken((v) => !v)}
                 aria-label={showToken ? "Sembunyikan token" : "Tampilkan token"}
-                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#6B6860] hover:text-[#141413] cursor-pointer"
+                className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#6B7280] hover:text-[#111827] cursor-pointer"
               >
                 {showToken ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
               </button>
@@ -219,34 +219,34 @@ export default function PengaturanPage() {
           </div>
 
           {/* Webhook URL Siap Salin 1-Klik */}
-          <div className="rounded-2xl bg-[#FAF9F6] border border-[#E6E3DC] p-3.5 space-y-2">
-            <p className="text-[11px] font-bold text-[#3F3D38]">Webhook URL (Tempel ke Dashboard Fonnte):</p>
+          <div className="rounded-2xl bg-[#F8FAFC] border border-[#E5E7EB] p-3.5 space-y-2">
+            <p className="text-[11px] font-bold text-[#374151]">Webhook URL (Tempel ke Dashboard Fonnte):</p>
             <div className="flex items-center gap-2">
-              <code className="min-w-0 flex-1 truncate rounded-lg bg-white border border-[#E6E3DC] px-2.5 py-2 text-[11px] font-mono text-[#1B4332]">
+              <code className="min-w-0 flex-1 truncate rounded-lg bg-white border border-[#E5E7EB] px-2.5 py-2 text-[11px] font-mono text-[#00B14F]">
                 {webhookUrl}
               </code>
               <button
                 type="button"
                 onClick={handleCopyWebhook}
-                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#1B4332] px-3 py-2 text-[11px] font-bold text-white hover:bg-[#143326] cursor-pointer"
+                className="inline-flex shrink-0 items-center gap-1 rounded-lg bg-[#00B14F] px-3 py-2 text-[11px] font-bold text-white hover:bg-[#009944] cursor-pointer"
               >
-                {copiedWebhook ? <Check className="h-3.5 w-3.5 text-[#E9C46A]" /> : <Copy className="h-3.5 w-3.5" />}
+                {copiedWebhook ? <Check className="h-3.5 w-3.5 text-[#FEF08A]" /> : <Copy className="h-3.5 w-3.5" />}
                 {copiedWebhook ? "Disalin" : "Salin"}
               </button>
             </div>
           </div>
 
           {/* Panduan 4 Langkah Super Mudah untuk Pemilik UMKM */}
-          <div className="rounded-2xl bg-[#F2F6F3] border border-[#D4E4D9] p-4 space-y-2.5">
+          <div className="rounded-2xl bg-[#ECFDF3] border border-[#BBF7D0] p-4 space-y-2.5">
             <div className="flex items-center justify-between gap-2">
-              <p className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#1B4332]">
+              <p className="inline-flex items-center gap-1.5 text-xs font-extrabold text-[#00B14F]">
                 <Sparkles className="h-3.5 w-3.5" /> Cara Hubungkan WA Sendiri (3 Menit)
               </p>
               <a
                 href="https://fonnte.com"
                 target="_blank"
                 rel="noopener noreferrer"
-                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#1B4332] underline"
+                className="inline-flex items-center gap-1 text-[11px] font-bold text-[#00B14F] underline"
               >
                 Buka fonnte.com <ExternalLink className="h-3 w-3" />
               </a>
@@ -271,7 +271,7 @@ export default function PengaturanPage() {
         <button
           type="submit"
           disabled={saving}
-          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#1B4332] py-3.5 text-sm font-extrabold text-white hover:bg-[#143326] disabled:opacity-60 shadow-xs transition cursor-pointer"
+          className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-[#00B14F] py-3.5 text-sm font-extrabold text-white hover:bg-[#009944] disabled:opacity-60 shadow-xs transition cursor-pointer"
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Simpan Pengaturan Toko

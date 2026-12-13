@@ -201,8 +201,8 @@ export default function VoiceMicButton({
           status === "listening"
             ? "bg-rose-600 text-white shadow-sm ring-4 ring-rose-500/20 animate-pulse"
             : status === "processing"
-            ? "bg-[#ECEAE4] text-[#5C5B57] cursor-wait"
-            : "bg-[#1B4332] hover:bg-[#143326] text-white shadow-sm"
+            ? "bg-[#ECEAE4] text-[#4B5563] cursor-wait"
+            : "bg-[#00B14F] hover:bg-[#009944] text-white shadow-sm"
         }`}
       >
         {status === "processing" ? (
@@ -221,7 +221,7 @@ export default function VoiceMicButton({
         </span>
       </button>
       {liveHint && (
-        <span className="text-[11px] text-[#1B4332] font-medium max-w-[220px] truncate">
+        <span className="text-[11px] text-[#00B14F] font-medium max-w-[220px] truncate">
           “{liveHint}”
         </span>
       )}

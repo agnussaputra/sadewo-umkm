@@ -183,20 +183,20 @@ export default function QuickReceiptScanner({ receiptExample, onSaved }: Props) 
     <div className="space-y-4">
       <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
-          <h2 className="font-editorial text-2xl sm:text-3xl text-[#141413] leading-tight">
+          <h2 className="font-editorial text-2xl sm:text-3xl text-[#111827] leading-tight">
             Catat Stok dari Nota
           </h2>
-          <p className="mt-1 text-xs text-[#6B6860] max-w-xl">
+          <p className="mt-1 text-xs text-[#6B7280] max-w-xl">
             {receiptExample ||
               "Foto struk belanja dari warung atau agen. Sistem membaca item, jumlah, dan modal lalu memperbarui stok otomatis."}
           </p>
         </div>
-        <label className="inline-flex items-center gap-2 text-xs font-medium text-[#6B6860] cursor-pointer shrink-0 select-none">
+        <label className="inline-flex items-center gap-2 text-xs font-medium text-[#6B7280] cursor-pointer shrink-0 select-none">
           <input
             type="checkbox"
             checked={autoSave}
             onChange={(e) => setAutoSave(e.target.checked)}
-            className="h-4 w-4 rounded border-[#D6D3CB] text-[#1B4332] focus:ring-[#1B4332]"
+            className="h-4 w-4 rounded border-[#D1D5DB] text-[#00B14F] focus:ring-[#00B14F]"
           />
           Simpan otomatis
         </label>
@@ -220,7 +220,7 @@ export default function QuickReceiptScanner({ receiptExample, onSaved }: Props) 
             </p>
           </div>
           <div className="pt-2 flex flex-col sm:flex-row gap-2.5 justify-center max-w-md mx-auto">
-            <label className="cursor-pointer flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#141413] hover:bg-[#F2F0EA] transition">
+            <label className="cursor-pointer flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#111827] hover:bg-[#F1F5F9] transition">
               <Camera className="h-3.5 w-3.5" />
               Buka Kamera
               <input
@@ -252,7 +252,7 @@ export default function QuickReceiptScanner({ receiptExample, onSaved }: Props) 
       )}
 
       {successMsg && (
-        <div className="rounded-xl bg-[#F2F6F3] border border-[#C6DEC9] px-4 py-3 text-xs font-semibold text-[#1B4332] flex items-center gap-2">
+        <div className="rounded-xl bg-[#ECFDF3] border border-[#C6DEC9] px-4 py-3 text-xs font-semibold text-[#00B14F] flex items-center gap-2">
           <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{successMsg}</span>
         </div>
@@ -260,37 +260,37 @@ export default function QuickReceiptScanner({ receiptExample, onSaved }: Props) 
 
       {scanning && (
         <div className="rounded-2xl bg-white hairline p-6 text-center space-y-2.5">
-          <Loader2 className="h-6 w-6 animate-spin text-[#141413] mx-auto" />
-          <p className="text-xs font-semibold text-[#141413]">Membaca rincian barang pada nota...</p>
-          <p className="text-[11px] text-[#6B6860]">Mencocokkan otomatis dengan persediaan toko.</p>
+          <Loader2 className="h-6 w-6 animate-spin text-[#111827] mx-auto" />
+          <p className="text-xs font-semibold text-[#111827]">Membaca rincian barang pada nota...</p>
+          <p className="text-[11px] text-[#6B7280]">Mencocokkan otomatis dengan persediaan toko.</p>
         </div>
       )}
 
       {!scanning && items.length > 0 && (
         <div className="rounded-2xl bg-white hairline overflow-hidden">
-          <div className="px-4 py-3 bg-[#FAF9F6] border-b border-[#ECE9E2] flex items-center justify-between gap-2">
+          <div className="px-4 py-3 bg-[#F8FAFC] border-b border-[#E5E7EB] flex items-center justify-between gap-2">
             <div className="flex items-center gap-2.5 min-w-0">
               {preview && (
                 /* eslint-disable-next-line @next/next/no-img-element */
                 <img src={preview} alt="Nota" className="h-9 w-9 rounded-lg object-cover hairline shrink-0" />
               )}
               <div className="min-w-0">
-                <p className="text-xs font-bold text-[#141413] truncate">{summary}</p>
-                {engine && <p className="text-[10px] text-[#6B6860]">{engine}</p>}
+                <p className="text-xs font-bold text-[#111827] truncate">{summary}</p>
+                {engine && <p className="text-[10px] text-[#6B7280]">{engine}</p>}
               </div>
             </div>
             {preview && (
               <button
                 type="button"
                 onClick={() => scanPhoto(preview)}
-                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6B6860] hover:text-[#141413] shrink-0"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6B7280] hover:text-[#111827] shrink-0"
               >
                 <RefreshCw className="h-3 w-3" /> Ulangi
               </button>
             )}
           </div>
 
-          <div className="divide-y divide-[#F0EDE6]">
+          <div className="divide-y divide-[#F1F5F9]">
             {items.map((it, idx) => (
               <div key={idx} className="px-4 py-3 flex items-center justify-between gap-3">
                 <div className="flex-1 min-w-0 space-y-1">
@@ -298,9 +298,9 @@ export default function QuickReceiptScanner({ receiptExample, onSaved }: Props) 
                     type="text"
                     value={it.name}
                     onChange={(e) => updateItemField(idx, "name", e.target.value)}
-                    className="w-full text-xs font-bold text-[#141413] bg-transparent border-b border-transparent focus:border-[#141413] outline-none"
+                    className="w-full text-xs font-bold text-[#111827] bg-transparent border-b border-transparent focus:border-[#111827] outline-none"
                   />
-                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6B6860] tabular-nums">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6B7280] tabular-nums">
                     <label className="inline-flex items-center gap-1">
                       Qty:
                       <input
@@ -308,30 +308,30 @@ export default function QuickReceiptScanner({ receiptExample, onSaved }: Props) 
                         min={1}
                         value={it.stock_qty}
                         onChange={(e) => updateItemField(idx, "stock_qty", Number(e.target.value))}
-                        className="w-14 rounded-md hairline bg-[#FAF9F6] px-1.5 py-0.5 text-xs font-semibold text-[#141413]"
+                        className="w-14 rounded-md hairline bg-[#F8FAFC] px-1.5 py-0.5 text-xs font-semibold text-[#111827]"
                       />
                       <span>{it.unit}</span>
                     </label>
                     <span>·</span>
                     <span>Modal {formatRupiah(it.cost_price)}</span>
                     <span>·</span>
-                    <span className="text-[#1B4332] font-semibold">Jual {formatRupiah(it.sell_price)}</span>
+                    <span className="text-[#00B14F] font-semibold">Jual {formatRupiah(it.sell_price)}</span>
                   </div>
                 </div>
 
                 <div className="text-right shrink-0 flex items-center gap-2">
                   <div>
-                    <p className="text-xs font-bold text-[#1B4332] tabular-nums">
+                    <p className="text-xs font-bold text-[#00B14F] tabular-nums">
                       +{it.stock_qty} {it.unit}
                     </p>
-                    <p className="text-[10px] text-[#6B6860]">
+                    <p className="text-[10px] text-[#6B7280]">
                       {it.action === "update" ? `Stok jadi ${it.newStock}` : "Barang baru"}
                     </p>
                   </div>
                   <button
                     type="button"
                     onClick={() => removeItem(idx)}
-                    className="p-1.5 rounded-lg text-[#8A867E] hover:text-red-700 hover:bg-red-50"
+                    className="p-1.5 rounded-lg text-[#6B7280] hover:text-red-700 hover:bg-red-50"
                     aria-label="Hapus item"
                   >
                     <Trash2 className="h-3.5 w-3.5" />
@@ -341,12 +341,12 @@ export default function QuickReceiptScanner({ receiptExample, onSaved }: Props) 
             ))}
           </div>
 
-          <div className="p-4 bg-[#FAF9F6] border-t border-[#ECE9E2]">
+          <div className="p-4 bg-[#F8FAFC] border-t border-[#E5E7EB]">
             <button
               type="button"
               onClick={handleConfirmSave}
               disabled={saving}
-              className="w-full rounded-xl bg-[#1B4332] hover:bg-[#143326] py-3 text-xs font-semibold text-white flex items-center justify-center gap-2 transition disabled:opacity-60"
+              className="w-full rounded-xl bg-[#00B14F] hover:bg-[#009944] py-3 text-xs font-semibold text-white flex items-center justify-center gap-2 transition disabled:opacity-60"
             >
               {saving && <Loader2 className="h-4 w-4 animate-spin" />}
               {saving ? "Memperbarui stok toko..." : `Simpan & Perbarui ${items.length} Barang ke Stok`}

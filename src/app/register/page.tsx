@@ -105,16 +105,16 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] px-4 py-8">
-      <div className="w-full max-w-lg rounded-3xl border border-[#E6E3DC] bg-white p-6 shadow-sm sm:p-8">
+    <div className="flex min-h-screen items-center justify-center bg-[#F4F6F8] px-4 py-8">
+      <div className="w-full max-w-lg rounded-3xl border border-[#E5E7EB] bg-white p-6 shadow-sm sm:p-8">
         <Link href="/" className="inline-flex items-center">
           <SadewoLogo size="md" />
         </Link>
 
-        <h1 className="font-editorial mt-5 text-3xl text-[#141413] leading-tight">
+        <h1 className="font-editorial mt-5 text-3xl text-[#111827] leading-tight">
           Buka Akun UMKM Gratis
         </h1>
-        <p className="mt-1 text-xs sm:text-sm text-[#5C5B57]">
+        <p className="mt-1 text-xs sm:text-sm text-[#4B5563]">
           Siap pakai dari HP dalam 30 detik. Langsung dapat <strong>10 kuota AI gratis</strong> setiap bulan.
         </p>
 
@@ -124,10 +124,10 @@ export default function RegisterPage() {
           </div>
         )}
         {info && (
-          <div className="mt-4 rounded-xl bg-[#E9F5EE] border border-[#B7E4C7] px-4 py-3 text-xs font-semibold text-[#1B4332]">
+          <div className="mt-4 rounded-xl bg-[#ECFDF3] border border-[#BBF7D0] px-4 py-3 text-xs font-semibold text-[#00B14F]">
             {info}
             {devOtpHint && (
-              <span className="ml-2 inline-block rounded-lg bg-[#141413] px-2 py-0.5 font-mono text-white">
+              <span className="ml-2 inline-block rounded-lg bg-[#111827] px-2 py-0.5 font-mono text-white">
                 OTP: {devOtpHint}
               </span>
             )}
@@ -137,34 +137,34 @@ export default function RegisterPage() {
         <form onSubmit={handleRegister} className="mt-5 space-y-3.5">
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#3F3D38]">Nama Pemilik</label>
+              <label className="mb-1 block text-xs font-bold text-[#374151]">Nama Pemilik</label>
               <input
                 required
                 value={form.name}
                 onChange={(e) => setForm({ ...form, name: e.target.value })}
                 placeholder="Nama lengkap kamu"
-                className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-3 text-sm outline-none focus:border-[#1B4332] focus:bg-white"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-3 text-sm outline-none focus:border-[#00B14F] focus:bg-white"
               />
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#3F3D38]">Nama Toko / UMKM</label>
+              <label className="mb-1 block text-xs font-bold text-[#374151]">Nama Toko / UMKM</label>
               <input
                 required
                 value={form.storeName}
                 onChange={(e) => setForm({ ...form, storeName: e.target.value })}
                 placeholder="Mis: Warung Berkah"
-                className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-3 text-sm outline-none focus:border-[#1B4332] focus:bg-white"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-3 text-sm outline-none focus:border-[#00B14F] focus:bg-white"
               />
             </div>
           </div>
 
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#3F3D38]">Bidang Usaha</label>
+              <label className="mb-1 block text-xs font-bold text-[#374151]">Bidang Usaha</label>
               <select
                 value={form.category}
                 onChange={(e) => setForm({ ...form, category: e.target.value })}
-                className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-3 text-sm outline-none focus:border-[#1B4332] focus:bg-white"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-3 text-sm outline-none focus:border-[#00B14F] focus:bg-white"
               >
                 <option value="kuliner">Kuliner / Kedai / Katering</option>
                 <option value="ritel">Ritel / Warung / Toko</option>
@@ -174,19 +174,19 @@ export default function RegisterPage() {
               </select>
             </div>
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#3F3D38]">Nomor WhatsApp Toko</label>
+              <label className="mb-1 block text-xs font-bold text-[#374151]">Nomor WhatsApp Toko</label>
               <input
                 type="tel"
                 value={form.whatsappNumber}
                 onChange={(e) => setForm({ ...form, whatsappNumber: e.target.value })}
                 placeholder="0812xxxxxxxx"
-                className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-3 text-sm outline-none focus:border-[#1B4332] focus:bg-white"
+                className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-3 text-sm outline-none focus:border-[#00B14F] focus:bg-white"
               />
             </div>
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-[#3F3D38]">Email (Verifikasi OTP 6-Digit)</label>
+            <label className="mb-1 block text-xs font-bold text-[#374151]">Email (Verifikasi OTP 6-Digit)</label>
             <div className="flex gap-2">
               <input
                 type="email"
@@ -194,13 +194,13 @@ export default function RegisterPage() {
                 value={form.email}
                 onChange={(e) => setForm({ ...form, email: e.target.value })}
                 placeholder="owner@tokokamu.id"
-                className="min-w-0 flex-1 rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-3 text-sm outline-none focus:border-[#1B4332] focus:bg-white"
+                className="min-w-0 flex-1 rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-3 text-sm outline-none focus:border-[#00B14F] focus:bg-white"
               />
               <button
                 type="button"
                 onClick={handleSendOtp}
                 disabled={sendingOtp}
-                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#1B4332] px-3.5 py-2.5 text-xs font-bold text-white hover:bg-[#143326] disabled:opacity-60 cursor-pointer"
+                className="inline-flex shrink-0 items-center gap-1.5 rounded-xl bg-[#00B14F] px-3.5 py-2.5 text-xs font-bold text-white hover:bg-[#009944] disabled:opacity-60 cursor-pointer"
               >
                 {sendingOtp ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MailCheck className="h-3.5 w-3.5" />}
                 Kirim OTP
@@ -211,7 +211,7 @@ export default function RegisterPage() {
           {/* Kata Sandi + Konfirmasi Kata Sandi dengan Ikon Mata */}
           <div className="grid gap-3 sm:grid-cols-2">
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#3F3D38]">Kata Sandi</label>
+              <label className="mb-1 block text-xs font-bold text-[#374151]">Kata Sandi</label>
               <div className="relative">
                 <input
                   type={showPass ? "text" : "password"}
@@ -220,13 +220,13 @@ export default function RegisterPage() {
                   value={form.password}
                   onChange={(e) => setForm({ ...form, password: e.target.value })}
                   placeholder="Minimal 6 karakter"
-                  className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] pl-3.5 pr-10 py-3 text-sm outline-none focus:border-[#1B4332] focus:bg-white"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] pl-3.5 pr-10 py-3 text-sm outline-none focus:border-[#00B14F] focus:bg-white"
                 />
                 <button
                   type="button"
                   onClick={() => setShowPass((v) => !v)}
                   aria-label={showPass ? "Sembunyikan kata sandi" : "Tampilkan kata sandi"}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#6B6860] hover:text-[#141413] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#6B7280] hover:text-[#111827] cursor-pointer"
                 >
                   {showPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
@@ -243,13 +243,13 @@ export default function RegisterPage() {
                               ? "bg-red-400"
                               : passStrength === 2
                                 ? "bg-amber-400"
-                                : "bg-[#1B4332]"
-                            : "bg-[#E6E3DC]"
+                                : "bg-[#00B14F]"
+                            : "bg-[#E5E7EB]"
                         }`}
                       />
                     ))}
                   </div>
-                  <span className="text-[10px] font-semibold text-[#6B6860]">
+                  <span className="text-[10px] font-semibold text-[#6B7280]">
                     {passStrength === 1 ? "Lemah" : passStrength === 2 ? "Cukup" : "Kuat"}
                   </span>
                 </div>
@@ -257,7 +257,7 @@ export default function RegisterPage() {
             </div>
 
             <div>
-              <label className="mb-1 block text-xs font-bold text-[#3F3D38]">Konfirmasi Kata Sandi</label>
+              <label className="mb-1 block text-xs font-bold text-[#374151]">Konfirmasi Kata Sandi</label>
               <div className="relative">
                 <input
                   type={showConfirmPass ? "text" : "password"}
@@ -266,25 +266,25 @@ export default function RegisterPage() {
                   value={form.confirmPassword}
                   onChange={(e) => setForm({ ...form, confirmPassword: e.target.value })}
                   placeholder="Ulangi kata sandi"
-                  className={`w-full rounded-xl border bg-[#FAF9F6] pl-3.5 pr-10 py-3 text-sm outline-none focus:bg-white ${
+                  className={`w-full rounded-xl border bg-[#F8FAFC] pl-3.5 pr-10 py-3 text-sm outline-none focus:bg-white ${
                     passwordsMismatch
                       ? "border-red-400 focus:border-red-500"
                       : passwordsMatch
-                        ? "border-[#1B4332]"
-                        : "border-[#E6E3DC] focus:border-[#1B4332]"
+                        ? "border-[#00B14F]"
+                        : "border-[#E5E7EB] focus:border-[#00B14F]"
                   }`}
                 />
                 <button
                   type="button"
                   onClick={() => setShowConfirmPass((v) => !v)}
                   aria-label={showConfirmPass ? "Sembunyikan konfirmasi sandi" : "Tampilkan konfirmasi sandi"}
-                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#6B6860] hover:text-[#141413] cursor-pointer"
+                  className="absolute right-2.5 top-1/2 -translate-y-1/2 p-1.5 text-[#6B7280] hover:text-[#111827] cursor-pointer"
                 >
                   {showConfirmPass ? <EyeOff className="h-4 w-4" /> : <Eye className="h-4 w-4" />}
                 </button>
               </div>
               {passwordsMatch && (
-                <p className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-[#1B4332]">
+                <p className="mt-1 inline-flex items-center gap-1 text-[10px] font-semibold text-[#00B14F]">
                   <CheckCircle2 className="h-3 w-3" /> Kata sandi cocok
                 </p>
               )}
@@ -297,7 +297,7 @@ export default function RegisterPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-[#3F3D38]">Kode OTP 6-Digit dari Email</label>
+            <label className="mb-1 block text-xs font-bold text-[#374151]">Kode OTP 6-Digit dari Email</label>
             <input
               required
               maxLength={6}
@@ -305,23 +305,23 @@ export default function RegisterPage() {
               value={form.otpCode}
               onChange={(e) => setForm({ ...form, otpCode: e.target.value })}
               placeholder={otpSent ? "Masukkan 6 digit kode OTP" : "Klik tombol Kirim OTP di atas terlebih dahulu"}
-              className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-3 font-mono text-sm tracking-widest outline-none focus:border-[#1B4332] focus:bg-white"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-3 font-mono text-sm tracking-widest outline-none focus:border-[#00B14F] focus:bg-white"
             />
           </div>
 
           <button
             type="submit"
             disabled={submitting || passwordsMismatch}
-            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1B4332] py-3.5 text-sm font-bold text-white hover:bg-[#143326] disabled:opacity-60 transition cursor-pointer"
+            className="mt-2 flex w-full items-center justify-center gap-2 rounded-xl bg-[#00B14F] py-3.5 text-sm font-bold text-white hover:bg-[#009944] disabled:opacity-60 transition cursor-pointer"
           >
             {submitting && <Loader2 className="h-4 w-4 animate-spin" />}
             Buat Akun &amp; Masuk Dasbor
           </button>
         </form>
 
-        <p className="mt-5 text-center text-xs text-[#6B6860]">
+        <p className="mt-5 text-center text-xs text-[#6B7280]">
           Sudah punya akun?{" "}
-          <Link href="/login" className="font-bold text-[#1B4332] hover:underline">
+          <Link href="/login" className="font-bold text-[#00B14F] hover:underline">
             Masuk di sini
           </Link>
         </p>
