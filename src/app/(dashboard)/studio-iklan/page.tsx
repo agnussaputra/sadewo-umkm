@@ -344,14 +344,14 @@ export default function StudioIklanPage() {
   return (
     <div className="space-y-6 pb-8">
       {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-gradient-to-br from-slate-900 via-slate-900 to-emerald-950 text-white rounded-2xl p-6 shadow-sm">
+      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white text-[#141413] rounded-2xl p-6 hairline">
         <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-emerald-500/20 text-emerald-300 text-xs font-semibold mb-2">
+          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#F2F6F3] text-[#1B4332] text-xs font-semibold mb-2">
             <Sparkles className="w-3.5 h-3.5" />
             Nano Banana Full-Poster AI Studio
           </div>
           <h1 className="text-2xl font-bold tracking-tight">Studio Poster AI Langsung Jadi</h1>
-          <p className="text-sm text-slate-300 mt-1 max-w-2xl">
+          <p className="text-sm text-[#6B6860] mt-1 max-w-2xl">
             Bukan tempel teks di template kaku. AI langsung melukis seluruh poster iklan secara utuh
             (foto produk, pencahayaan, tipografi Indonesia, harga, dan layout) — bisa juga pakai foto produk aslimu!
           </p>
@@ -672,7 +672,7 @@ export default function StudioIklanPage() {
             )}
 
             {/* Pure AI Poster Stage */}
-            <div className="rounded-2xl bg-slate-950/5 border border-slate-200 overflow-hidden flex items-center justify-center min-h-[420px] relative">
+            <div className="rounded-2xl bg-[#EAE7DF] hairline p-4 overflow-hidden flex items-center justify-center min-h-[420px] relative">
               {posterLoading ? (
                 <div className="text-center p-8 space-y-3">
                   <div className="w-12 h-12 rounded-2xl bg-emerald-100 text-emerald-600 flex items-center justify-center mx-auto">

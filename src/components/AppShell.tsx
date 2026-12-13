@@ -4,29 +4,35 @@ import { useEffect } from "react";
 import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import {
-  LayoutDashboard,
-  Sparkles,
-  Camera,
+  Home,
+  ScanLine,
+  Image as ImageIcon,
   MessageCircle,
   Settings,
   LogOut,
-  Zap,
   Bot,
   CreditCard,
-  ChevronRight,
+  Store,
 } from "lucide-react";
 import { useSadewoStore } from "@/store/useSadewoStore";
 import SadewoCopilot from "@/components/SadewoCopilot";
 import PwaInstallBanner from "@/components/PwaInstallBanner";
 
-const NAV_ITEMS = [
-  { href: "/dashboard", label: "Beranda", fullLabel: "Beranda Toko", icon: LayoutDashboard },
-  { href: "/stok-prediksi", label: "Foto Nota", fullLabel: "Foto Nota & Stok", icon: Camera },
-  { href: "/studio-iklan", label: "Poster AI", fullLabel: "Poster AI (Nano Banana)", icon: Sparkles },
-  { href: "/whatsapp", label: "WA & Promo", fullLabel: "Promo & Balas WA", icon: MessageCircle },
-  { href: "/pengaturan", label: "Toko", fullLabel: "Profil & Jenis UMKM", icon: Settings },
-  { href: "/ai-center", label: "Pusat AI", fullLabel: "Asisten Pintar AI", icon: Bot },
-  { href: "/langganan", label: "Paket", fullLabel: "Paket & Token", icon: CreditCard },
+const DESKTOP_NAV = [
+  { href: "/dashboard", label: "Beranda", icon: Home },
+  { href: "/stok-prediksi", label: "Scan Nota & Stok", icon: ScanLine },
+  { href: "/studio-iklan", label: "Studio Poster", icon: ImageIcon },
+  { href: "/whatsapp", label: "Promo WhatsApp", icon: MessageCircle },
+  { href: "/ai-center", label: "Asisten Bisnis", icon: Bot },
+  { href: "/langganan", label: "Paket & Kuota", icon: CreditCard },
+  { href: "/pengaturan", label: "Pengaturan Toko", icon: Settings },
+];
+
+const MOBILE_NAV = [
+  { href: "/dashboard", label: "Beranda", icon: Home },
+  { href: "/stok-prediksi", label: "Scan Nota", icon: ScanLine },
+  { href: "/studio-iklan", label: "Poster", icon: ImageIcon },
+  { href: "/pengaturan", label: "Toko", icon: Settings },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -58,133 +64,134 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
   }
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] text-slate-900 md:flex">
-      {/* Sidebar Desktop — Clean, Uncluttered, Friendly */}
-      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-slate-200/80 bg-white p-4 md:flex">
+    <div className="min-h-screen bg-[#F7F6F2] text-[#141413] md:flex">
+      {/* Desktop Sidebar — Architectural Clean White */}
+      <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-[#E6E3DC] bg-white px-4 py-5 md:flex">
         <div>
-          <Link href="/dashboard" className="flex items-center gap-3 rounded-2xl px-2 py-2">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-base font-extrabold text-white shadow-sm">
+          <Link href="/dashboard" className="flex items-center gap-2.5 px-2 py-1.5">
+            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#141413] text-xs font-extrabold text-white">
               S
             </div>
             <div className="min-w-0">
-              <div className="flex items-center gap-1.5">
-                <p className="text-base font-extrabold tracking-tight text-slate-900">SADEWO</p>
-                <span className="rounded-md bg-emerald-50 px-1.5 py-0.5 text-[10px] font-bold text-emerald-700">
-                  UMKM AI
-                </span>
-              </div>
-              <p className="truncate text-xs text-slate-500">{store?.name || "Memuat toko..."}</p>
+              <p className="text-sm font-bold tracking-tight text-[#141413] leading-none">SADEWO</p>
+              <p className="mt-1 truncate text-[11px] text-[#6B6860] leading-none">
+                {store?.name || "Memuat toko..."}
+              </p>
             </div>
           </Link>
 
-          <nav className="mt-6 space-y-1">
-            {NAV_ITEMS.map((item) => {
+          <nav className="mt-7 space-y-0.5">
+            {DESKTOP_NAV.map((item) => {
               const Icon = item.icon;
               const active = pathname === item.href;
               return (
                 <Link
                   key={item.href}
                   href={item.href}
-                  className={`group flex items-center justify-between rounded-xl px-3 py-2.5 text-sm font-semibold transition ${
+                  className={`flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] transition ${
                     active
-                      ? "bg-slate-900 text-white shadow-xs"
-                      : "text-slate-600 hover:bg-slate-100 hover:text-slate-900"
+                      ? "bg-[#F2F0EA] font-semibold text-[#141413]"
+                      : "font-medium text-[#6B6860] hover:bg-[#FAF9F6] hover:text-[#141413]"
                   }`}
                 >
-                  <span className="flex items-center gap-3">
-                    <Icon className={`h-4 w-4 ${active ? "text-emerald-400" : "text-slate-400 group-hover:text-slate-700"}`} />
-                    {item.fullLabel}
-                  </span>
-                  {active && <ChevronRight className="h-3.5 w-3.5 text-slate-400" />}
+                  <Icon
+                    className={`h-4 w-4 ${active ? "text-[#1B4332]" : "text-[#8A867E]"}`}
+                    strokeWidth={active ? 2 : 1.75}
+                  />
+                  <span>{item.label}</span>
                 </Link>
               );
             })}
           </nav>
         </div>
 
-        <div className="space-y-2.5">
-          <div className="rounded-2xl border border-emerald-100 bg-gradient-to-br from-emerald-50/80 to-teal-50/50 p-3.5">
+        <div className="space-y-3 border-t border-[#ECE9E2] pt-4">
+          <div className="rounded-xl bg-[#FAF9F6] hairline px-3.5 py-3">
             <div className="flex items-center justify-between text-xs">
-              <span className="font-bold uppercase tracking-wider text-emerald-800">
+              <span className="font-medium text-[#6B6860] capitalize">
                 Paket {store?.subscription_plan || "free"}
               </span>
-              <span className="inline-flex items-center gap-1 font-extrabold text-slate-900">
-                <Zap className="h-3.5 w-3.5 text-emerald-600" />
-                {store?.ai_token_balance ?? 0} Kuota
+              <span className="font-bold text-[#141413] tabular-nums">
+                {store?.ai_token_balance ?? 0} kuota
               </span>
             </div>
             <Link
               href="/langganan"
-              className="mt-2.5 block rounded-xl bg-emerald-600 py-2 text-center text-xs font-bold text-white shadow-xs transition hover:bg-emerald-700"
+              className="mt-2.5 block rounded-lg bg-[#141413] py-2 text-center text-xs font-semibold text-white hover:bg-[#2A2A28] transition"
             >
-              Isi Kuota AI
+              Kelola Kuota
             </Link>
           </div>
 
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-semibold text-slate-500 transition hover:bg-slate-100 hover:text-slate-900"
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#6B6860] hover:bg-[#FAF9F6] hover:text-[#141413] transition"
           >
-            <LogOut className="h-4 w-4" />
+            <LogOut className="h-4 w-4" strokeWidth={1.75} />
             <span className="truncate">Keluar ({user?.name || "Pemilik"})</span>
           </button>
         </div>
       </aside>
 
-      {/* Main Wrapper */}
-      <div className="flex-1 pb-24 md:pb-10">
-        {/* Sticky Mobile Header */}
-        <header className="sticky top-0 z-30 flex items-center justify-between border-b border-slate-200/80 bg-white/95 px-4 py-3 backdrop-blur-md md:hidden">
+      {/* Main Content Area */}
+      <div className="flex-1 pb-24 md:pb-12">
+        {/* Minimalist Sticky Mobile Header */}
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E6E3DC] bg-[#F7F6F2]/92 px-4 backdrop-blur-md md:hidden">
           <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-8 w-8 shrink-0 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-sm font-extrabold text-white">
+            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#141413] text-xs font-extrabold text-white">
               S
             </div>
             <div className="min-w-0">
-              <p className="truncate text-sm font-extrabold leading-none text-slate-900">
-                {store?.name || "SADEWO AI"}
+              <p className="truncate text-sm font-bold leading-none text-[#141413]">
+                {store?.name || "SADEWO"}
               </p>
-              <p className="mt-0.5 text-[10px] font-semibold uppercase tracking-wider text-emerald-700 truncate">
+              <p className="mt-0.5 truncate text-[11px] text-[#6B6860] leading-none">
                 {store?.category || "UMKM"}
               </p>
             </div>
           </Link>
 
-          <div className="flex items-center gap-1.5 shrink-0">
-            <Link
-              href="/langganan"
-              className="inline-flex items-center gap-1 rounded-full bg-emerald-50 px-2.5 py-1 text-[11px] font-extrabold text-emerald-700 border border-emerald-200/60"
-            >
-              <Zap className="h-3 w-3" /> {store?.ai_token_balance ?? 0}
-            </Link>
+          <div className="flex items-center gap-2 shrink-0">
+            {store?.slug && (
+              <Link
+                href={`/toko/${store.slug}`}
+                target="_blank"
+                className="inline-flex items-center gap-1 rounded-lg bg-white hairline px-2.5 py-1.5 text-[11px] font-semibold text-[#141413]"
+              >
+                <Store className="h-3.5 w-3.5 text-[#1B4332]" />
+                Etalase
+              </Link>
+            )}
             <button
+              type="button"
               onClick={handleLogout}
-              className="rounded-xl border border-slate-200 bg-white p-1.5 text-slate-600"
+              className="rounded-lg bg-white hairline p-1.5 text-[#6B6860]"
               aria-label="Keluar"
             >
-              <LogOut className="h-4 w-4" />
+              <LogOut className="h-4 w-4" strokeWidth={1.75} />
             </button>
           </div>
         </header>
 
-        <main className="mx-auto max-w-6xl px-4 py-5 sm:px-8 sm:py-8">{children}</main>
+        <main className="mx-auto max-w-5xl px-4 py-5 sm:px-8 sm:py-8">{children}</main>
       </div>
 
-      {/* Bottom Tab Navigation HP — 5 Menu Paling Penting buat UMKM */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-slate-200/90 bg-white/95 px-2 py-1.5 backdrop-blur-md md:hidden">
-        <div className="grid grid-cols-5 gap-1">
-          {NAV_ITEMS.slice(0, 5).map((item) => {
+      {/* Minimalist 4-Item Mobile Bottom Navigation */}
+      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E6E3DC] bg-white/95 backdrop-blur-md md:hidden">
+        <div className="grid h-16 grid-cols-4 px-2">
+          {MOBILE_NAV.map((item) => {
             const Icon = item.icon;
             const active = pathname === item.href;
             return (
               <Link
                 key={item.href}
                 href={item.href}
-                className={`flex flex-col items-center justify-center gap-0.5 rounded-xl py-1.5 text-[10px] font-bold transition ${
-                  active ? "bg-slate-900 text-white" : "text-slate-500"
+                className={`flex flex-col items-center justify-center gap-1 text-[11px] transition ${
+                  active ? "font-semibold text-[#141413]" : "font-medium text-[#8A867E]"
                 }`}
               >
-                <Icon className={`h-4 w-4 ${active ? "text-emerald-400" : ""}`} />
+                <Icon className="h-5 w-5" strokeWidth={active ? 2 : 1.75} />
                 <span>{item.label}</span>
               </Link>
             );

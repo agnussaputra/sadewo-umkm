@@ -4,18 +4,13 @@ import { useEffect, useState } from "react";
 import { useParams, useRouter } from "next/navigation";
 import Link from "next/link";
 import {
-  ShoppingBag,
-  Sparkles,
-  Plus,
-  Minus,
+  Search,
   Loader2,
-  MapPin,
   Store,
-  CheckCircle2,
   Share2,
   ArrowRight,
-  Search,
   X,
+  CheckCircle2,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 import { getUmkmTheme, getProductVisual } from "@/lib/umkm-themes";
@@ -59,7 +54,6 @@ export default function PublicStorefrontPage() {
   const [ordering, setOrdering] = useState(false);
   const [orderErr, setOrderErr] = useState("");
 
-  // AI Personal Shopper
   const [aiQuery, setAiQuery] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
   const [aiGreeting, setAiGreeting] = useState("");
@@ -148,10 +142,7 @@ export default function PublicStorefrontPage() {
   async function handleShareStore() {
     if (navigator.share) {
       try {
-        await navigator.share({
-          title: store?.name || "Toko Online SADEWO",
-          url: window.location.href,
-        });
+        await navigator.share({ title: store?.name || "Etalase SADEWO", url: window.location.href });
         return;
       } catch {
         // ignore
@@ -162,20 +153,20 @@ export default function PublicStorefrontPage() {
 
   if (loading) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex items-center justify-center">
-        <Loader2 className="h-8 w-8 animate-spin text-emerald-600" />
+      <div className="min-h-screen bg-[#F7F6F2] flex items-center justify-center">
+        <Loader2 className="h-7 w-7 animate-spin text-[#141413]" />
       </div>
     );
   }
 
   if (notFound || !store) {
     return (
-      <div className="min-h-screen bg-[#F8FAFC] flex flex-col items-center justify-center p-6 text-center">
-        <Store className="h-12 w-12 text-slate-400 mb-3" />
-        <h1 className="text-xl font-extrabold text-slate-900">Toko Tidak Ditemukan</h1>
-        <p className="text-sm text-slate-500 mt-1">Periksa kembali alamat link toko yang dibagikan penjual.</p>
-        <Link href="/" className="mt-5 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-bold text-white">
-          Kembali ke Beranda SADEWO
+      <div className="min-h-screen bg-[#F7F6F2] flex flex-col items-center justify-center p-6 text-center">
+        <Store className="h-10 w-10 text-[#8A867E] mb-3" strokeWidth={1.5} />
+        <h1 className="font-editorial text-2xl text-[#141413]">Toko Tidak Ditemukan</h1>
+        <p className="text-xs text-[#6B6860] mt-1">Periksa kembali alamat tautan toko dari penjual.</p>
+        <Link href="/" className="mt-5 rounded-xl bg-[#141413] px-5 py-2.5 text-xs font-semibold text-white">
+          Kembali ke Beranda
         </Link>
       </div>
     );
@@ -195,86 +186,64 @@ export default function PublicStorefrontPage() {
   }, 0);
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] pb-32">
-      {/* Editorial Full-Bleed Store Hero Banner */}
-      <div className="relative bg-slate-950 text-white">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={theme.heroImage}
-          alt={store.name}
-          className="absolute inset-0 h-full w-full object-cover opacity-45"
-        />
-        <div className={`absolute inset-0 bg-gradient-to-t ${theme.accentBg}`} />
-
-        <div className="relative z-10 mx-auto max-w-5xl px-4 py-8 sm:px-6 sm:py-12">
-          <div className="flex items-start justify-between gap-4">
-            <div>
-              <span className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-[11px] font-bold ${theme.accentBadge}`}>
-                <Store className="h-3.5 w-3.5" /> {store.category || theme.label}
-              </span>
-              <h1 className="mt-3 text-2xl sm:text-4xl font-extrabold tracking-tight">{store.name}</h1>
-              <p className="mt-1.5 text-xs sm:text-sm text-slate-200 flex items-center gap-2">
-                <MapPin className="h-3.5 w-3.5 text-emerald-400" />
-                {store.city || "Indonesia"} • Etalase Resmi SADEWO
-              </p>
-            </div>
+    <div className="min-h-screen bg-[#F7F6F2] pb-28">
+      <div className="mx-auto max-w-3xl px-4 pt-5 space-y-5">
+        {/* Boutique Store Header Card */}
+        <div className="overflow-hidden rounded-2xl bg-white hairline">
+          <div className="relative h-44 sm:h-52 bg-[#141413]">
+            {/* eslint-disable-next-line @next/next/no-img-element */}
+            <img src={theme.heroImage} alt={store.name} className="h-full w-full object-cover" />
+            <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-black/15 to-transparent" />
             <button
               type="button"
               onClick={handleShareStore}
-              className="inline-flex items-center gap-1.5 rounded-xl bg-white/15 hover:bg-white/25 px-3.5 py-2 text-xs font-bold text-white backdrop-blur-xs"
+              className="absolute top-3.5 right-3.5 inline-flex items-center gap-1.5 rounded-lg bg-white/90 hover:bg-white px-3 py-1.5 text-xs font-semibold text-[#141413] transition"
             >
-              <Share2 className="h-4 w-4" /> Bagikan
+              <Share2 className="h-3.5 w-3.5" /> Bagikan
             </button>
+            <div className="absolute bottom-4 left-4 right-4 text-white">
+              <h1 className="font-editorial text-3xl sm:text-4xl leading-none">{store.name}</h1>
+              <p className="mt-1.5 text-xs text-white/85">
+                {store.city || "Indonesia"} · {store.category || theme.label}
+              </p>
+            </div>
           </div>
 
-          {/* AI Personal Shopper Bar */}
-          <form
-            onSubmit={handleAskAiShopper}
-            className="mt-6 rounded-2xl bg-white/10 border border-white/20 p-3 backdrop-blur-md flex flex-col sm:flex-row gap-2"
-          >
-            <div className="flex-1 flex items-center gap-2 bg-white rounded-xl px-3 py-2 text-slate-900">
-              <Sparkles className="h-4 w-4 text-emerald-600 shrink-0" />
-              <input
-                type="text"
-                value={aiQuery}
-                onChange={(e) => setAiQuery(e.target.value)}
-                placeholder="Bingung pilih? Tanya AI: mis. rekomendasi terlaris di bawah 25rb..."
-                className="w-full text-xs sm:text-sm bg-transparent outline-none"
-              />
-              <VoiceMicButton onTranscript={(txt) => setAiQuery(txt)} />
+          {/* Calm AI Recommendation Search Bar */}
+          <form onSubmit={handleAskAiShopper} className="p-3.5 border-t border-[#ECE9E2] space-y-2.5">
+            <div className="flex gap-2">
+              <div className="flex-1 flex items-center gap-2 rounded-xl bg-[#F7F6F2] px-3 py-2 hairline">
+                <Search className="h-3.5 w-3.5 text-[#6B6860] shrink-0" />
+                <input
+                  type="text"
+                  value={aiQuery}
+                  onChange={(e) => {
+                    setAiQuery(e.target.value);
+                    setSearch(e.target.value);
+                  }}
+                  placeholder="Cari produk atau minta rekomendasi..."
+                  className="w-full bg-transparent text-xs text-[#141413] outline-none placeholder:text-[#8A867E]"
+                />
+                <VoiceMicButton onTranscript={(txt) => setAiQuery(txt)} />
+              </div>
+              <button
+                type="submit"
+                disabled={aiLoading}
+                className="rounded-xl bg-[#141413] hover:bg-[#2A2A28] px-4 py-2 text-xs font-semibold text-white shrink-0 transition"
+              >
+                {aiLoading ? "..." : "Rekomendasi"}
+              </button>
             </div>
-            <button
-              type="submit"
-              disabled={aiLoading}
-              className="rounded-xl bg-emerald-500 hover:bg-emerald-400 px-5 py-2.5 text-xs font-extrabold text-slate-950 shrink-0 flex items-center justify-center gap-1.5"
-            >
-              {aiLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-              Tanya AI Toko
-            </button>
+            {aiGreeting && (
+              <div className="rounded-xl bg-[#F2F6F3] border border-[#D4E4D9] px-3 py-2 text-xs text-[#1B4332]">
+                {aiGreeting}
+              </div>
+            )}
           </form>
-
-          {aiGreeting && (
-            <div className="mt-3 rounded-2xl bg-emerald-950/80 border border-emerald-400/30 px-4 py-3 text-xs sm:text-sm text-emerald-50">
-              <strong>Asisten Belanja AI:</strong> {aiGreeting}
-            </div>
-          )}
-        </div>
-      </div>
-
-      {/* Search + Product Visual Grid */}
-      <div className="mx-auto max-w-5xl px-4 py-6 sm:px-6 space-y-5">
-        <div className="flex items-center gap-2 rounded-2xl border border-slate-200 bg-white px-4 py-3 shadow-2xs">
-          <Search className="h-4 w-4 text-slate-400" />
-          <input
-            type="text"
-            value={search}
-            onChange={(e) => setSearch(e.target.value)}
-            placeholder="Cari produk di toko ini..."
-            className="w-full text-sm outline-none bg-transparent"
-          />
         </div>
 
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-5">
+        {/* 2-Column / 3-Column Editorial Product Catalog */}
+        <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
           {filteredProducts.map((p, idx) => {
             const qty = cart[p.id] || 0;
             const isRec = recommendedIds.includes(p.id);
@@ -282,73 +251,60 @@ export default function PublicStorefrontPage() {
             return (
               <div
                 key={p.id}
-                className={`overflow-hidden rounded-3xl border bg-white shadow-xs transition hover:shadow-md flex flex-col justify-between ${
-                  isRec ? "border-emerald-500 ring-2 ring-emerald-500/20" : "border-slate-200/90"
+                className={`overflow-hidden rounded-2xl bg-white hairline flex flex-col justify-between ${
+                  isRec ? "ring-1 ring-[#1B4332] border-[#1B4332]" : ""
                 }`}
               >
                 <div>
-                  <div className="relative h-44 overflow-hidden bg-slate-100">
+                  <div className="relative aspect-[4/3] bg-[#F2F0EA] overflow-hidden">
                     {/* eslint-disable-next-line @next/next/no-img-element */}
-                    <img
-                      src={imgUrl}
-                      alt={p.name}
-                      className="h-full w-full object-cover"
-                    />
-                    <div className="absolute top-3 left-3 flex gap-1.5">
-                      {isRec && (
-                        <span className="rounded-full bg-emerald-500 px-2.5 py-1 text-[10px] font-extrabold text-slate-950 shadow-sm">
-                          Pilihan AI
-                        </span>
-                      )}
-                      <span className="rounded-full bg-slate-950/75 px-2.5 py-1 text-[10px] font-bold text-white backdrop-blur-xs">
-                        Stok {p.stock_qty} {p.unit}
+                    <img src={imgUrl} alt={p.name} className="h-full w-full object-cover" />
+                    {isRec && (
+                      <span className="absolute top-2 left-2 rounded-md bg-[#1B4332] px-2 py-0.5 text-[10px] font-semibold text-white">
+                        Rekomendasi
                       </span>
-                    </div>
+                    )}
                   </div>
-                  <div className="p-4">
-                    <p className="text-[11px] font-semibold uppercase tracking-wider text-emerald-700">
-                      {p.category}
-                    </p>
-                    <h3 className="mt-0.5 text-base font-extrabold text-slate-900">{p.name}</h3>
-                    <p className="mt-1.5 text-lg font-extrabold text-slate-900">
-                      {formatRupiah(Number(p.sell_price))}
-                    </p>
+                  <div className="p-3">
+                    <h3 className="text-xs font-semibold text-[#141413] leading-snug line-clamp-2">{p.name}</h3>
+                    <div className="mt-1.5 flex items-baseline justify-between gap-1">
+                      <p className="text-xs font-bold text-[#141413] tabular-nums">
+                        {formatRupiah(Number(p.sell_price))}
+                      </p>
+                      <span className="text-[10px] text-[#8A867E] tabular-nums">Sisa {p.stock_qty}</span>
+                    </div>
                   </div>
                 </div>
 
-                <div className="px-4 pb-4">
+                <div className="px-3 pb-3">
                   {p.stock_qty <= 0 ? (
-                    <button
-                      disabled
-                      className="w-full rounded-xl bg-slate-100 py-2.5 text-xs font-bold text-slate-400"
-                    >
-                      Stok Habis
+                    <button disabled className="w-full rounded-xl bg-[#F2F0EA] py-2 text-[11px] font-medium text-[#8A867E]">
+                      Habis
                     </button>
                   ) : qty === 0 ? (
                     <button
                       type="button"
                       onClick={() => updateQty(p.id, 1, p.stock_qty)}
-                      className="w-full rounded-xl bg-slate-900 hover:bg-slate-800 py-2.5 text-xs font-extrabold text-white flex items-center justify-center gap-1.5 transition"
+                      className="w-full rounded-xl bg-[#F7F6F2] hover:bg-[#141413] hover:text-white hairline py-2 text-[11px] font-semibold text-[#141413] transition"
                     >
-                      <Plus className="h-4 w-4 text-emerald-400" />
-                      Tambah ke Keranjang
+                      Tambah
                     </button>
                   ) : (
-                    <div className="flex items-center justify-between rounded-xl border border-emerald-500 bg-emerald-50 p-1">
+                    <div className="flex items-center justify-between rounded-xl bg-[#141413] text-white p-1">
                       <button
                         type="button"
                         onClick={() => updateQty(p.id, -1, p.stock_qty)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-white text-slate-900 shadow-2xs"
+                        className="h-6 w-7 rounded-lg hover:bg-white/15 text-xs font-bold"
                       >
-                        <Minus className="h-4 w-4" />
+                        −
                       </button>
-                      <span className="text-sm font-extrabold text-emerald-900">{qty}</span>
+                      <span className="text-xs font-bold tabular-nums">{qty}</span>
                       <button
                         type="button"
                         onClick={() => updateQty(p.id, 1, p.stock_qty)}
-                        className="flex h-8 w-8 items-center justify-center rounded-lg bg-emerald-600 text-white shadow-2xs"
+                        className="h-6 w-7 rounded-lg hover:bg-white/15 text-xs font-bold"
                       >
-                        <Plus className="h-4 w-4" />
+                        +
                       </button>
                     </div>
                   )}
@@ -359,94 +315,87 @@ export default function PublicStorefrontPage() {
         </div>
       </div>
 
-      {/* Sticky Mobile Checkout Bar */}
+      {/* Matte-Black Floating Checkout Bar */}
       {totalItems > 0 && (
-        <div className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-2xl">
+        <div className="fixed bottom-4 left-4 right-4 z-40 mx-auto max-w-xl">
           <button
             type="button"
             onClick={() => setShowCheckout(true)}
-            className="w-full rounded-2xl bg-slate-900 hover:bg-slate-800 px-5 py-4 text-white shadow-2xl flex items-center justify-between transition"
+            className="w-full rounded-2xl bg-[#141413] hover:bg-[#242422] px-4 py-3.5 text-white shadow-xl flex items-center justify-between transition"
           >
             <div className="flex items-center gap-3">
-              <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-emerald-500 text-slate-950 font-extrabold">
-                <ShoppingBag className="h-5 w-5" />
-              </div>
+              <span className="h-7 min-w-7 px-2 rounded-lg bg-white text-[#141413] text-xs font-bold flex items-center justify-center tabular-nums">
+                {totalItems}
+              </span>
               <div className="text-left">
-                <p className="text-xs text-slate-300">{totalItems} barang di keranjang</p>
-                <p className="text-base font-extrabold">{formatRupiah(totalAmount)}</p>
+                <p className="text-[10px] text-white/65 leading-none">Total pesanan</p>
+                <p className="text-sm font-bold tabular-nums mt-0.5">{formatRupiah(totalAmount)}</p>
               </div>
             </div>
-            <span className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-500 px-4 py-2 text-xs font-extrabold text-slate-950">
-              Pesan Sekarang <ArrowRight className="h-4 w-4" />
+            <span className="inline-flex items-center gap-1 text-xs font-semibold">
+              Pesan <ArrowRight className="h-3.5 w-3.5" />
             </span>
           </button>
         </div>
       )}
 
-      {/* Checkout Modal */}
+      {/* Minimalist Checkout Modal */}
       {showCheckout && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-slate-950/60 p-4 backdrop-blur-xs">
-          <form
-            onSubmit={handleCheckout}
-            className="w-full max-w-md rounded-3xl bg-white p-6 shadow-2xl space-y-4"
-          >
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
+          <form onSubmit={handleCheckout} className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl space-y-4 hairline">
             <div className="flex items-center justify-between">
-              <h2 className="text-lg font-extrabold text-slate-900">Selesaikan Pesanan</h2>
-              <button
-                type="button"
-                onClick={() => setShowCheckout(false)}
-                className="p-1.5 rounded-lg text-slate-400 hover:bg-slate-100"
-              >
-                <X className="h-5 w-5" />
+              <h2 className="font-editorial text-2xl text-[#141413]">Selesaikan Pesanan</h2>
+              <button type="button" onClick={() => setShowCheckout(false)} className="p-1.5 rounded-lg text-[#6B6860] hover:bg-[#F2F0EA]">
+                <X className="h-4 w-4" />
               </button>
             </div>
 
             {orderErr && (
-              <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-xs font-semibold text-red-700">
+              <div className="rounded-xl bg-red-50 border border-red-200 p-3 text-xs font-medium text-red-700">
                 {orderErr}
               </div>
             )}
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Nama Pembeli</label>
+              <label className="block text-[11px] font-semibold text-[#6B6860] mb-1">Nama Pembeli</label>
               <input
                 type="text"
                 required
                 value={buyerName}
                 onChange={(e) => setBuyerName(e.target.value)}
-                placeholder="Contoh: Budi Santoso"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500"
+                placeholder="Nama lengkap"
+                className="w-full rounded-xl bg-[#FAF9F6] hairline px-3.5 py-2.5 text-xs outline-none focus:border-[#141413]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1">Nomor WhatsApp</label>
+              <label className="block text-[11px] font-semibold text-[#6B6860] mb-1">Nomor WhatsApp</label>
               <input
                 type="tel"
                 required
                 value={buyerWa}
                 onChange={(e) => setBuyerWa(e.target.value)}
-                placeholder="0812xxxxxxxx"
-                className="w-full rounded-xl border border-slate-200 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500"
+                placeholder="08xxxxxxxxxx"
+                className="w-full rounded-xl bg-[#FAF9F6] hairline px-3.5 py-2.5 text-xs outline-none focus:border-[#141413]"
               />
             </div>
 
             <div>
-              <label className="block text-xs font-bold text-slate-700 mb-1.5">Metode Bayar</label>
+              <label className="block text-[11px] font-semibold text-[#6B6860] mb-1.5">Metode Pembayaran</label>
               <div className="grid grid-cols-3 gap-2">
                 {[
                   { k: "qris", l: "QRIS" },
                   { k: "transfer", l: "Transfer" },
-                  { k: "tunai", l: "Tunai/COD" },
+                  { k: "tunai", l: "Tunai" },
                 ].map((m) => (
                   <button
                     key={m.k}
                     type="button"
                     onClick={() => setPaymentMethod(m.k)}
-                    className={`rounded-xl border py-2 text-xs font-bold ${
+                    className={`rounded-xl py-2 text-xs font-semibold transition ${
                       paymentMethod === m.k
-                        ? "border-emerald-600 bg-emerald-50 text-emerald-800"
-                        : "border-slate-200 text-slate-600"
+                        ? "bg-[#141413] text-white"
+                        : "bg-[#FAF9F6] hairline text-[#6B6860]"
                     }`}
                   >
                     {m.l}
@@ -455,18 +404,18 @@ export default function PublicStorefrontPage() {
               </div>
             </div>
 
-            <div className="rounded-2xl bg-slate-50 p-3.5 flex items-center justify-between">
-              <span className="text-xs font-semibold text-slate-600">Total Bayar ({totalItems} item)</span>
-              <span className="text-lg font-extrabold text-slate-900">{formatRupiah(totalAmount)}</span>
+            <div className="border-t border-dashed border-[#D6D3CB] pt-3 flex items-center justify-between">
+              <span className="text-xs text-[#6B6860]">Total ({totalItems} barang)</span>
+              <span className="text-base font-extrabold text-[#141413] tabular-nums">{formatRupiah(totalAmount)}</span>
             </div>
 
             <button
               type="submit"
               disabled={ordering}
-              className="w-full rounded-2xl bg-emerald-600 hover:bg-emerald-700 py-3.5 text-sm font-extrabold text-white flex items-center justify-center gap-2 disabled:opacity-60"
+              className="w-full rounded-xl bg-[#1B4332] hover:bg-[#143326] py-3 text-xs font-semibold text-white flex items-center justify-center gap-2 disabled:opacity-60 transition"
             >
               {ordering ? <Loader2 className="h-4 w-4 animate-spin" /> : <CheckCircle2 className="h-4 w-4" />}
-              Buat Pesanan & Lihat Struk Digital
+              Buat Pesanan &amp; Struk Digital
             </button>
           </form>
         </div>

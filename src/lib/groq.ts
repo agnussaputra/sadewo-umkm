@@ -16,13 +16,51 @@ export function isGroqConfigured(): boolean {
   return Boolean(apiKey && !apiKey.includes("isi_api_key") && apiKey.length > 10);
 }
 
+
+async function callGeminiTextFallback(
+  systemPrompt: string,
+  userPrompt: string,
+  jsonMode = false
+): Promise<{ text: string | null; modelUsed: string | null }> {
+  const geminiKey = process.env.GEMINI_API_KEY || "";
+  if (!geminiKey || geminiKey.length < 10) return { text: null, modelUsed: null };
+  const models = ["gemini-2.5-flash", "gemini-2.0-flash"];
+  for (const model of models) {
+    try {
+      const res = await fetch(
+        `https://generativelanguage.googleapis.com/v1beta/models/${model}:generateContent?key=${geminiKey}`,
+        {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({
+            systemInstruction: { parts: [{ text: systemPrompt }] },
+            contents: [{ role: "user", parts: [{ text: userPrompt }] }],
+            generationConfig: {
+              temperature: 0.7,
+              ...(jsonMode ? { responseMimeType: "application/json" } : {}),
+            },
+          }),
+        }
+      );
+      if (res.ok) {
+        const data = await res.json();
+        const txt = data?.candidates?.[0]?.content?.parts?.[0]?.text?.trim() || null;
+        if (txt) return { text: txt, modelUsed: `Google Gemini (${model})` };
+      }
+    } catch (err) {
+      console.error(`Gemini text fallback error (${model}):`, err);
+    }
+  }
+  return { text: null, modelUsed: null };
+}
+
 export async function callGroqChatWithMeta(
   systemPrompt: string,
   userPrompt: string,
   jsonMode = false
 ): Promise<{ text: string | null; modelUsed: string | null }> {
   if (!isGroqConfigured()) {
-    return { text: null, modelUsed: null };
+    return callGeminiTextFallback(systemPrompt, userPrompt, jsonMode);
   }
 
   const apiKey = process.env.GROQ_API_KEY!;
@@ -71,7 +109,7 @@ export async function callGroqChatWithMeta(
     }
   }
 
-  return { text: null, modelUsed: null };
+  return callGeminiTextFallback(systemPrompt, userPrompt, jsonMode);
 }
 
 export async function callGroqChat(

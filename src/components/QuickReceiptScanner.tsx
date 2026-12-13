@@ -6,8 +6,6 @@ import {
   Upload,
   Loader2,
   CheckCircle2,
-  Sparkles,
-  Plus,
   RefreshCw,
   Trash2,
 } from "lucide-react";
@@ -33,7 +31,7 @@ interface Props {
   compact?: boolean;
 }
 
-export default function QuickReceiptScanner({ receiptExample, onSaved, compact = false }: Props) {
+export default function QuickReceiptScanner({ receiptExample, onSaved }: Props) {
   const [preview, setPreview] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
   const [saving, setSaving] = useState(false);
@@ -48,7 +46,7 @@ export default function QuickReceiptScanner({ receiptExample, onSaved, compact =
     const file = e.target.files?.[0];
     if (!file) return;
     if (file.size > 7 * 1024 * 1024) {
-      setError("Ukuran foto maksimal 7 MB ya.");
+      setError("Ukuran foto maksimal 7 MB.");
       return;
     }
     setError("");
@@ -78,17 +76,17 @@ export default function QuickReceiptScanner({ receiptExample, onSaved, compact =
         setError(data.error || "Gagal membaca foto nota");
       } else {
         setItems(data.items || []);
-        setSummary(data.summary || "Nota berhasil dibaca!");
-        setEngine(data.aiEngine || "SADEWO Vision AI");
+        setSummary(data.summary || "Rincian nota berhasil dibaca.");
+        setEngine(data.aiEngine || "Vision AI");
         if (autoSave && data.savedCount > 0) {
           setSuccessMsg(
-            `Otomatis tersimpan! ${data.updatedCount || 0} stok lama ditambah & ${data.createdCount || 0} barang baru masuk.`
+            `Tersimpan otomatis: ${data.updatedCount || 0} stok ditambah & ${data.createdCount || 0} barang baru masuk.`
           );
           if (onSaved) onSaved();
         }
       }
     } catch {
-      setError("Gagal terhubung ke server AI. Pastikan internet aktif.");
+      setError("Gagal terhubung ke server AI. Pastikan koneksi internet aktif.");
     } finally {
       setScanning(false);
     }
@@ -109,13 +107,13 @@ export default function QuickReceiptScanner({ receiptExample, onSaved, compact =
         setError(data.error || "Gagal menyimpan ke stok toko");
       } else {
         setSuccessMsg(
-          data.message || `Berhasil! ${data.savedCount} barang di nota sudah masuk ke stok tokomu.`
+          data.message || `${data.savedCount} barang dari nota berhasil ditambahkan ke stok.`
         );
         setItems([]);
         if (onSaved) onSaved();
       }
     } catch {
-      setError("Gagal menyimpan stok. Coba lagi.");
+      setError("Gagal menyimpan stok. Silakan coba lagi.");
     } finally {
       setSaving(false);
     }
@@ -141,195 +139,178 @@ export default function QuickReceiptScanner({ receiptExample, onSaved, compact =
   }
 
   return (
-    <div className="rounded-3xl border border-emerald-200/80 bg-gradient-to-br from-white via-emerald-50/35 to-white p-5 sm:p-6 shadow-sm space-y-4">
-      <div className="flex flex-col sm:flex-row sm:items-center sm:justify-between gap-3">
+    <div className="space-y-4">
+      <div className="flex flex-col sm:flex-row sm:items-end sm:justify-between gap-2">
         <div>
-          <div className="inline-flex items-center gap-1.5 rounded-full bg-emerald-100 px-3 py-1 text-[11px] font-extrabold text-emerald-800">
-            <Camera className="h-3.5 w-3.5" />
-            AUTO-STOK DARI FOTO NOTA (TANPA RIBET DATABASE)
-          </div>
-          <h2 className={`mt-2 font-extrabold text-slate-900 ${compact ? "text-lg" : "text-xl"}`}>
-            Foto Nota Belanja → Stok Langsung Update Otomatis
+          <h2 className="font-editorial text-2xl sm:text-3xl text-[#141413] leading-tight">
+            Catat Stok dari Nota
           </h2>
-          <p className="mt-1 text-xs sm:text-sm text-slate-600">
+          <p className="mt-1 text-xs text-[#6B6860] max-w-xl">
             {receiptExample ||
-              "Habis beli minyak goreng, gula, atau bahan di warung/agen? Tinggal foto notanya — AI langsung baca & tambah stok tokomu!"}
+              "Foto struk belanja dari warung atau agen. Sistem membaca item, jumlah, dan modal lalu memperbarui stok otomatis."}
           </p>
         </div>
-
-        <label className="inline-flex items-center gap-2 text-xs font-semibold text-slate-600 cursor-pointer shrink-0 select-none">
+        <label className="inline-flex items-center gap-2 text-xs font-medium text-[#6B6860] cursor-pointer shrink-0 select-none">
           <input
             type="checkbox"
             checked={autoSave}
             onChange={(e) => setAutoSave(e.target.checked)}
-            className="h-4 w-4 rounded border-slate-300 text-emerald-600 focus:ring-emerald-500"
+            className="h-4 w-4 rounded border-[#D6D3CB] text-[#1B4332] focus:ring-[#1B4332]"
           />
-          Langsung simpan tanpa konfirmasi
+          Simpan otomatis
         </label>
       </div>
 
-      {/* Big Friendly Camera / Upload Buttons */}
-      <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
-        <label className="cursor-pointer flex items-center justify-center gap-2.5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white px-5 py-4 font-extrabold text-sm shadow-sm transition">
-          <Camera className="h-5 w-5" />
-          Ambil Foto Nota (Kamera HP)
-          <input
-            type="file"
-            accept="image/*"
-            capture="environment"
-            onChange={handleFileSelect}
-            className="hidden"
-          />
-        </label>
-        <label className="cursor-pointer flex items-center justify-center gap-2.5 rounded-2xl bg-slate-900 hover:bg-slate-800 text-white px-5 py-4 font-bold text-sm shadow-sm transition">
-          <Upload className="h-5 w-5 text-emerald-400" />
-          Pilih Foto Nota dari Galeri
-          <input
-            type="file"
-            accept="image/*"
-            onChange={handleFileSelect}
-            className="hidden"
-          />
-        </label>
+      {/* Apple / Stripe Style Dark Viewfinder Card */}
+      <div className="relative overflow-hidden rounded-2xl bg-[#181817] p-6 text-white">
+        <span className="pointer-events-none absolute top-4 left-4 h-4 w-4 border-t-2 border-l-2 border-white/70 rounded-tl-xs" />
+        <span className="pointer-events-none absolute top-4 right-4 h-4 w-4 border-t-2 border-r-2 border-white/70 rounded-tr-xs" />
+        <span className="pointer-events-none absolute bottom-4 left-4 h-4 w-4 border-b-2 border-l-2 border-white/70 rounded-bl-xs" />
+        <span className="pointer-events-none absolute bottom-4 right-4 h-4 w-4 border-b-2 border-r-2 border-white/70 rounded-br-xs" />
+
+        <div className="py-4 text-center space-y-3">
+          <div className="mx-auto flex h-12 w-12 items-center justify-center rounded-2xl bg-white/10">
+            <Camera className="h-6 w-6 text-white" strokeWidth={1.6} />
+          </div>
+          <div>
+            <p className="text-sm font-semibold">Arahkan kamera ke nota belanja</p>
+            <p className="mt-0.5 text-[11px] text-white/60">
+              Mendukung nota tulisan tangan warung maupun struk print kasir
+            </p>
+          </div>
+          <div className="pt-2 flex flex-col sm:flex-row gap-2.5 justify-center max-w-md mx-auto">
+            <label className="cursor-pointer flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-white px-4 py-2.5 text-xs font-bold text-[#141413] hover:bg-[#F2F0EA] transition">
+              <Camera className="h-3.5 w-3.5" />
+              Buka Kamera
+              <input
+                type="file"
+                accept="image/*"
+                capture="environment"
+                onChange={handleFileSelect}
+                className="hidden"
+              />
+            </label>
+            <label className="cursor-pointer flex-1 inline-flex items-center justify-center gap-2 rounded-xl bg-white/15 hover:bg-white/20 px-4 py-2.5 text-xs font-semibold text-white transition">
+              <Upload className="h-3.5 w-3.5" />
+              Pilih dari Galeri
+              <input
+                type="file"
+                accept="image/*"
+                onChange={handleFileSelect}
+                className="hidden"
+              />
+            </label>
+          </div>
+        </div>
       </div>
 
       {error && (
-        <div className="rounded-2xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700">
+        <div className="rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-medium text-red-800">
           {error}
         </div>
       )}
 
       {successMsg && (
-        <div className="rounded-2xl bg-emerald-50 border border-emerald-200 px-4 py-3.5 text-sm font-bold text-emerald-800 flex items-center gap-2.5">
-          <CheckCircle2 className="h-5 w-5 text-emerald-600 shrink-0" />
+        <div className="rounded-xl bg-[#F2F6F3] border border-[#C6DEC9] px-4 py-3 text-xs font-semibold text-[#1B4332] flex items-center gap-2">
+          <CheckCircle2 className="h-4 w-4 shrink-0" />
           <span>{successMsg}</span>
         </div>
       )}
 
-      {/* Scanning Loading State */}
       {scanning && (
-        <div className="rounded-2xl border border-slate-200 bg-white p-6 text-center space-y-2.5">
-          <Loader2 className="h-7 w-7 animate-spin text-emerald-600 mx-auto" />
-          <p className="text-sm font-bold text-slate-900">AI sedang membaca tulisan di nota belanjamu...</p>
-          <p className="text-xs text-slate-500">
-            Mencocokkan otomatis dengan daftar barang tokomu agar stok langsung bertambah.
-          </p>
+        <div className="rounded-2xl bg-white hairline p-6 text-center space-y-2.5">
+          <Loader2 className="h-6 w-6 animate-spin text-[#141413] mx-auto" />
+          <p className="text-xs font-semibold text-[#141413]">Membaca rincian barang pada nota...</p>
+          <p className="text-[11px] text-[#6B6860]">Mencocokkan otomatis dengan persediaan toko.</p>
         </div>
       )}
 
-      {/* Scanned Items Friendly Review Cards */}
       {!scanning && items.length > 0 && (
-        <div className="space-y-3 pt-1">
-          <div className="flex flex-wrap items-center justify-between gap-2">
-            <div className="flex items-center gap-2">
+        <div className="rounded-2xl bg-white hairline overflow-hidden">
+          <div className="px-4 py-3 bg-[#FAF9F6] border-b border-[#ECE9E2] flex items-center justify-between gap-2">
+            <div className="flex items-center gap-2.5 min-w-0">
               {preview && (
                 /* eslint-disable-next-line @next/next/no-img-element */
-                <img
-                  src={preview}
-                  alt="Preview nota"
-                  className="h-11 w-11 rounded-xl object-cover border border-slate-200"
-                />
+                <img src={preview} alt="Nota" className="h-9 w-9 rounded-lg object-cover hairline shrink-0" />
               )}
-              <div>
-                <p className="text-xs font-extrabold text-slate-900 flex items-center gap-1.5">
-                  <Sparkles className="h-3.5 w-3.5 text-emerald-600" />
-                  {summary}
-                </p>
-                {engine && <p className="text-[11px] text-slate-500">Dibaca oleh {engine}</p>}
+              <div className="min-w-0">
+                <p className="text-xs font-bold text-[#141413] truncate">{summary}</p>
+                {engine && <p className="text-[10px] text-[#6B6860]">{engine}</p>}
               </div>
             </div>
             {preview && (
               <button
                 type="button"
                 onClick={() => scanPhoto(preview)}
-                className="inline-flex items-center gap-1 text-xs font-semibold text-slate-600 hover:text-slate-900"
+                className="inline-flex items-center gap-1 text-[11px] font-semibold text-[#6B6860] hover:text-[#141413] shrink-0"
               >
-                <RefreshCw className="h-3.5 w-3.5" /> Baca Ulang
+                <RefreshCw className="h-3 w-3" /> Ulangi
               </button>
             )}
           </div>
 
-          <div className="space-y-2.5">
+          <div className="divide-y divide-[#F0EDE6]">
             {items.map((it, idx) => (
-              <div
-                key={idx}
-                className="rounded-2xl border border-slate-200 bg-white p-3.5 flex flex-col sm:flex-row sm:items-center gap-3 justify-between"
-              >
+              <div key={idx} className="px-4 py-3 flex items-center justify-between gap-3">
                 <div className="flex-1 min-w-0 space-y-1">
-                  <div className="flex flex-wrap items-center gap-2">
-                    <span
-                      className={`px-2 py-0.5 rounded-full text-[10px] font-extrabold ${
-                        it.action === "update"
-                          ? "bg-emerald-100 text-emerald-800"
-                          : "bg-sky-100 text-sky-800"
-                      }`}
-                    >
-                      {it.action === "update"
-                        ? `TAMBAH STOK (+${it.stock_qty} → Jadi ${it.newStock})`
-                        : "BARANG BARU (AUTO-MASUK)"}
-                    </span>
-                    {it.existingProductName && (
-                      <span className="text-[11px] text-slate-500">
-                        Cocok dengan: <strong>{it.existingProductName}</strong>
-                      </span>
-                    )}
-                  </div>
                   <input
                     type="text"
                     value={it.name}
                     onChange={(e) => updateItemField(idx, "name", e.target.value)}
-                    className="w-full font-bold text-sm text-slate-900 bg-transparent border-b border-transparent focus:border-emerald-500 outline-none py-0.5"
+                    className="w-full text-xs font-bold text-[#141413] bg-transparent border-b border-transparent focus:border-[#141413] outline-none"
                   />
-                  <div className="flex flex-wrap items-center gap-3 text-xs text-slate-600">
+                  <div className="flex flex-wrap items-center gap-2 text-[11px] text-[#6B6860] tabular-nums">
                     <label className="inline-flex items-center gap-1">
-                      Jumlah:
+                      Qty:
                       <input
                         type="number"
                         min={1}
                         value={it.stock_qty}
                         onChange={(e) => updateItemField(idx, "stock_qty", Number(e.target.value))}
-                        className="w-16 rounded-lg border border-slate-200 px-2 py-1 text-xs font-bold text-slate-900"
+                        className="w-14 rounded-md hairline bg-[#FAF9F6] px-1.5 py-0.5 text-xs font-semibold text-[#141413]"
                       />
                       <span>{it.unit}</span>
                     </label>
-                    <span>•</span>
-                    <span>Modal: {formatRupiah(it.cost_price)}</span>
-                    <span>•</span>
-                    <span className="text-emerald-700 font-semibold">
-                      Saran Jual: {formatRupiah(it.sell_price)}
-                    </span>
+                    <span>·</span>
+                    <span>Modal {formatRupiah(it.cost_price)}</span>
+                    <span>·</span>
+                    <span className="text-[#1B4332] font-semibold">Jual {formatRupiah(it.sell_price)}</span>
                   </div>
                 </div>
-                <button
-                  type="button"
-                  onClick={() => removeItem(idx)}
-                  className="self-end sm:self-center p-2 rounded-xl text-slate-400 hover:text-red-600 hover:bg-red-50"
-                  title="Hapus baris"
-                >
-                  <Trash2 className="h-4 w-4" />
-                </button>
+
+                <div className="text-right shrink-0 flex items-center gap-2">
+                  <div>
+                    <p className="text-xs font-bold text-[#1B4332] tabular-nums">
+                      +{it.stock_qty} {it.unit}
+                    </p>
+                    <p className="text-[10px] text-[#6B6860]">
+                      {it.action === "update" ? `Stok jadi ${it.newStock}` : "Barang baru"}
+                    </p>
+                  </div>
+                  <button
+                    type="button"
+                    onClick={() => removeItem(idx)}
+                    className="p-1.5 rounded-lg text-[#8A867E] hover:text-red-700 hover:bg-red-50"
+                    aria-label="Hapus item"
+                  >
+                    <Trash2 className="h-3.5 w-3.5" />
+                  </button>
+                </div>
               </div>
             ))}
           </div>
 
-          <button
-            type="button"
-            onClick={handleConfirmSave}
-            disabled={saving}
-            className="w-full py-3.5 px-5 rounded-2xl bg-emerald-600 hover:bg-emerald-700 text-white font-extrabold text-sm shadow-sm flex items-center justify-center gap-2 transition disabled:opacity-60"
-          >
-            {saving ? (
-              <>
-                <Loader2 className="h-4 w-4 animate-spin" />
-                Menyimpan & Mengupdate Stok Toko...
-              </>
-            ) : (
-              <>
-                <Plus className="h-4 w-4" />
-                Konfirmasi & Update {items.length} Barang ke Stok Toko Sekarang
-              </>
-            )}
-          </button>
+          <div className="p-4 bg-[#FAF9F6] border-t border-[#ECE9E2]">
+            <button
+              type="button"
+              onClick={handleConfirmSave}
+              disabled={saving}
+              className="w-full rounded-xl bg-[#1B4332] hover:bg-[#143326] py-3 text-xs font-semibold text-white flex items-center justify-center gap-2 transition disabled:opacity-60"
+            >
+              {saving && <Loader2 className="h-4 w-4 animate-spin" />}
+              {saving ? "Memperbarui stok toko..." : `Simpan & Perbarui ${items.length} Barang ke Stok`}
+            </button>
+          </div>
         </div>
       )}
     </div>
