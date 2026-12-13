@@ -312,7 +312,7 @@ export default function StudioIklanPage() {
     reader.onload = () => {
       const img = new Image();
       img.onload = () => {
-        const maxDim = 1024;
+        const maxDim = 512;
         let w = img.width;
         let h = img.height;
         if (w > maxDim || h > maxDim) {
