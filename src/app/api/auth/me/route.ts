@@ -1,5 +1,6 @@
 import { NextResponse } from "next/server";
 import { getActiveStore, getSession } from "@/lib/auth";
+import { isOwnerAdminEmail } from "@/lib/admin";
 
 export async function GET() {
   const session = await getSession();
@@ -13,6 +14,7 @@ export async function GET() {
       name: session.name,
       email: session.email,
       role: session.role,
+      isOwnerAdmin: isOwnerAdminEmail(session.email),
     },
     store,
   });

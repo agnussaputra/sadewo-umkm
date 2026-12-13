@@ -3,6 +3,7 @@ import bcrypt from "bcryptjs";
 import { query } from "@/lib/db";
 import { loginSchema } from "@/lib/validators";
 import { setSessionCookie } from "@/lib/auth";
+import { isOwnerAdminEmail } from "@/lib/admin";
 
 export async function POST(req: Request) {
   try {
@@ -51,6 +52,7 @@ export async function POST(req: Request) {
       email: user.email,
       name: user.name,
       role: user.role,
+        isOwnerAdmin: isOwnerAdminEmail(user.email),
       storeId: storeRes.rows[0].id,
     });
 

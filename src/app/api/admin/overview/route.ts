@@ -39,7 +39,7 @@ export async function GET() {
         `SELECT s.id, s.name, s.slug, s.category, s.whatsapp_number, s.subscription_plan,
                 s.ai_token_balance, u.name AS owner_name, u.email AS owner_email, s.created_at
          FROM stores s
-         JOIN users u ON u.id = s.user_id
+         JOIN users u ON u.id = s.owner_id
          ORDER BY s.created_at DESC
          LIMIT 100`
       ),
@@ -60,7 +60,7 @@ export async function GET() {
                 sub.payment_status, sub.created_at
          FROM subscriptions sub
          JOIN stores s ON s.id = sub.store_id
-         JOIN users u ON u.id = s.user_id
+         JOIN users u ON u.id = s.owner_id
          ORDER BY CASE WHEN sub.payment_status = 'pending' THEN 0 ELSE 1 END, sub.created_at DESC
          LIMIT 50`
       ),

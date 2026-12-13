@@ -4,10 +4,11 @@ import { useState } from "react";
 import Link from "next/link";
 import SadewoLogo from "@/components/SadewoLogo";
 import { useRouter } from "next/navigation";
-import { Sparkles, Loader2, Eye, EyeOff } from "lucide-react";
+import { Sparkles, Loader2, Eye, EyeOff, ShieldCheck, Store } from "lucide-react";
 
 export default function LoginPage() {
   const router = useRouter();
+  const [loginMode, setLoginMode] = useState<"umkm" | "owner">("umkm");
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
@@ -26,9 +27,20 @@ export default function LoginPage() {
         body: JSON.stringify({ email, password }),
       });
       const data = await res.json();
-      if (!res.ok) setError(data.error || "Gagal masuk");
-      else {
-        router.push("/dashboard");
+      if (!res.ok) {
+        setError(data.error || "Gagal masuk");
+      } else {
+        if (loginMode === "owner") {
+          if (data?.user?.isOwnerAdmin) {
+            router.push("/admin");
+          } else {
+            setError("Akun ini bukan Pemilik Project (Owner Admin). Masuk ke Dasbor UMKM atau gunakan email ADMIN_EMAIL.");
+            setLoading(false);
+            return;
+          }
+        } else {
+          router.push("/dashboard");
+        }
         router.refresh();
       }
     } catch {
@@ -57,48 +69,98 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] px-4 py-10">
-      <div className="w-full max-w-md rounded-3xl border border-[#E6E3DC] bg-white p-7 shadow-sm sm:p-8">
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] px-4 py-8">
+      <div className="w-full max-w-md rounded-3xl border border-[#E6E3DC] bg-white p-6 shadow-sm sm:p-8">
         <Link href="/" className="inline-flex items-center">
           <SadewoLogo size="md" />
         </Link>
 
-        <h1 className="mt-5 text-2xl font-extrabold text-slate-900">Masuk ke Dasbor Toko</h1>
-        <p className="mt-1 text-sm text-slate-500">Kelola poster AI, prediksi stok, dan pelanggan WA dari HP & laptop.</p>
-
-        <button
-          type="button"
-          onClick={handleDemoLogin}
-          disabled={demoLoading}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#143326] disabled:opacity-60"
-        >
-          {demoLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
-          Coba Akun Demo Instan
-        </button>
-
-        <div className="my-5 flex items-center gap-3 text-xs text-slate-400">
-          <div className="h-px flex-1 bg-slate-200" />
-          <span>atau masuk dengan akun kamu</span>
-          <div className="h-px flex-1 bg-slate-200" />
+        {/* Mode Switcher: Pemilik UMKM vs Pemilik Project (Founder) */}
+        <div className="mt-5 grid grid-cols-2 gap-1.5 rounded-2xl bg-[#F7F6F2] p-1 border border-[#E6E3DC]">
+          <button
+            type="button"
+            onClick={() => {
+              setLoginMode("umkm");
+              setError("");
+            }}
+            className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold transition cursor-pointer ${
+              loginMode === "umkm"
+                ? "bg-white text-[#141413] shadow-xs"
+                : "text-[#6B6860] hover:text-[#141413]"
+            }`}
+          >
+            <Store className="h-3.5 w-3.5 text-[#1B4332]" />
+            Pemilik UMKM
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              setLoginMode("owner");
+              setError("");
+            }}
+            className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold transition cursor-pointer ${
+              loginMode === "owner"
+                ? "bg-[#1B4332] text-white shadow-xs"
+                : "text-[#6B6860] hover:text-[#141413]"
+            }`}
+          >
+            <ShieldCheck className={`h-3.5 w-3.5 ${loginMode === "owner" ? "text-[#E9C46A]" : "text-[#1B4332]"}`} />
+            Pemilik Project
+          </button>
         </div>
 
-        {error && <div className="mb-4 rounded-xl bg-red-50 px-4 py-3 text-xs font-semibold text-red-700">{error}</div>}
+        <h1 className="font-editorial mt-5 text-3xl text-[#141413] leading-tight">
+          {loginMode === "owner" ? "Masuk Panel Founder" : "Masuk ke Dasbor Toko"}
+        </h1>
+        <p className="mt-1 text-xs sm:text-sm text-[#5C5B57]">
+          {loginMode === "owner"
+            ? "Khusus Owner Admin SADEWO untuk memantau semua UMKM, omzet langganan, dan konfirmasi pembayaran."
+            : "Kelola poster AI, prediksi stok, dan pelanggan WA dari HP & laptop."}
+        </p>
 
-        <form onSubmit={handleLogin} className="space-y-4">
+        {loginMode === "umkm" && (
+          <>
+            <button
+              type="button"
+              onClick={handleDemoLogin}
+              disabled={demoLoading}
+              className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#143326] disabled:opacity-60 cursor-pointer"
+            >
+              {demoLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4 text-[#E9C46A]" />}
+              Coba Akun Demo Instan
+            </button>
+
+            <div className="my-5 flex items-center gap-3 text-xs text-[#8A867E]">
+              <div className="h-px flex-1 bg-[#E6E3DC]" />
+              <span>atau masuk dengan akun kamu</span>
+              <div className="h-px flex-1 bg-[#E6E3DC]" />
+            </div>
+          </>
+        )}
+
+        {error && (
+          <div className="mt-4 mb-4 rounded-xl bg-red-50 border border-red-200 px-4 py-3 text-xs font-semibold text-red-700">
+            {error}
+          </div>
+        )}
+
+        <form onSubmit={handleLogin} className={`space-y-4 ${loginMode === "owner" ? "mt-5" : ""}`}>
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-700">Email</label>
+            <label className="mb-1 block text-xs font-bold text-[#3F3D38]">
+              {loginMode === "owner" ? "Email Owner Admin" : "Email"}
+            </label>
             <input
               type="email"
               required
               value={email}
               onChange={(e) => setEmail(e.target.value)}
-              placeholder="nama@toko.id"
-              className="w-full rounded-xl border border-slate-200 bg-slate-50 px-3.5 py-2.5 text-sm outline-none focus:border-emerald-500 focus:bg-white"
+              placeholder={loginMode === "owner" ? "Email terdaftar di ADMIN_EMAIL" : "nama@toko.id"}
+              className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-3 text-sm outline-none focus:border-[#1B4332] focus:bg-white"
             />
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-slate-700">Kata Sandi</label>
+            <label className="mb-1 block text-xs font-bold text-[#3F3D38]">Kata Sandi</label>
             <div className="relative">
               <input
                 type={showPass ? "text" : "password"}
@@ -122,28 +184,38 @@ export default function LoginPage() {
           <button
             type="submit"
             disabled={loading}
-            className="flex w-full items-center justify-center gap-2 rounded-xl bg-slate-900 px-4 py-3 text-sm font-bold text-white transition hover:bg-slate-800 disabled:opacity-60"
+            className={`flex w-full items-center justify-center gap-2 rounded-xl px-4 py-3 text-sm font-bold text-white transition disabled:opacity-60 cursor-pointer ${
+              loginMode === "owner"
+                ? "bg-[#1B4332] hover:bg-[#143326]"
+                : "bg-[#141413] hover:bg-[#2A2A28]"
+            }`}
           >
             {loading && <Loader2 className="h-4 w-4 animate-spin" />}
-            Masuk
+            {loginMode === "owner" ? "Masuk ke Panel Founder (/admin)" : "Masuk"}
           </button>
         </form>
 
         <div className="mt-5 grid grid-cols-3 gap-2">
-          <a href="/api/auth/oauth/google" className="rounded-xl border border-slate-200 py-2.5 text-center text-xs font-bold text-slate-700 hover:bg-slate-50">
+          <a href="/api/auth/oauth/google" className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] py-2.5 text-center text-xs font-bold text-[#3F3D38] hover:bg-[#F2F0EA] transition">
             Google
           </a>
-          <a href="/api/auth/oauth/github" className="rounded-xl border border-slate-200 py-2.5 text-center text-xs font-bold text-slate-700 hover:bg-slate-50">
+          <a href="/api/auth/oauth/github" className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] py-2.5 text-center text-xs font-bold text-[#3F3D38] hover:bg-[#F2F0EA] transition">
             GitHub
           </a>
-          <a href="/api/auth/oauth/facebook" className="rounded-xl border border-slate-200 py-2.5 text-center text-xs font-bold text-slate-700 hover:bg-slate-50">
+          <a href="/api/auth/oauth/facebook" className="rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] py-2.5 text-center text-xs font-bold text-[#3F3D38] hover:bg-[#F2F0EA] transition">
             Facebook
           </a>
         </div>
 
-        <p className="mt-6 text-center text-xs text-slate-500">
+        {loginMode === "owner" && (
+          <p className="mt-3 text-center text-[11px] text-[#6B6860]">
+            Login via <strong>Google</strong> dengan email Owner juga otomatis membuka tombol <strong>Panel Founder</strong> di dalam aplikasi.
+          </p>
+        )}
+
+        <p className="mt-6 text-center text-xs text-[#6B6860]">
           Belum punya toko di SADEWO?{" "}
-          <Link href="/register" className="font-bold text-emerald-700 hover:underline">
+          <Link href="/register" className="font-bold text-[#1B4332] hover:underline">
             Daftar Gratis
           </Link>
         </p>

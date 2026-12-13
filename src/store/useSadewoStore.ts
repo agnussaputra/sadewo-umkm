@@ -19,6 +19,7 @@ export interface UserSummary {
   name: string;
   email: string;
   role: string;
+  isOwnerAdmin?: boolean;
 }
 
 interface SadewoState {

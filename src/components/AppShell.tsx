@@ -13,6 +13,7 @@ import {
   Bot,
   CreditCard,
   Store,
+  ShieldCheck,
 } from "lucide-react";
 import { useSadewoStore } from "@/store/useSadewoStore";
 import SadewoCopilot from "@/components/SadewoCopilot";
@@ -96,6 +97,22 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 </Link>
               );
             })}
+            {user?.isOwnerAdmin && (
+              <Link
+                href="/admin"
+                className={`mt-2 flex items-center gap-3 rounded-xl px-3 py-2.5 text-[13px] border transition ${
+                  pathname === "/admin"
+                    ? "bg-[#1B4332] border-[#1B4332] font-bold text-white"
+                    : "bg-[#FEF9E7] border-[#E9C46A]/60 font-semibold text-[#141413] hover:bg-[#FDF2CE]"
+                }`}
+              >
+                <ShieldCheck
+                  className={`h-4 w-4 ${pathname === "/admin" ? "text-[#E9C46A]" : "text-[#1B4332]"}`}
+                  strokeWidth={2}
+                />
+                <span>Panel Founder</span>
+              </Link>
+            )}
           </nav>
         </div>
 
@@ -145,6 +162,15 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
           </Link>
 
           <div className="flex items-center gap-1.5 shrink-0">
+            {user?.isOwnerAdmin && (
+              <Link
+                href="/admin"
+                className="inline-flex items-center gap-1 rounded-lg bg-[#1B4332] px-2.5 py-1.5 text-[11px] font-bold text-[#E9C46A]"
+              >
+                <ShieldCheck className="h-3.5 w-3.5" />
+                Owner
+              </Link>
+            )}
             {store?.slug && (
               <Link
                 href={`/toko/${store.slug}`}
