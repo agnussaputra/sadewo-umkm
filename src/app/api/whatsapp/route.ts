@@ -76,3 +76,35 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Gagal menyimpan data WhatsApp" }, { status: 500 });
   }
 }
+
+export async function DELETE(req: Request) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  try {
+    const { searchParams } = new URL(req.url);
+    let customerId = String(searchParams.get("id") || "").trim();
+    if (!customerId) {
+      const body = await req.json().catch(() => ({}));
+      customerId = String(body.id || body.customer_id || "").trim();
+    }
+    if (!customerId) {
+      return NextResponse.json({ error: "ID pelanggan tidak valid" }, { status: 400 });
+    }
+
+    const res = await query(
+      `DELETE FROM customers WHERE id = $1 AND store_id = $2 RETURNING id, name`,
+      [customerId, session.storeId]
+    );
+    if (!res.rows[0]) {
+      return NextResponse.json({ error: "Kontak pelanggan tidak ditemukan" }, { status: 404 });
+    }
+    return NextResponse.json({
+      message: `Kontak "${res.rows[0].name}" dihapus dari CRM.`,
+      deletedId: res.rows[0].id,
+    });
+  } catch (err) {
+    console.error("whatsapp DELETE error:", err);
+    return NextResponse.json({ error: "Gagal menghapus kontak pelanggan" }, { status: 500 });
+  }
+}

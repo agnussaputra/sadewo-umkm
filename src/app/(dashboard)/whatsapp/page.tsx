@@ -18,6 +18,7 @@ import {
   ChevronDown,
   ChevronUp,
   ArrowUpRight,
+  Trash2,
   PhoneCall,
 } from "lucide-react";
 import { formatRupiah, normalizeWaNumber } from "@/lib/format";
@@ -172,6 +173,19 @@ export default function WhatsAppPage() {
     targetSegment === "semua"
       ? customers
       : customers.filter((c) => c.segment === targetSegment);
+
+
+  async function handleDeleteCustomer(id: string) {
+    try {
+      const res = await fetch(`/api/whatsapp?id=${encodeURIComponent(id)}`, { method: "DELETE" });
+      if (res.ok) {
+        setCustomers((prev) => prev.filter((c) => c.id !== id));
+        setConfirmDelCustId(null);
+      }
+    } catch {
+      // ignore
+    }
+  }
 
   async function handleAddCustomer(e: React.FormEvent) {
     e.preventDefault();
@@ -759,15 +773,36 @@ export default function WhatsAppPage() {
                           +{cleanWa} • {c.total_orders}× order ({formatRupiah(Number(c.total_spent || 0))})
                         </p>
                       </div>
-                      <a
-                        href={quickUrl}
-                        target="_blank"
-                        rel="noopener noreferrer"
-                        className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#E9F5EE] border border-[#E6E3DC] text-[#1B4332] text-[11px] font-semibold shrink-0"
-                      >
-                        Chat WA
-                        <ArrowUpRight className="w-3 h-3" />
-                      </a>
+                      <div className="flex items-center gap-1.5 shrink-0">
+                        <a
+                          href={quickUrl}
+                          target="_blank"
+                          rel="noopener noreferrer"
+                          className="inline-flex items-center gap-1 px-2.5 py-1.5 rounded-lg bg-white hover:bg-[#E9F5EE] border border-[#E6E3DC] text-[#1B4332] text-[11px] font-semibold"
+                        >
+                          Chat WA
+                          <ArrowUpRight className="w-3 h-3" />
+                        </a>
+                        {confirmDelCustId === c.id ? (
+                          <button
+                            type="button"
+                            onClick={() => handleDeleteCustomer(c.id)}
+                            className="px-2 py-1.5 rounded-lg bg-red-600 text-white text-[10px] font-bold hover:bg-red-700 cursor-pointer"
+                          >
+                            Hapus?
+                          </button>
+                        ) : (
+                          <button
+                            type="button"
+                            onClick={() => setConfirmDelCustId(c.id)}
+                            title="Hapus kontak"
+                            aria-label="Hapus kontak pelanggan"
+                            className="p-1.5 rounded-lg bg-white hover:bg-red-50 border border-[#E6E3DC] text-[#8E8B82] hover:text-red-600 cursor-pointer"
+                          >
+                            <Trash2 className="w-3.5 h-3.5" />
+                          </button>
+                        )}
+                      </div>
                     </div>
                   );
                 })

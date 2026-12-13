@@ -11,6 +11,12 @@ import {
   Camera,
   ShieldAlert,
   CheckCircle2,
+  Trash2,
+  Pencil,
+  Search,
+  Minus,
+  X,
+  RotateCcw,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 import VoiceMicButton from "@/components/VoiceMicButton";
@@ -80,6 +86,17 @@ export default function StokPrediksiPage() {
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
   const [busy, setBusy] = useState(false);
+  const [prodSearch, setProdSearch] = useState("");
+  const [editingProd, setEditingProd] = useState<{
+    id: string;
+    name: string;
+    category: string;
+    cost_price: string;
+    sell_price: string;
+    stock_qty: string;
+    unit: string;
+  } | null>(null);
+  const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
   // Vision AI Scan Nota state
   const [scanLoading, setScanLoading] = useState(false);
@@ -138,6 +155,102 @@ export default function StokPrediksiPage() {
   useEffect(() => {
     loadData();
   }, []);
+
+  async function handleAdjustStock(productId: string, delta: number) {
+    setBusy(true);
+    setError("");
+    setMsg("");
+    try {
+      const res = await fetch("/api/inventory", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ product_id: productId, add_qty: delta }),
+      });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || "Gagal mengubah stok");
+      else {
+        setMsg(data.message || "Stok diperbarui");
+        await loadData();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleZeroStock(productId: string) {
+    setBusy(true);
+    setError("");
+    setMsg("");
+    try {
+      const res = await fetch("/api/inventory", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ product_id: productId, set_qty: 0 }),
+      });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || "Gagal mengosongkan stok");
+      else {
+        setMsg(data.message || "Stok diatur menjadi 0");
+        await loadData();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleSaveEditProduct(e: React.FormEvent) {
+    e.preventDefault();
+    if (!editingProd) return;
+    setBusy(true);
+    setError("");
+    setMsg("");
+    try {
+      const res = await fetch("/api/inventory", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update",
+          product_id: editingProd.id,
+          name: editingProd.name,
+          category: editingProd.category,
+          cost_price: Number(editingProd.cost_price) || 0,
+          sell_price: Number(editingProd.sell_price) || 0,
+          stock_qty: Number(editingProd.stock_qty) || 0,
+          unit: editingProd.unit || "pcs",
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || "Gagal menyimpan perubahan produk");
+      else {
+        setMsg(data.message || "Produk berhasil diperbarui");
+        setEditingProd(null);
+        await loadData();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
+  async function handleDeleteProduct(productId: string) {
+    setBusy(true);
+    setError("");
+    setMsg("");
+    try {
+      const res = await fetch(`/api/inventory?id=${encodeURIComponent(productId)}`, {
+        method: "DELETE",
+      });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || "Gagal menghapus produk");
+      else {
+        setMsg(data.message || "Produk berhasil dihapus");
+        setConfirmDeleteId(null);
+        await loadData();
+      }
+    } finally {
+      setBusy(false);
+    }
+  }
+
 
   async function handleReceiptFile(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
@@ -535,6 +648,270 @@ export default function StokPrediksiPage() {
           </div>
         </div>
       </div>
+
+      {/* Kelola Daftar Produk & Stok — Ramah HP (Edit, -1/+1, Kosongkan, Hapus) */}
+      <div className="rounded-3xl border border-[#E6E3DC] bg-white p-4 sm:p-5 shadow-xs space-y-4">
+        <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <h2 className="text-base font-extrabold text-[#141413]">
+              Kelola Daftar Produk &amp; Stok ({products.length})
+            </h2>
+            <p className="text-xs text-[#6B6860] mt-0.5">
+              Ubah harga, tambah/kurangi stok cepat, kosongkan stok, atau hapus produk dari etalase.
+            </p>
+          </div>
+          <div className="relative w-full sm:w-64">
+            <Search className="h-3.5 w-3.5 text-[#8A867E] absolute left-3 top-1/2 -translate-y-1/2" />
+            <input
+              type="text"
+              value={prodSearch}
+              onChange={(e) => setProdSearch(e.target.value)}
+              placeholder="Cari nama produk atau SKU..."
+              className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] pl-8 pr-3 py-2.5 text-xs outline-none focus:border-[#1B4332] focus:bg-white"
+            />
+          </div>
+        </div>
+
+        {products.length === 0 ? (
+          <div className="rounded-2xl bg-[#FAF9F6] border border-[#E6E3DC] p-6 text-center text-xs text-[#6B6860]">
+            Belum ada produk aktif. Foto nota belanja di atas atau tambah produk manual di bawah.
+          </div>
+        ) : (
+          <div className="grid gap-3 sm:grid-cols-2">
+            {products
+              .filter((p) => {
+                if (!prodSearch.trim()) return true;
+                const q = prodSearch.toLowerCase();
+                return (
+                  p.name.toLowerCase().includes(q) ||
+                  p.sku.toLowerCase().includes(q) ||
+                  p.category.toLowerCase().includes(q)
+                );
+              })
+              .map((p) => {
+                const margin = Number(p.sell_price) - Number(p.cost_price);
+                const isConfirming = confirmDeleteId === p.id;
+                return (
+                  <div
+                    key={p.id}
+                    className="rounded-2xl border border-[#E6E3DC] bg-[#FAF9F6] p-3.5 flex flex-col justify-between gap-3"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0">
+                        <div className="flex items-center gap-1.5 flex-wrap">
+                          <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-white border border-[#E6E3DC] text-[#5C5B57]">
+                            {p.sku}
+                          </span>
+                          <span className="text-[10px] font-semibold px-1.5 py-0.5 rounded bg-[#E9F5EE] text-[#1B4332]">
+                            {p.category}
+                          </span>
+                        </div>
+                        <p className="mt-1.5 text-sm font-bold text-[#141413] leading-snug">{p.name}</p>
+                        <p className="mt-0.5 text-[11px] text-[#5C5B57] tabular-nums">
+                          Jual <strong className="text-[#141413]">{formatRupiah(Number(p.sell_price))}</strong> • Modal{" "}
+                          {formatRupiah(Number(p.cost_price))} • Untung{" "}
+                          <span className={margin >= 0 ? "text-[#1B4332] font-semibold" : "text-red-600 font-semibold"}>
+                            {formatRupiah(margin)}
+                          </span>
+                        </p>
+                      </div>
+                      <div className="text-right shrink-0">
+                        <p className={`text-base font-extrabold tabular-nums ${p.stock_qty <= 5 ? "text-amber-700" : "text-[#141413]"}`}>
+                          {p.stock_qty}
+                        </p>
+                        <p className="text-[10px] text-[#6B6860]">{p.unit}</p>
+                      </div>
+                    </div>
+
+                    {/* Tombol Aksi Jempol Ramah HP */}
+                    <div className="flex flex-wrap items-center justify-between gap-1.5 border-t border-[#E6E3DC] pt-2.5">
+                      <div className="flex items-center gap-1">
+                        <button
+                          type="button"
+                          disabled={busy || p.stock_qty <= 0}
+                          onClick={() => handleAdjustStock(p.id, -1)}
+                          title="Kurangi 1 stok"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-white border border-[#E6E3DC] text-[#141413] hover:bg-[#F2F0EA] disabled:opacity-40 cursor-pointer"
+                        >
+                          <Minus className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() => handleAdjustStock(p.id, 1)}
+                          title="Tambah 1 stok"
+                          className="inline-flex h-8 w-8 items-center justify-center rounded-lg bg-[#1B4332] text-white hover:bg-[#143326] disabled:opacity-40 cursor-pointer"
+                        >
+                          <Plus className="h-3.5 w-3.5" />
+                        </button>
+                        <button
+                          type="button"
+                          disabled={busy || p.stock_qty === 0}
+                          onClick={() => handleZeroStock(p.id)}
+                          title="Kosongkan stok jadi 0"
+                          className="inline-flex h-8 items-center gap-1 rounded-lg bg-white border border-[#E6E3DC] px-2 text-[11px] font-semibold text-[#5C5B57] hover:bg-amber-50 hover:text-amber-800 disabled:opacity-40 cursor-pointer"
+                        >
+                          <RotateCcw className="h-3 w-3" /> 0
+                        </button>
+                      </div>
+
+                      <div className="flex items-center gap-1.5">
+                        <button
+                          type="button"
+                          disabled={busy}
+                          onClick={() =>
+                            setEditingProd({
+                              id: p.id,
+                              name: p.name,
+                              category: p.category,
+                              cost_price: String(Number(p.cost_price)),
+                              sell_price: String(Number(p.sell_price)),
+                              stock_qty: String(p.stock_qty),
+                              unit: p.unit,
+                            })
+                          }
+                          className="inline-flex h-8 items-center gap-1 rounded-lg bg-white border border-[#E6E3DC] px-2.5 text-[11px] font-semibold text-[#141413] hover:bg-[#F2F0EA] cursor-pointer"
+                        >
+                          <Pencil className="h-3 w-3" /> Edit
+                        </button>
+
+                        {isConfirming ? (
+                          <div className="flex items-center gap-1">
+                            <button
+                              type="button"
+                              disabled={busy}
+                              onClick={() => handleDeleteProduct(p.id)}
+                              className="h-8 rounded-lg bg-red-600 px-2.5 text-[11px] font-bold text-white hover:bg-red-700 cursor-pointer"
+                            >
+                              Yakin Hapus?
+                            </button>
+                            <button
+                              type="button"
+                              onClick={() => setConfirmDeleteId(null)}
+                              className="h-8 rounded-lg bg-white border border-[#E6E3DC] px-2 text-[11px] font-semibold text-[#5C5B57] cursor-pointer"
+                            >
+                              Batal
+                            </button>
+                          </div>
+                        ) : (
+                          <button
+                            type="button"
+                            disabled={busy}
+                            onClick={() => setConfirmDeleteId(p.id)}
+                            className="inline-flex h-8 items-center gap-1 rounded-lg bg-red-50 border border-red-200 px-2.5 text-[11px] font-semibold text-red-700 hover:bg-red-600 hover:text-white transition cursor-pointer"
+                          >
+                            <Trash2 className="h-3 w-3" /> Hapus
+                          </button>
+                        )}
+                      </div>
+                    </div>
+                  </div>
+                );
+              })}
+          </div>
+        )}
+      </div>
+
+      {/* Modal Bottom-Sheet Edit Produk Ramah HP */}
+      {editingProd && (
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 sm:p-4 backdrop-blur-xs">
+          <form
+            onSubmit={handleSaveEditProduct}
+            className="w-full sm:max-w-md rounded-t-3xl sm:rounded-2xl bg-white p-5 pb-safe shadow-2xl space-y-3.5 border border-[#E6E3DC] max-h-[90vh] overflow-y-auto"
+          >
+            <div className="mx-auto h-1 w-10 rounded-full bg-[#E6E3DC] sm:hidden" />
+            <div className="flex items-center justify-between">
+              <h3 className="font-editorial text-2xl text-[#141413]">Edit Produk &amp; Stok</h3>
+              <button
+                type="button"
+                onClick={() => setEditingProd(null)}
+                className="p-1.5 rounded-lg text-[#6B6860] hover:bg-[#F2F0EA] cursor-pointer"
+              >
+                <X className="h-4 w-4" />
+              </button>
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-bold text-[#5C5B57] mb-1">Nama Produk</label>
+              <input
+                required
+                value={editingProd.name}
+                onChange={(e) => setEditingProd({ ...editingProd, name: e.target.value })}
+                className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-2.5 text-sm outline-none focus:border-[#1B4332]"
+              />
+            </div>
+
+            <div className="grid grid-cols-2 gap-2.5">
+              <div>
+                <label className="block text-[11px] font-bold text-[#5C5B57] mb-1">Harga Modal (Rp)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={editingProd.cost_price}
+                  onChange={(e) => setEditingProd({ ...editingProd, cost_price: e.target.value })}
+                  className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-2.5 text-sm outline-none focus:border-[#1B4332]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#5C5B57] mb-1">Harga Jual (Rp)</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={editingProd.sell_price}
+                  onChange={(e) => setEditingProd({ ...editingProd, sell_price: e.target.value })}
+                  className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3.5 py-2.5 text-sm outline-none focus:border-[#1B4332]"
+                />
+              </div>
+            </div>
+
+            <div className="grid grid-cols-3 gap-2.5">
+              <div>
+                <label className="block text-[11px] font-bold text-[#5C5B57] mb-1">Stok Saat Ini</label>
+                <input
+                  type="number"
+                  min={0}
+                  value={editingProd.stock_qty}
+                  onChange={(e) => setEditingProd({ ...editingProd, stock_qty: e.target.value })}
+                  className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3 py-2.5 text-sm outline-none focus:border-[#1B4332]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#5C5B57] mb-1">Satuan</label>
+                <input
+                  value={editingProd.unit}
+                  onChange={(e) => setEditingProd({ ...editingProd, unit: e.target.value })}
+                  className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3 py-2.5 text-sm outline-none focus:border-[#1B4332]"
+                />
+              </div>
+              <div>
+                <label className="block text-[11px] font-bold text-[#5C5B57] mb-1">Kategori</label>
+                <input
+                  value={editingProd.category}
+                  onChange={(e) => setEditingProd({ ...editingProd, category: e.target.value })}
+                  className="w-full rounded-xl border border-[#E6E3DC] bg-[#FAF9F6] px-3 py-2.5 text-sm outline-none focus:border-[#1B4332]"
+                />
+              </div>
+            </div>
+
+            <div className="flex gap-2 pt-2">
+              <button
+                type="button"
+                onClick={() => setEditingProd(null)}
+                className="flex-1 rounded-xl border border-[#E6E3DC] py-3 text-xs font-bold text-[#5C5B57] cursor-pointer"
+              >
+                Batal
+              </button>
+              <button
+                type="submit"
+                disabled={busy}
+                className="flex-1 rounded-xl bg-[#1B4332] py-3 text-xs font-bold text-white hover:bg-[#143326] disabled:opacity-60 cursor-pointer"
+              >
+                {busy ? "Menyimpan..." : "Simpan Perubahan"}
+              </button>
+            </div>
+          </form>
+        </div>
+      )}
 
       {/* Prediksi Stok 7 Hari */}
       <div className="rounded-3xl border border-slate-200/80 bg-white p-5 shadow-xs">

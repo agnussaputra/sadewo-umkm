@@ -62,38 +62,135 @@ export async function POST(req: Request) {
   }
 }
 
-
 export async function PATCH(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
 
   try {
     const body = await req.json();
-    const productId = String(body.product_id || "");
-    const addQty = Math.max(1, parseInt(String(body.add_qty || "10"), 10) || 10);
+    const productId = String(body.product_id || body.id || "").trim();
 
     if (!productId) {
       return NextResponse.json({ error: "ID produk tidak valid" }, { status: 400 });
     }
 
+    // Mode 1: Edit lengkap data produk (nama, harga modal/jual, stok, kategori, satuan)
+    if (body.action === "update") {
+      const name = String(body.name || "").trim();
+      const category = String(body.category || "Umum").trim();
+      const costPrice = Math.max(0, Number(body.cost_price) || 0);
+      const sellPrice = Math.max(0, Number(body.sell_price) || 0);
+      const stockQty = Math.max(0, Math.round(Number(body.stock_qty) || 0));
+      const minStockAlert = Math.max(0, Math.round(Number(body.min_stock_alert ?? 5) || 0));
+      const unit = String(body.unit || "pcs").trim();
+
+      if (name.length < 2) {
+        return NextResponse.json({ error: "Nama produk minimal 2 karakter" }, { status: 400 });
+      }
+
+      const res = await query(
+        `UPDATE products
+         SET name = $1, category = $2, cost_price = $3, sell_price = $4,
+             stock_qty = $5, min_stock_alert = $6, unit = $7, updated_at = NOW()
+         WHERE id = $8 AND store_id = $9 AND is_active = TRUE
+         RETURNING id, sku, name, category, cost_price, sell_price, stock_qty, min_stock_alert, unit`,
+        [name, category, costPrice, sellPrice, stockQty, minStockAlert, unit, productId, session.storeId]
+      );
+
+      if (!res.rows[0]) {
+        return NextResponse.json({ error: "Produk tidak ditemukan" }, { status: 404 });
+      }
+
+      return NextResponse.json({
+        message: `Produk ${res.rows[0].name} berhasil diperbarui.`,
+        product: res.rows[0],
+      });
+    }
+
+    // Mode 2: Set stok langsung (misal jadi 0 atau angka koreksi opname)
+    if (body.set_qty !== undefined && body.set_qty !== null) {
+      const setQty = Math.max(0, Math.round(Number(body.set_qty) || 0));
+      const res = await query(
+        `UPDATE products
+         SET stock_qty = $1, updated_at = NOW()
+         WHERE id = $2 AND store_id = $3 AND is_active = TRUE
+         RETURNING id, name, stock_qty, unit`,
+        [setQty, productId, session.storeId]
+      );
+
+      if (!res.rows[0]) {
+        return NextResponse.json({ error: "Produk tidak ditemukan" }, { status: 404 });
+      }
+
+      return NextResponse.json({
+        message: `Stok ${res.rows[0].name} diatur menjadi ${res.rows[0].stock_qty} ${res.rows[0].unit}.`,
+        product: res.rows[0],
+      });
+    }
+
+    // Mode 3: Tambah / kurangi stok relatif (add_qty bisa positif +10 atau negatif -1)
+    const rawDelta = parseInt(String(body.add_qty ?? "10"), 10);
+    const delta = Number.isNaN(rawDelta) ? 10 : rawDelta;
+
     const res = await query(
       `UPDATE products
-       SET stock_qty = stock_qty + $1, updated_at = NOW()
-       WHERE id = $2 AND store_id = $3
+       SET stock_qty = GREATEST(0, stock_qty + $1), updated_at = NOW()
+       WHERE id = $2 AND store_id = $3 AND is_active = TRUE
        RETURNING id, name, stock_qty, unit`,
-      [addQty, productId, session.storeId]
+      [delta, productId, session.storeId]
     );
 
     if (!res.rows[0]) {
       return NextResponse.json({ error: "Produk tidak ditemukan" }, { status: 404 });
     }
 
+    const signText = delta >= 0 ? `ditambah +${delta}` : `dikurangi ${Math.abs(delta)}`;
     return NextResponse.json({
-      message: `Stok ${res.rows[0].name} ditambah +${addQty} ${res.rows[0].unit} (Total: ${res.rows[0].stock_qty})`,
+      message: `Stok ${res.rows[0].name} ${signText} ${res.rows[0].unit} (Total: ${res.rows[0].stock_qty})`,
       product: res.rows[0],
     });
   } catch (err) {
     console.error("inventory PATCH error:", err);
-    return NextResponse.json({ error: "Gagal menambah stok" }, { status: 500 });
+    return NextResponse.json({ error: "Gagal memperbarui produk atau stok" }, { status: 500 });
+  }
+}
+
+export async function DELETE(req: Request) {
+  const session = await getSession();
+  if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  try {
+    const { searchParams } = new URL(req.url);
+    let productId = String(searchParams.get("id") || "").trim();
+
+    if (!productId) {
+      const body = await req.json().catch(() => ({}));
+      productId = String(body.product_id || body.id || "").trim();
+    }
+
+    if (!productId) {
+      return NextResponse.json({ error: "ID produk wajib disertakan" }, { status: 400 });
+    }
+
+    // Soft-delete (is_active = FALSE) agar riwayat penjualan & struk digital lama tetap utuh
+    const res = await query(
+      `UPDATE products
+       SET is_active = FALSE, updated_at = NOW()
+       WHERE id = $1 AND store_id = $2 AND is_active = TRUE
+       RETURNING id, name`,
+      [productId, session.storeId]
+    );
+
+    if (!res.rows[0]) {
+      return NextResponse.json({ error: "Produk tidak ditemukan atau sudah dihapus" }, { status: 404 });
+    }
+
+    return NextResponse.json({
+      message: `Produk "${res.rows[0].name}" berhasil dihapus dari stok & etalase.`,
+      deletedId: res.rows[0].id,
+    });
+  } catch (err) {
+    console.error("inventory DELETE error:", err);
+    return NextResponse.json({ error: "Gagal menghapus produk" }, { status: 500 });
   }
 }
