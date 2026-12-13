@@ -17,22 +17,24 @@ import {
 import { useSadewoStore } from "@/store/useSadewoStore";
 import SadewoCopilot from "@/components/SadewoCopilot";
 import PwaInstallBanner from "@/components/PwaInstallBanner";
+import SadewoLogo from "@/components/SadewoLogo";
 
 const DESKTOP_NAV = [
   { href: "/dashboard", label: "Beranda", icon: Home },
   { href: "/stok-prediksi", label: "Scan Nota & Stok", icon: ScanLine },
   { href: "/studio-iklan", label: "Studio Poster", icon: ImageIcon },
-  { href: "/whatsapp", label: "Promo WhatsApp", icon: MessageCircle },
+  { href: "/whatsapp", label: "WhatsApp CRM", icon: MessageCircle },
   { href: "/ai-center", label: "Asisten Bisnis", icon: Bot },
-  { href: "/langganan", label: "Paket & Kuota", icon: CreditCard },
+  { href: "/langganan", label: "Langganan & Kuota", icon: CreditCard },
   { href: "/pengaturan", label: "Pengaturan Toko", icon: Settings },
 ];
 
 const MOBILE_NAV = [
   { href: "/dashboard", label: "Beranda", icon: Home },
-  { href: "/stok-prediksi", label: "Scan Nota", icon: ScanLine },
+  { href: "/stok-prediksi", label: "Stok", icon: ScanLine },
   { href: "/studio-iklan", label: "Poster", icon: ImageIcon },
-  { href: "/pengaturan", label: "Toko", icon: Settings },
+  { href: "/whatsapp", label: "WhatsApp", icon: MessageCircle },
+  { href: "/langganan", label: "Paket", icon: CreditCard },
 ];
 
 export default function AppShell({ children }: { children: React.ReactNode }) {
@@ -68,16 +70,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Desktop Sidebar — Architectural Clean White */}
       <aside className="sticky top-0 hidden h-screen w-64 shrink-0 flex-col justify-between border-r border-[#E6E3DC] bg-white px-4 py-5 md:flex">
         <div>
-          <Link href="/dashboard" className="flex items-center gap-2.5 px-2 py-1.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#141413] text-xs font-extrabold text-white">
-              S
-            </div>
-            <div className="min-w-0">
-              <p className="text-sm font-bold tracking-tight text-[#141413] leading-none">SADEWO</p>
-              <p className="mt-1 truncate text-[11px] text-[#6B6860] leading-none">
-                {store?.name || "Memuat toko..."}
-              </p>
-            </div>
+          <Link href="/dashboard" className="block px-1.5 py-1">
+            <SadewoLogo size="md" subtitle={store?.name || "Memuat toko..."} />
           </Link>
 
           <nav className="mt-7 space-y-0.5">
@@ -117,16 +111,16 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             </div>
             <Link
               href="/langganan"
-              className="mt-2.5 block rounded-lg bg-[#141413] py-2 text-center text-xs font-semibold text-white hover:bg-[#2A2A28] transition"
+              className="mt-2.5 block rounded-lg bg-[#1B4332] py-2 text-center text-xs font-semibold text-white hover:bg-[#143326] transition"
             >
-              Kelola Kuota
+              Upgrade &amp; Top-Up
             </Link>
           </div>
 
           <button
             type="button"
             onClick={handleLogout}
-            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#6B6860] hover:bg-[#FAF9F6] hover:text-[#141413] transition"
+            className="flex w-full items-center gap-2.5 rounded-xl px-3 py-2 text-xs font-medium text-[#6B6860] hover:bg-[#FAF9F6] hover:text-[#141413] transition cursor-pointer"
           >
             <LogOut className="h-4 w-4" strokeWidth={1.75} />
             <span className="truncate">Keluar ({user?.name || "Pemilik"})</span>
@@ -139,20 +133,18 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         {/* Minimalist Sticky Mobile Header */}
         <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E6E3DC] bg-[#F7F6F2]/92 px-4 backdrop-blur-md md:hidden">
           <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
-            <div className="flex h-7 w-7 shrink-0 items-center justify-center rounded-lg bg-[#141413] text-xs font-extrabold text-white">
-              S
-            </div>
+            <SadewoLogo size="sm" showWordmark={false} />
             <div className="min-w-0">
               <p className="truncate text-sm font-bold leading-none text-[#141413]">
                 {store?.name || "SADEWO"}
               </p>
-              <p className="mt-0.5 truncate text-[11px] text-[#6B6860] leading-none">
-                {store?.category || "UMKM"}
+              <p className="mt-0.5 truncate text-[11px] text-[#6B6860] leading-none capitalize">
+                {store?.category || "UMKM"} • {store?.ai_token_balance ?? 0} kuota
               </p>
             </div>
           </Link>
 
-          <div className="flex items-center gap-2 shrink-0">
+          <div className="flex items-center gap-1.5 shrink-0">
             {store?.slug && (
               <Link
                 href={`/toko/${store.slug}`}
@@ -163,10 +155,17 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 Etalase
               </Link>
             )}
+            <Link
+              href="/pengaturan"
+              className="rounded-lg bg-white hairline p-1.5 text-[#6B6860]"
+              aria-label="Pengaturan Toko"
+            >
+              <Settings className="h-4 w-4" strokeWidth={1.75} />
+            </Link>
             <button
               type="button"
               onClick={handleLogout}
-              className="rounded-lg bg-white hairline p-1.5 text-[#6B6860]"
+              className="rounded-lg bg-white hairline p-1.5 text-[#6B6860] cursor-pointer"
               aria-label="Keluar"
             >
               <LogOut className="h-4 w-4" strokeWidth={1.75} />
@@ -177,26 +176,24 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto max-w-5xl px-4 py-5 sm:px-8 sm:py-8">{children}</main>
       </div>
 
-      {/* Minimalist 4-Item Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 border-t border-[#E6E3DC] bg-white/95 backdrop-blur-md md:hidden">
-        <div className="grid h-16 grid-cols-4 px-2">
-          {MOBILE_NAV.map((item) => {
-            const Icon = item.icon;
-            const active = pathname === item.href;
-            return (
-              <Link
-                key={item.href}
-                href={item.href}
-                className={`flex flex-col items-center justify-center gap-1 text-[11px] transition ${
-                  active ? "font-semibold text-[#141413]" : "font-medium text-[#8A867E]"
-                }`}
-              >
-                <Icon className="h-5 w-5" strokeWidth={active ? 2 : 1.75} />
-                <span>{item.label}</span>
-              </Link>
-            );
-          })}
-        </div>
+      {/* Minimalist 5-Item Mobile Bottom Navigation */}
+      <nav className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[#E6E3DC] bg-white/95 px-2 py-2 backdrop-blur-md md:hidden">
+        {MOBILE_NAV.map((item) => {
+          const Icon = item.icon;
+          const active = pathname === item.href;
+          return (
+            <Link
+              key={item.href}
+              href={item.href}
+              className={`flex flex-col items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold transition ${
+                active ? "text-[#1B4332]" : "text-[#8A867E]"
+              }`}
+            >
+              <Icon className="h-4 w-4" strokeWidth={active ? 2.25 : 1.75} />
+              <span>{item.label}</span>
+            </Link>
+          );
+        })}
       </nav>
 
       <PwaInstallBanner />

@@ -81,9 +81,9 @@ export async function POST(req: Request) {
       );
     }
 
-    // 1. Coba Groq Whisper jika GROQ_API_KEY aktif
+    // 1. Coba Groq Whisper jika GROQ_API_KEY aktif (kirim ArrayBuffer asli)
     if (isGroqConfigured()) {
-      const groqText = await callGroqWhisper(buffer, file.name || "voice.webm", file.type || "audio/webm");
+      const groqText = await callGroqWhisper(arrayBuffer, file.name || "voice.webm", file.type || "audio/webm");
       if (groqText) {
         return NextResponse.json({
           text: groqText,

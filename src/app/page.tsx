@@ -1,3 +1,4 @@
+import SadewoLogo from "@/components/SadewoLogo";
 import Link from "next/link";
 import PublicAiDemo from "@/components/PublicAiDemo";
 import { UMKM_SHOWCASE_LIST } from "@/lib/umkm-themes";
@@ -10,10 +11,7 @@ export default function LandingPage() {
       <header className="sticky top-0 z-40 border-b border-[#E6E3DC] bg-[#F7F6F2]/92 backdrop-blur-md">
         <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
           <Link href="/" className="flex items-center gap-2.5">
-            <div className="flex h-8 w-8 items-center justify-center rounded-lg bg-[#141413] text-xs font-extrabold text-white">
-              S
-            </div>
-            <span className="text-base font-bold tracking-tight">SADEWO</span>
+            <SadewoLogo size="md" />
           </Link>
 
           <nav className="hidden items-center gap-8 text-xs font-semibold text-[#6B6860] md:flex">

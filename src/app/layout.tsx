@@ -18,10 +18,14 @@ const instrumentSerif = Instrument_Serif({
 });
 
 export const metadata: Metadata = {
-  title: "SADEWO — Asisten Bisnis UMKM Indonesia",
+  title: "SADEWO — Asisten Bisnis AI untuk UMKM Indonesia",
   description:
-    "Kelola stok dari foto nota, buat poster promosi jadi oleh AI, dan hadirkan etalase toko online modern untuk UMKM Indonesia.",
+    "Kelola stok dari foto nota, buat poster promosi jadi oleh AI, kirim promo WhatsApp CRM, dan hadirkan etalase toko online modern untuk UMKM Indonesia.",
   manifest: "/manifest.json",
+  icons: {
+    icon: "/icon.svg",
+    apple: "/icon.svg",
+  },
   appleWebApp: {
     capable: true,
     statusBarStyle: "default",
