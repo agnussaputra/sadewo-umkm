@@ -12,7 +12,6 @@ export interface FullPosterOptions {
   styleKey?: string;
   referenceImageBase64?: string;
   referenceMimeType?: string;
-  // Fallback SVG preview metadata (only used if zero AI image API keys are configured)
   fallbackMeta?: {
     storeName: string;
     productName: string;
@@ -77,26 +76,37 @@ function makeFallbackPosterSvg(opts: FullPosterOptions): string {
     <rect x="108" y="${Math.round(h * 0.68)}" width="380" height="96" rx="24" fill="${accent}"/>
     <text x="148" y="${Math.round(h * 0.68) + 64}" fill="#09090B" font-family="sans-serif" font-size="48" font-weight="900">${escapeXml(meta.priceLabel)}</text>
     <text x="108" y="${h - 135}" fill="#E2E8F0" font-family="sans-serif" font-size="30" font-weight="600">${escapeXml(meta.ctaText.slice(0, 44))}</text>
-    <text x="108" y="${h - 90}" fill="${accent}" font-family="sans-serif" font-size="22" font-weight="600">Pasang GEMINI_API_KEY di Vercel untuk mengaktifkan Nano Banana AI Poster penuh</text>
+    <text x="108" y="${h - 90}" fill="${accent}" font-family="sans-serif" font-size="22" font-weight="600">Preview Cadangan • Cek diagnostik AI di atas</text>
   </svg>`;
 
   return `data:image/svg+xml;base64,${Buffer.from(svg).toString("base64")}`;
+}
+
+function summarizeError(rawText: string): string {
+  try {
+    const parsed = JSON.parse(rawText);
+    const msg = parsed?.error?.message || parsed?.errors?.[0]?.message || parsed?.message;
+    if (msg) return String(msg).slice(0, 140);
+  } catch {
+    // ignore
+  }
+  return rawText.replace(/\s+/g, " ").trim().slice(0, 140);
 }
 
 export async function generateFullPosterAI(
   opts: FullPosterOptions
 ): Promise<GeneratedImageResult> {
   const aspectRatio = opts.aspectRatio || "4:5";
+  const diagnostics: string[] = [];
 
   // 1. PRIMARY ENGINE: Google Gemini Nano Banana Native Image Generation
-  // Directly renders the ENTIRE finished poster (typography, layout, lighting, product photography)
-  // AND supports Image-to-Poster when the UMKM owner uploads a real product photo!
-  const geminiKey = process.env.GEMINI_API_KEY || "";
+  const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
   if (geminiKey) {
     const nanoBananaModels = [
-      { id: "gemini-3.1-flash-image-preview", label: "Google Gemini Nano Banana 2 (3.1 Flash Image)" },
-      { id: "gemini-2.5-flash-image", label: "Google Gemini Nano Banana (2.5 Flash Image)" },
-      { id: "gemini-3-pro-image-preview", label: "Google Gemini Nano Banana Pro (3 Pro Image)" },
+      { id: "gemini-2.5-flash-image", label: "Google Gemini Nano Banana (2.5 Flash Image)", useImageConfig: true },
+      { id: "gemini-3.1-flash-image-preview", label: "Google Gemini Nano Banana 2 (3.1 Flash Image)", useImageConfig: true },
+      { id: "gemini-2.0-flash-exp-image-generation", label: "Google Gemini 2.0 Flash Image", useImageConfig: false },
+      { id: "gemini-3-pro-image-preview", label: "Google Gemini Nano Banana Pro (3 Pro Image)", useImageConfig: true },
     ];
 
     const parts: Array<Record<string, unknown>> = [];
@@ -112,6 +122,13 @@ export async function generateFullPosterAI(
 
     for (const model of nanoBananaModels) {
       try {
+        const generationConfig: Record<string, unknown> = {
+          responseModalities: ["TEXT", "IMAGE"],
+        };
+        if (model.useImageConfig) {
+          generationConfig.imageConfig = { aspectRatio };
+        }
+
         const res = await fetch(
           `https://generativelanguage.googleapis.com/v1beta/models/${model.id}:generateContent?key=${geminiKey}`,
           {
@@ -119,10 +136,7 @@ export async function generateFullPosterAI(
             headers: { "Content-Type": "application/json" },
             body: JSON.stringify({
               contents: [{ role: "user", parts }],
-              generationConfig: {
-                responseModalities: ["IMAGE"],
-                imageConfig: { aspectRatio },
-              },
+              generationConfig,
             }),
           }
         );
@@ -142,11 +156,15 @@ export async function generateFullPosterAI(
               };
             }
           }
+          diagnostics.push(`Gemini ${model.id}: HTTP 200 tanpa data gambar`);
         } else {
           const errTxt = await res.text().catch(() => "");
-          console.warn(`Nano Banana (${model.id}) HTTP ${res.status}:`, errTxt.slice(0, 220));
+          const shortErr = summarizeError(errTxt);
+          diagnostics.push(`Gemini ${model.id} (HTTP ${res.status}): ${shortErr}`);
+          console.warn(`Nano Banana (${model.id}) HTTP ${res.status}:`, shortErr);
         }
       } catch (err) {
+        diagnostics.push(`Gemini ${model.id}: gagal koneksi`);
         console.error(`Nano Banana (${model.id}) error:`, err);
       }
     }
@@ -176,15 +194,20 @@ export async function generateFullPosterAI(
             isCompletePoster: true,
           };
         }
+      } else {
+        const errTxt = await gRes.text().catch(() => "");
+        diagnostics.push(`Imagen 3 (HTTP ${gRes.status}): ${summarizeError(errTxt)}`);
       }
     } catch (err) {
       console.error("Google Imagen 3 fallback error:", err);
     }
+  } else {
+    diagnostics.push("GEMINI_API_KEY belum terdeteksi di Vercel Environment Variables");
   }
 
-  // 2. Cloudflare Workers AI — FLUX.1-schnell (Free 10,000 Neurons/day)
-  const cfAccount = process.env.CLOUDFLARE_ACCOUNT_ID || "";
-  const cfToken = process.env.CLOUDFLARE_API_TOKEN || "";
+  // 2. Cloudflare Workers AI — FLUX.1-schnell (Free 10,000 Neurons/day, tanpa kartu kredit)
+  const cfAccount = (process.env.CLOUDFLARE_ACCOUNT_ID || "").trim();
+  const cfToken = (process.env.CLOUDFLARE_API_TOKEN || "").trim();
   if (cfAccount && cfToken) {
     try {
       const cfRes = await fetch(
@@ -212,14 +235,18 @@ export async function generateFullPosterAI(
             isCompletePoster: true,
           };
         }
+      } else {
+        const errTxt = await cfRes.text().catch(() => "");
+        diagnostics.push(`Cloudflare FLUX (HTTP ${cfRes.status}): ${summarizeError(errTxt)}`);
       }
     } catch (err) {
+      diagnostics.push("Cloudflare FLUX: gagal koneksi");
       console.error("Cloudflare FLUX error:", err);
     }
   }
 
   // 3. Hugging Face Inference Router — FLUX.1-schnell
-  const hfKey = process.env.HF_API_KEY || "";
+  const hfKey = (process.env.HF_API_KEY || "").trim();
   if (hfKey) {
     try {
       const hfRes = await fetch(
@@ -242,14 +269,18 @@ export async function generateFullPosterAI(
           isPhotorealistic: true,
           isCompletePoster: true,
         };
+      } else {
+        const errTxt = await hfRes.text().catch(() => "");
+        diagnostics.push(`HuggingFace FLUX (HTTP ${hfRes.status}): ${summarizeError(errTxt)}`);
       }
     } catch (err) {
+      diagnostics.push("HuggingFace FLUX: gagal koneksi");
       console.error("HuggingFace FLUX error:", err);
     }
   }
 
   // 4. Pollinations API (if API key provided)
-  const polKey = process.env.POLLINATIONS_API_KEY || "";
+  const polKey = (process.env.POLLINATIONS_API_KEY || "").trim();
   if (polKey) {
     try {
       const width = 1024;
@@ -273,18 +304,26 @@ export async function generateFullPosterAI(
     }
   }
 
-  // 5. Fallback preview (guides user to add free GEMINI_API_KEY for true Nano Banana)
+  // 5. Fallback preview dengan pesan diagnostik asli dari server AI!
+  const firstReason = diagnostics[0] || "Belum ada API key pembuat gambar yang aktif.";
+  const isQuotaError = diagnostics.some((d) => d.includes("HTTP 429") || d.toLowerCase().includes("quota"));
+  const actionAdvice = isQuotaError
+    ? "Akun Google AI Studio Free Tier membatasi kuota pembuatan gambar (HTTP 429). Solusi gratis tanpa kartu kredit: pasang CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (Workers AI FLUX.1) di Vercel, atau aktifkan billing di Google AI Studio."
+    : geminiKey
+    ? "Periksa detail error di bawah. Kamu juga bisa pasang CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (gratis 10.000 neuron/hari) sebagai mesin poster AI utama."
+    : "Pasang GEMINI_API_KEY (atau CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN gratis) di Vercel Environment Variables lalu Redeploy.";
+
   return {
     imageDataUrl: makeFallbackPosterSvg(opts),
-    engine: "Mode Preview Cadangan (Pasang GEMINI_API_KEY untuk Nano Banana AI)",
+    engine: isQuotaError
+      ? "Mode Preview Cadangan (Kuota Gambar Gemini Free Tier Penuh)"
+      : "Mode Preview Cadangan",
     isPhotorealistic: false,
     isCompletePoster: false,
-    setupHint:
-      "Pasang GEMINI_API_KEY (gratis dari Google AI Studio: aistudio.google.com/apikey) di Vercel Environment Variables agar AI Nano Banana langsung melukis poster iklan jadi utuh beserta tipografi, foto produk, dan tata letak profesional!",
+    setupHint: `${actionAdvice} | Diagnostik: ${firstReason}`,
   };
 }
 
-// Legacy alias kept for backward compatibility
 export async function generatePosterVisual(
   englishPrompt: string,
   styleKey = "cafe_editorial"
