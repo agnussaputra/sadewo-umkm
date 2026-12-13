@@ -46,6 +46,7 @@ export default function PublicStorefrontPage() {
   const [notFound, setNotFound] = useState(false);
 
   const [search, setSearch] = useState("");
+  const [selectedCategory, setSelectedCategory] = useState("Semua");
   const [cart, setCart] = useState<Record<string, number>>({});
   const [showCheckout, setShowCheckout] = useState(false);
   const [buyerName, setBuyerName] = useState("");
@@ -180,7 +181,10 @@ export default function PublicStorefrontPage() {
   }
 
   const theme = getUmkmTheme(store.category);
+  const categories = ["Semua", ...Array.from(new Set(products.map((p) => p.category).filter(Boolean)))];
   const filteredProducts = products.filter((p) => {
+    const matchCat = selectedCategory === "Semua" || p.category === selectedCategory;
+    if (!matchCat) return false;
     if (!search.trim()) return true;
     return p.name.toLowerCase().includes(search.toLowerCase()) || p.category.toLowerCase().includes(search.toLowerCase());
   });
@@ -208,6 +212,10 @@ export default function PublicStorefrontPage() {
             >
               <Share2 className="h-3.5 w-3.5" /> Bagikan
             </button>
+            <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#1B4332]/90 backdrop-blur-sm px-2.5 py-1 text-[10px] font-bold text-white">
+              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+              Toko Resmi • Buka
+            </div>
             <div className="absolute bottom-4 left-4 right-4 text-white">
               <h1 className="font-editorial text-3xl sm:text-4xl leading-none">{store.name}</h1>
               <p className="mt-1.5 text-xs text-white/85">
@@ -248,6 +256,26 @@ export default function PublicStorefrontPage() {
             )}
           </form>
         </div>
+
+        {/* Swipeable Mobile Category Filter Pills */}
+        {categories.length > 2 && (
+          <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+            {categories.map((cat) => (
+              <button
+                key={cat}
+                type="button"
+                onClick={() => setSelectedCategory(cat)}
+                className={`shrink-0 rounded-full px-3.5 py-1.5 text-xs font-semibold transition cursor-pointer ${
+                  selectedCategory === cat
+                    ? "bg-[#1B4332] text-white shadow-xs"
+                    : "bg-white hairline text-[#5C5B57] hover:text-[#141413]"
+                }`}
+              >
+                {cat}
+              </button>
+            ))}
+          </div>
+        )}
 
         {/* 2-Column / 3-Column Editorial Product Catalog */}
         <div className="grid grid-cols-2 sm:grid-cols-3 gap-3.5">
@@ -346,10 +374,11 @@ export default function PublicStorefrontPage() {
         </div>
       )}
 
-      {/* Minimalist Checkout Modal */}
+      {/* Mobile Bottom-Sheet / Desktop Centered Checkout Modal */}
       {showCheckout && (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/50 p-4 backdrop-blur-xs">
-          <form onSubmit={handleCheckout} className="w-full max-w-sm rounded-2xl bg-white p-5 shadow-2xl space-y-4 hairline">
+        <div className="fixed inset-0 z-50 flex items-end sm:items-center justify-center bg-black/55 sm:p-4 backdrop-blur-xs">
+          <form onSubmit={handleCheckout} className="w-full sm:max-w-sm rounded-t-3xl sm:rounded-2xl bg-white p-5 pb-safe shadow-2xl space-y-4 hairline max-h-[90vh] overflow-y-auto">
+            <div className="mx-auto h-1 w-10 rounded-full bg-[#E6E3DC] sm:hidden" />
             <div className="flex items-center justify-between">
               <h2 className="font-editorial text-2xl text-[#141413]">Selesaikan Pesanan</h2>
               <button type="button" onClick={() => setShowCheckout(false)} className="p-1.5 rounded-lg text-[#6B6860] hover:bg-[#F2F0EA]">
@@ -371,7 +400,7 @@ export default function PublicStorefrontPage() {
                 value={buyerName}
                 onChange={(e) => setBuyerName(e.target.value)}
                 placeholder="Nama lengkap"
-                className="w-full rounded-xl bg-[#FAF9F6] hairline px-3.5 py-2.5 text-xs outline-none focus:border-[#141413]"
+                className="w-full rounded-xl bg-[#FAF9F6] hairline px-3.5 py-3 text-sm outline-none focus:border-[#1B4332]"
               />
             </div>
 
@@ -383,7 +412,7 @@ export default function PublicStorefrontPage() {
                 value={buyerWa}
                 onChange={(e) => setBuyerWa(e.target.value)}
                 placeholder="08xxxxxxxxxx"
-                className="w-full rounded-xl bg-[#FAF9F6] hairline px-3.5 py-2.5 text-xs outline-none focus:border-[#141413]"
+                className="w-full rounded-xl bg-[#FAF9F6] hairline px-3.5 py-3 text-sm outline-none focus:border-[#1B4332]"
               />
             </div>
 

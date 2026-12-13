@@ -3,8 +3,9 @@
 import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
-import { CheckCircle2, Loader2, MessageCircle, Share2, Store, Receipt } from "lucide-react";
+import { CheckCircle2, Loader2, MessageCircle, Share2, Store, Receipt, ShieldCheck } from "lucide-react";
 import { formatRupiah, normalizeWaNumber } from "@/lib/format";
+import SadewoLogo from "@/components/SadewoLogo";
 
 interface OrderDetail {
   invoiceCode: string;
@@ -21,6 +22,7 @@ export default function LacakPesananPage() {
   const invoice = params?.invoice || "";
   const [order, setOrder] = useState<OrderDetail | null>(null);
   const [loading, setLoading] = useState(true);
+  const [copiedLink, setCopiedLink] = useState(false);
 
   useEffect(() => {
     if (!invoice) return;
@@ -34,18 +36,19 @@ export default function LacakPesananPage() {
 
   if (loading) {
     return (
-      <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC]">
-        <Loader2 className="h-7 w-7 animate-spin text-emerald-600" />
+      <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2]">
+        <Loader2 className="h-7 w-7 animate-spin text-[#1B4332]" />
       </div>
     );
   }
 
   if (!order) {
     return (
-      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F8FAFC] p-6 text-center">
-        <Receipt className="h-12 w-12 text-slate-400" />
-        <h1 className="mt-3 text-xl font-extrabold text-slate-900">Struk Pesanan Tidak Ditemukan</h1>
-        <Link href="/" className="mt-4 rounded-xl bg-slate-900 px-5 py-2.5 text-xs font-extrabold text-white">
+      <div className="flex min-h-screen flex-col items-center justify-center bg-[#F7F6F2] p-6 text-center">
+        <Receipt className="h-12 w-12 text-[#8A867E]" />
+        <h1 className="font-editorial mt-3 text-2xl text-[#141413]">Struk Pesanan Tidak Ditemukan</h1>
+        <p className="mt-1 text-xs text-[#6B6860]">Periksa kembali kode struk dari toko penjual.</p>
+        <Link href="/" className="mt-5 rounded-xl bg-[#1B4332] px-5 py-2.5 text-xs font-bold text-white">
           Kembali ke Beranda
         </Link>
       </div>
@@ -58,53 +61,53 @@ export default function LacakPesananPage() {
     : null;
 
   return (
-    <div className="min-h-screen bg-[#F8FAFC] px-4 py-8 text-slate-900">
-      <div className="mx-auto max-w-md space-y-5 rounded-3xl border border-slate-200 bg-white p-6 shadow-sm">
+    <div className="min-h-screen bg-[#F7F6F2] px-4 py-6 sm:py-10 text-[#141413]">
+      <div className="mx-auto max-w-md space-y-5 rounded-3xl bg-white hairline p-6 shadow-xs">
         <div className="text-center">
-          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-full bg-emerald-50 text-emerald-600">
+          <div className="mx-auto flex h-14 w-14 items-center justify-center rounded-2xl bg-[#E9F5EE] text-[#1B4332]">
             <CheckCircle2 className="h-8 w-8" />
           </div>
-          <p className="mt-3 text-xs font-extrabold uppercase tracking-wider text-emerald-700">
-            Pesanan Tercatat Real-Time
+          <p className="mt-3 text-[11px] font-bold uppercase tracking-wider text-[#1B4332]">
+            Struk Digital Resmi • Real-Time
           </p>
-          <h1 className="mt-1 text-2xl font-black text-slate-900">{order.invoiceCode}</h1>
-          <p className="mt-1 text-xs text-slate-500">
-            {order.store.name} • Pembeli: <strong className="text-slate-800">{order.customerName}</strong>
+          <h1 className="font-editorial mt-1 text-3xl text-[#141413] tracking-tight">{order.invoiceCode}</h1>
+          <p className="mt-1 text-xs text-[#6B6860]">
+            {order.store.name} • Pembeli: <strong className="text-[#141413]">{order.customerName}</strong>
           </p>
         </div>
 
         {/* Status Live */}
-        <div className="grid grid-cols-3 gap-2 rounded-2xl bg-slate-50 p-3 text-center text-[11px] font-bold">
-          <div className="rounded-xl bg-emerald-600 py-2 text-white">1. Diterima</div>
-          <div className="rounded-xl bg-emerald-100 py-2 text-emerald-800">2. Diproses</div>
-          <div className="rounded-xl bg-white py-2 text-slate-400">3. Selesai</div>
+        <div className="grid grid-cols-3 gap-2 rounded-2xl bg-[#F7F6F2] p-2.5 text-center text-[11px] font-semibold">
+          <div className="rounded-xl bg-[#1B4332] py-2 text-white">1. Diterima</div>
+          <div className="rounded-xl bg-[#E9F5EE] py-2 text-[#1B4332]">2. Diproses</div>
+          <div className="rounded-xl bg-white py-2 text-[#8A867E] hairline">3. Selesai</div>
         </div>
 
         {/* Rincian Item */}
-        <div className="space-y-2 border-y border-slate-100 py-4 text-xs">
+        <div className="space-y-2.5 border-y border-dashed border-[#D6D3CB] py-4 text-xs">
           {order.items.map((it, idx) => (
-            <div key={idx} className="flex items-center justify-between">
-              <span>
-                {it.name} <span className="text-slate-400">x{it.qty}</span>
+            <div key={idx} className="flex items-center justify-between gap-2">
+              <span className="text-[#141413]">
+                {it.name} <span className="text-[#8A867E] tabular-nums">×{it.qty}</span>
               </span>
-              <span className="font-bold">{formatRupiah(it.subtotal)}</span>
+              <span className="font-bold tabular-nums">{formatRupiah(it.subtotal)}</span>
             </div>
           ))}
-          <div className="flex items-center justify-between border-t border-slate-100 pt-3 text-sm font-black">
+          <div className="flex items-center justify-between border-t border-[#ECE9E2] pt-3 text-sm font-extrabold">
             <span>Total ({order.paymentMethod.toUpperCase()})</span>
-            <span className="text-emerald-700">{formatRupiah(order.totalAmount)}</span>
+            <span className="text-[#1B4332] tabular-nums">{formatRupiah(order.totalAmount)}</span>
           </div>
         </div>
 
-        <div className="space-y-2">
+        <div className="space-y-2.5">
           {waHref && (
             <a
               href={waHref}
               target="_blank"
               rel="noreferrer"
-              className="inline-flex w-full items-center justify-center gap-2 rounded-2xl bg-emerald-600 py-3 text-xs font-extrabold text-white hover:bg-emerald-700"
+              className="inline-flex w-full items-center justify-center gap-2 rounded-xl bg-[#1B4332] hover:bg-[#143326] py-3.5 text-xs font-bold text-white shadow-xs transition"
             >
-              <MessageCircle className="h-4 w-4" /> Konfirmasi ke WhatsApp Toko
+              <MessageCircle className="h-4 w-4 text-[#E9C46A]" /> Konfirmasi ke WhatsApp Toko
             </a>
           )}
           <div className="grid grid-cols-2 gap-2">
@@ -115,19 +118,29 @@ export default function LacakPesananPage() {
                   navigator.share({ title: `Struk ${order.invoiceCode}`, url: window.location.href }).catch(() => {});
                 } else {
                   navigator.clipboard.writeText(window.location.href);
+                  setCopiedLink(true);
+                  setTimeout(() => setCopiedLink(false), 1800);
                 }
               }}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl border border-slate-200 py-2.5 text-xs font-bold text-slate-700 hover:bg-slate-50"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#FAF9F6] hairline py-2.5 text-xs font-semibold text-[#141413] hover:bg-[#F2F0EA] transition cursor-pointer"
             >
-              <Share2 className="h-3.5 w-3.5" /> Bagikan Struk
+              <Share2 className="h-3.5 w-3.5" /> {copiedLink ? "Tersalin" : "Bagikan Struk"}
             </button>
             <Link
               href={`/toko/${order.store.slug}`}
-              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-slate-900 py-2.5 text-xs font-bold text-white"
+              className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#141413] py-2.5 text-xs font-semibold text-white hover:bg-[#2A2A28] transition"
             >
               <Store className="h-3.5 w-3.5" /> Belanja Lagi
             </Link>
           </div>
+        </div>
+
+        <div className="flex items-center justify-between border-t border-[#ECE9E2] pt-4">
+          <div className="flex items-center gap-1.5 text-[10px] font-medium text-[#6B6860]">
+            <ShieldCheck className="h-3.5 w-3.5 text-[#1B4332]" />
+            <span>Tercatat otomatis oleh</span>
+          </div>
+          <SadewoLogo size="sm" />
         </div>
       </div>
     </div>

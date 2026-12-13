@@ -10,8 +10,14 @@ import {
   Mic,
   MessageCircle,
   Check,
+  X as XIcon,
   ShieldCheck,
   Sparkles,
+  Smartphone,
+  Clock,
+  TrendingUp,
+  ChevronDown,
+  Lock,
 } from "lucide-react";
 
 const PRICING_TIERS = [
@@ -79,102 +85,217 @@ const PRICING_TIERS = [
   },
 ];
 
+const BEFORE_AFTER = [
+  {
+    old: "Nota belanja grosir menumpuk & sering hilang, lupa harga modal.",
+    now: "Foto nota 3 detik, semua barang & harga modal langsung masuk stok.",
+  },
+  {
+    old: "Bingung bikin poster promosi, desain sering berantakan atau typo.",
+    now: "Upload foto asli produk, AI rapikan studio + tipografi HD 0% typo.",
+  },
+  {
+    old: "Pelanggan beli sekali lalu lupa, tidak pernah di-follow up.",
+    now: "WhatsApp CRM 1-klik sapa otomatis + pengingat promo pelanggan setia.",
+  },
+  {
+    old: "Stok barang laris mendadak kosong saat jam ramai.",
+    now: "Prediksi stok 7 hari otomatis memberi peringatan sebelum habis.",
+  },
+];
+
+const STEPS = [
+  {
+    num: "01",
+    title: "Buka Akun 30 Detik dari HP",
+    desc: "Cukup nama usaha, kategori UMKM, dan nomor WhatsApp. Langsung dapat 10 kuota AI gratis.",
+  },
+  {
+    num: "02",
+    title: "Foto Nota atau Tambah Produk",
+    desc: "Arahkan kamera HP ke nota kulakan—AI membaca nama barang, jumlah, dan modal otomatis.",
+  },
+  {
+    num: "03",
+    title: "Bagikan Etalase & Promo WA",
+    desc: "Sebarkan link toko online ke WhatsApp & IG. Pesanan masuk langsung tercatat + struk digital.",
+  },
+];
+
+const USE_CASE_SCENARIOS = [
+  {
+    type: "Warung Sembako & Kelontong",
+    impact: "Hemat ±1,5 jam/hari rekap belanja",
+    story: "Nota belanja agen langsung difoto lewat HP, stok beras/minyak otomatis bertambah dan langsung muncul pengingat saat sisa menipis.",
+  },
+  {
+    type: "Kedai Kopi & Minuman",
+    impact: "Poster promo jadi dalam 15 detik",
+    story: "Cukup foto gelas minuman dari HP, SADEWO bantu poles tampilan promo bersih tanpa typo lengkap dengan harga dan nomor WA.",
+  },
+  {
+    type: "Kuliner Rumahan & Katering",
+    impact: "Order rapi tanpa chat berantakan",
+    story: "Pembeli tinggal pilih menu di link Etalase, pilih QRIS/Transfer, lalu langsung dapat struk digital yang terhubung ke WhatsApp toko.",
+  },
+];
+
+const FAQS = [
+  {
+    q: "Apakah harus punya laptop atau komputer untuk memakai SADEWO?",
+    a: "Tidak perlu sama sekali. SADEWO dirancang khusus untuk HP Android maupun iPhone—bisa langsung dipasang ke layar utama (PWA) seperti aplikasi biasa.",
+  },
+  {
+    q: "Kalau kuota AI gratis 10/bulan habis, apakah data toko saya hilang?",
+    a: "Tidak. Semua data stok, catatan transaksi, pelanggan, dan link Etalase Online tetap aktif dan tersimpan aman. Kamu bisa lanjut top-up mulai Rp 25.000 kapan saja tanpa kontrak.",
+  },
+  {
+    q: "Bagaimana keamanan data penjualan dan daftar pelanggan saya?",
+    a: "Setiap akun toko terisolasi penuh di database cloud terenkripsi. Hanya pemilik akun yang dapat melihat omzet, modal, dan daftar nomor WhatsApp pelanggannya.",
+  },
+  {
+    q: "Apakah pembayarannya harus pakai kartu kredit?",
+    a: "Tidak perlu kartu kredit. Pembelian kuota atau langganan Pro UMKM mendukung QRIS dan Transfer Bank lokal yang biasa dipakai sehari-hari.",
+  },
+];
+
 export default function LandingPage() {
   return (
-    <div className="min-h-screen bg-[#F7F6F2] text-[#141413]">
+    <div className="min-h-screen bg-[#F7F6F2] text-[#141413] pb-20 md:pb-0">
       {/* Architectural Sticky Header */}
-      <header className="sticky top-0 z-40 border-b border-[#E6E3DC] bg-[#F7F6F2]/92 backdrop-blur-md">
-        <div className="mx-auto flex h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
-          <Link href="/" className="flex items-center gap-2.5">
-            <SadewoLogo size="md" />
+      <header className="sticky top-0 z-40 border-b border-[#E6E3DC] bg-[#F7F6F2]/94 backdrop-blur-md">
+        <div className="mx-auto flex h-15 sm:h-16 max-w-6xl items-center justify-between px-4 sm:px-6">
+          <Link href="/" className="flex items-center gap-2">
+            <SadewoLogo size="sm" />
           </Link>
 
           <nav className="hidden items-center gap-7 text-xs font-semibold text-[#5C5B57] md:flex">
+            <a href="#cara-kerja" className="hover:text-[#141413] transition-colors">Cara Kerja</a>
             <a href="#fitur" className="hover:text-[#141413] transition-colors">Fitur Utama</a>
-            <a href="#jenis-usaha" className="hover:text-[#141413] transition-colors">Jenis Usaha</a>
             <a href="#harga" className="hover:text-[#141413] transition-colors">Harga Paket</a>
-            <a href="#coba-ai" className="hover:text-[#141413] transition-colors">Coba AI</a>
+            <a href="#faq" className="hover:text-[#141413] transition-colors">FAQ</a>
           </nav>
 
-          <div className="flex items-center gap-2">
+          <div className="flex items-center gap-1.5 sm:gap-2">
             <Link
               href="/login"
-              className="rounded-xl px-3.5 py-2 text-xs font-semibold text-[#5C5B57] hover:text-[#141413] transition-colors"
+              className="rounded-xl px-3 py-2 text-xs font-semibold text-[#5C5B57] hover:text-[#141413] transition-colors"
             >
               Masuk
             </Link>
             <Link
               href="/register"
-              className="rounded-xl bg-[#1B4332] hover:bg-[#143326] px-4 py-2 text-xs font-semibold text-white shadow-xs transition-colors"
+              className="rounded-xl bg-[#1B4332] hover:bg-[#143326] px-3.5 sm:px-4 py-2 text-xs font-bold text-white shadow-xs transition-colors"
             >
-              Daftar Gratis
+              Coba Gratis
             </Link>
           </div>
         </div>
       </header>
 
-      {/* Editorial Hero */}
-      <section className="mx-auto max-w-6xl px-4 pt-10 pb-14 sm:px-6 sm:pt-16">
-        <div className="grid items-center gap-10 lg:grid-cols-12">
+      {/* Mobile-First Commercial Hero */}
+      <section className="mx-auto max-w-6xl px-4 pt-8 pb-12 sm:px-6 sm:pt-14">
+        <div className="grid items-center gap-8 lg:grid-cols-12">
           <div className="lg:col-span-6 space-y-5">
-            <div className="inline-flex items-center gap-2 rounded-full bg-[#E9F5EE] border border-[#B7E4C7] px-3.5 py-1 text-[11px] font-semibold text-[#1B4332]">
-              <Sparkles className="h-3.5 w-3.5" />
-              Platform Asisten Bisnis AI #1 untuk UMKM Indonesia
+            <div className="inline-flex items-center gap-2 rounded-full bg-[#E9F5EE] border border-[#B7E4C7] px-3 py-1 text-[11px] font-bold text-[#1B4332]">
+              <Smartphone className="h-3.5 w-3.5" />
+              100% Ringan di HP • Khusus UMKM Indonesia
             </div>
 
-            <h1 className="font-editorial text-4xl sm:text-6xl leading-[1.06] tracking-tight text-[#141413]">
-              Foto nota jadi stok, bicara catat omzet, dan jualan otomatis di WhatsApp.
+            <h1 className="font-editorial text-[34px] sm:text-5xl lg:text-[54px] leading-[1.06] tracking-tight text-[#141413]">
+              Kelola stok, poster iklan, &amp; pelanggan WhatsApp cukup dari satu HP.
             </h1>
 
-            <p className="text-sm sm:text-[15px] leading-relaxed text-[#5C5B57] max-w-lg">
-              Satu aplikasi ringan di HP untuk pemilik warung, kedai kopi, kuliner, hingga butik. Tanpa ribet Excel—stok selalu rapi, poster iklan 0% typo, dan pelanggan terus kembali lewat WhatsApp CRM.
+            <p className="text-[14px] sm:text-[15px] leading-relaxed text-[#5C5B57] max-w-lg">
+              Dibuat untuk pemilik warung, kedai kopi, kuliner, hingga butik. Foto nota belanja langsung jadi stok, bicara catat omzet, dan jualan otomatis lewat Etalase Online &amp; WhatsApp CRM.
             </p>
 
-            <div className="flex flex-wrap gap-3 pt-1">
+            {/* Primary CTA Stack — Full width on mobile for thumb ergonomics */}
+            <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
               <Link
                 href="/register"
-                className="inline-flex items-center gap-2 rounded-xl bg-[#1B4332] hover:bg-[#143326] px-6 py-3.5 text-xs font-bold text-white shadow-sm transition"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#1B4332] hover:bg-[#143326] px-6 py-3.5 text-xs sm:text-[13px] font-bold text-white shadow-sm transition active:scale-[0.99]"
               >
                 Buka Akun Gratis (10 Kuota AI)
-                <ArrowRight className="h-3.5 w-3.5" />
+                <ArrowRight className="h-4 w-4" />
               </Link>
-              <Link
-                href="/toko/kedai-kopi-sadewo"
-                className="inline-flex items-center gap-2 rounded-xl bg-white border border-[#E6E3DC] hover:border-[#141413] px-5 py-3.5 text-xs font-semibold text-[#141413] transition"
+              <a
+                href="#coba-ai"
+                className="inline-flex items-center justify-center gap-2 rounded-xl bg-white hairline hover:border-[#141413] px-5 py-3.5 text-xs sm:text-[13px] font-semibold text-[#141413] transition"
               >
-                Lihat Contoh Etalase
-              </Link>
+                <Sparkles className="h-3.5 w-3.5 text-[#1B4332]" />
+                Coba Demo AI Langsung
+              </a>
             </div>
 
-            <div className="flex flex-wrap items-center gap-x-5 gap-y-2 pt-2 text-[11px] font-medium text-[#5C5B57]">
+            {/* Trust Micro-Badges */}
+            <div className="flex flex-wrap items-center gap-x-4 gap-y-2 pt-1 text-[11px] font-medium text-[#5C5B57]">
               <span className="inline-flex items-center gap-1.5">
-                <ShieldCheck className="h-3.5 w-3.5 text-[#1B4332]" /> Gratis tanpa kartu kredit
+                <ShieldCheck className="h-3.5 w-3.5 text-[#1B4332]" /> Tanpa kartu kredit
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[#1B4332]" /> Siap pakai di HP &amp; Laptop
+                <Clock className="h-3.5 w-3.5 text-[#1B4332]" /> Aktif dalam 30 detik
               </span>
               <span className="inline-flex items-center gap-1.5">
-                <Check className="h-3.5 w-3.5 text-[#1B4332]" /> Pembayaran QRIS &amp; Transfer
+                <Lock className="h-3.5 w-3.5 text-[#1B4332]" /> Data toko tersimpan aman
               </span>
             </div>
           </div>
 
+          {/* Mobile App Command Preview Card — Shows exact value on HP */}
           <div className="lg:col-span-6">
-            <div className="overflow-hidden rounded-3xl border border-[#E6E3DC] bg-white p-2.5 shadow-sm">
-              <div className="relative aspect-[16/11] overflow-hidden rounded-2xl bg-[#141413]">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img
-                  src="https://images.unsplash.com/photo-1495474472287-4d71bcdd2085?auto=format&fit=crop&w=1400&q=85"
-                  alt="Operasional UMKM modern dengan SADEWO"
-                  className="h-full w-full object-cover"
-                />
-                <div className="absolute inset-0 bg-gradient-to-t from-black/70 via-transparent to-transparent" />
-                <div className="absolute bottom-4 left-4 right-4 flex items-end justify-between gap-3">
-                  <div className="bg-white/95 backdrop-blur-sm rounded-xl px-3.5 py-2.5 shadow-md">
-                    <p className="text-[10px] font-bold uppercase tracking-wider text-[#1B4332]">Otomatisasi Harian</p>
-                    <p className="text-xs font-bold text-[#141413] mt-0.5">
-                      Scan Nota → Stok &amp; Etalase Sinkron dalam 5 Detik
-                    </p>
+            <div className="mx-auto max-w-md lg:max-w-none rounded-3xl bg-[#1B4332] p-5 sm:p-6 text-white shadow-xl border border-[#2D6A4F]/50 space-y-4">
+              <div className="flex items-center justify-between">
+                <div className="flex items-center gap-2">
+                  <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
+                  <span className="text-[11px] font-semibold text-white/80">Simulasi Tampilan HP Pemilik Toko</span>
+                </div>
+                <span className="rounded-full bg-white/12 px-2.5 py-0.5 text-[10px] font-bold text-[#E9C46A]">
+                  Real-Time Cloud
+                </span>
+              </div>
+
+              <div className="rounded-2xl bg-white/10 border border-white/12 p-4">
+                <p className="text-[11px] text-white/75">Penjualan Hari Ini</p>
+                <div className="mt-1 flex items-baseline justify-between gap-2">
+                  <p className="text-2xl sm:text-3xl font-extrabold tabular-nums">Rp 1.845.000</p>
+                  <span className="inline-flex items-center gap-1 rounded-full bg-emerald-400/20 px-2 py-0.5 text-[10px] font-bold text-emerald-200">
+                    <TrendingUp className="h-3 w-3" /> +24%
+                  </span>
+                </div>
+                <div className="mt-3 grid grid-cols-3 gap-2 text-center">
+                  <div className="rounded-xl bg-black/20 p-2">
+                    <p className="text-[10px] text-white/65">Order WA</p>
+                    <p className="text-xs font-bold tabular-nums mt-0.5">18 struk</p>
+                  </div>
+                  <div className="rounded-xl bg-black/20 p-2">
+                    <p className="text-[10px] text-white/65">Nota Scan</p>
+                    <p className="text-xs font-bold tabular-nums mt-0.5">4 nota</p>
+                  </div>
+                  <div className="rounded-xl bg-black/20 p-2">
+                    <p className="text-[10px] text-white/65">Stok Aman</p>
+                    <p className="text-xs font-bold text-[#E9C46A] tabular-nums mt-0.5">96%</p>
+                  </div>
+                </div>
+              </div>
+
+              <div className="grid grid-cols-2 gap-2.5 text-[11px]">
+                <div className="rounded-xl bg-white text-[#141413] p-3 flex items-center gap-2.5">
+                  <div className="h-8 w-8 rounded-lg bg-[#E9F5EE] text-[#1B4332] flex items-center justify-center shrink-0">
+                    <ScanLine className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold leading-tight">Scan Nota AI</p>
+                    <p className="text-[10px] text-[#6B6860] truncate">Foto nota → stok rapi</p>
+                  </div>
+                </div>
+                <div className="rounded-xl bg-white text-[#141413] p-3 flex items-center gap-2.5">
+                  <div className="h-8 w-8 rounded-lg bg-[#FEF3C7] text-[#B45309] flex items-center justify-center shrink-0">
+                    <Mic className="h-4 w-4" />
+                  </div>
+                  <div className="min-w-0">
+                    <p className="font-bold leading-tight">Perintah Suara</p>
+                    <p className="text-[10px] text-[#6B6860] truncate">Ucapkan → langsung tercatat</p>
                   </div>
                 </div>
               </div>
@@ -183,154 +304,215 @@ export default function LandingPage() {
         </div>
       </section>
 
-      {/* 5 Core Capabilities — Clean Editorial Bento */}
-      <section id="fitur" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-6">
-        <div className="max-w-xl">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1B4332]">
-            5 Mesin Utama dalam 1 Aplikasi
-          </p>
-          <h2 className="font-editorial text-3xl sm:text-4xl text-[#141413] mt-1">
-            Semua yang dibutuhkan UMKM untuk naik kelas
-          </h2>
-        </div>
-
-        <div className="grid gap-4 md:grid-cols-6">
-          <div className="md:col-span-2 rounded-2xl bg-white border border-[#E6E3DC] p-6 space-y-3 hover:border-[#1B4332]/40 transition-colors">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#1B4332] text-white">
-              <ScanLine className="h-5 w-5" strokeWidth={1.75} />
-            </div>
-            <h3 className="text-base font-bold text-[#141413]">Scan Nota Belanja AI</h3>
-            <p className="text-xs leading-relaxed text-[#5C5B57]">
-              Foto nota kulakan tulisan tangan maupun struk kasir. Barang, jumlah, dan harga modal langsung terbaca dan memperbarui stok tokomu otomatis.
-            </p>
+      {/* Before vs After Comparison — High Conviction for UMKM */}
+      <section className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="rounded-3xl bg-white hairline p-5 sm:p-8 space-y-6">
+          <div className="max-w-xl">
+            <p className="text-[11px] font-bold uppercase tracking-wider text-[#1B4332]">Kenapa UMKM Pindah ke SADEWO</p>
+            <h2 className="font-editorial mt-1 text-2xl sm:text-4xl text-[#141413]">
+              Berhenti pusing urus catatan manual setiap malam.
+            </h2>
           </div>
 
-          <div className="md:col-span-2 rounded-2xl bg-white border border-[#E6E3DC] p-6 space-y-3 hover:border-[#1B4332]/40 transition-colors">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E9F5EE] text-[#1B4332]">
-              <ImageIcon className="h-5 w-5" strokeWidth={1.75} />
-            </div>
-            <h3 className="text-base font-bold text-[#141413]">Studio Poster 0% Typo</h3>
-            <p className="text-xs leading-relaxed text-[#5C5B57]">
-              Sulap foto produk dari HP menjadi poster iklan kelas agensi dengan tipografi HD anti-typo—siap unggah ke Instagram, TikTok, dan Status WA.
-            </p>
-          </div>
-
-          <div className="md:col-span-2 rounded-2xl bg-white border border-[#E6E3DC] p-6 space-y-3 hover:border-[#1B4332]/40 transition-colors">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E9F5EE] text-[#1B4332]">
-              <Mic className="h-5 w-5" strokeWidth={1.75} />
-            </div>
-            <h3 className="text-base font-bold text-[#141413]">Perintah Suara (Voice Agent)</h3>
-            <p className="text-xs leading-relaxed text-[#5C5B57]">
-              Tangan sedang sibuk melayani pembeli? Cukup ucapkan “Catat penjualan kopi 2” atau “Tambah stok gula 10”, AI langsung mengeksekusi ke sistem.
-            </p>
-          </div>
-
-          <div className="md:col-span-3 rounded-2xl bg-white border border-[#E6E3DC] p-6 space-y-3 hover:border-[#1B4332]/40 transition-colors">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E9F5EE] text-[#1B4332]">
-              <MessageCircle className="h-5 w-5" strokeWidth={1.75} />
-            </div>
-            <h3 className="text-base font-bold text-[#141413]">WhatsApp CRM &amp; Bot 24 Jam</h3>
-            <p className="text-xs leading-relaxed text-[#5C5B57]">
-              Kirim promo 1-klik ke pelanggan lama langsung di WhatsApp, pakai AI Penyelamat Chat untuk membantu closing, dan hubungkan Fonnte / Cloud API agar bot balas chat otomatis berbasis stok asli 24 jam.
-            </p>
-          </div>
-
-          <div className="md:col-span-3 rounded-2xl bg-white border border-[#E6E3DC] p-6 space-y-3 hover:border-[#1B4332]/40 transition-colors">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#E9F5EE] text-[#1B4332]">
-              <Store className="h-5 w-5" strokeWidth={1.75} />
-            </div>
-            <h3 className="text-base font-bold text-[#141413]">Etalase Online &amp; Struk Digital</h3>
-            <p className="text-xs leading-relaxed text-[#5C5B57]">
-              Setiap toko otomatis mendapat link katalog online sendiri dengan AI Personal Shopper. Pembeli pesan sendiri, terima struk digital, dan stok langsung terpotong otomatis.
-            </p>
+          <div className="grid gap-3 md:grid-cols-2">
+            {BEFORE_AFTER.map((row, idx) => (
+              <div key={idx} className="rounded-2xl bg-[#FAF9F6] hairline p-4 space-y-2.5">
+                <div className="flex items-start gap-2 text-xs text-[#6B6860]">
+                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-red-100 text-red-600">
+                    <XIcon className="h-2.5 w-2.5" />
+                  </span>
+                  <span className="line-through decoration-red-300">{row.old}</span>
+                </div>
+                <div className="flex items-start gap-2 text-xs font-semibold text-[#141413]">
+                  <span className="mt-0.5 flex h-4 w-4 shrink-0 items-center justify-center rounded-full bg-[#1B4332] text-white">
+                    <Check className="h-2.5 w-2.5" />
+                  </span>
+                  <span>{row.now}</span>
+                </div>
+              </div>
+            ))}
           </div>
         </div>
       </section>
 
-      {/* Adaptive UMKM Showcase */}
-      <section id="jenis-usaha" className="mx-auto max-w-6xl px-4 py-12 sm:px-6 space-y-6">
-        <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-2">
-          <div>
-            <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1B4332]">
-              Adaptif Semua Sektor
-            </p>
-            <h2 className="font-editorial text-3xl sm:text-4xl text-[#141413] mt-1">
-              Menyesuaikan setiap jenis usaha
-            </h2>
-          </div>
-          <p className="text-xs text-[#5C5B57] max-w-sm">
-            Tampilan etalase, prediksi stok, dan gaya promosi otomatis menyesuaikan bidang bisnis yang kamu pilih.
-          </p>
+      {/* 3 Steps How It Works */}
+      <section id="cara-kerja" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="mb-6">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#1B4332]">Semudah Main WhatsApp</p>
+          <h2 className="font-editorial mt-1 text-2xl sm:text-4xl text-[#141413]">
+            Mulai berjualan lebih rapi dalam 3 langkah.
+          </h2>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
-          {UMKM_SHOWCASE_LIST.map((item) => (
-            <div key={item.key} className="overflow-hidden rounded-2xl bg-white border border-[#E6E3DC] hover:border-[#1B4332]/40 transition-colors">
-              <div className="aspect-[16/10] bg-[#EAE7DF] overflow-hidden">
-                {/* eslint-disable-next-line @next/next/no-img-element */}
-                <img src={item.heroImage} alt={item.label} className="h-full w-full object-cover" />
-              </div>
-              <div className="p-4">
-                <h3 className="text-sm font-bold text-[#141413]">{item.label}</h3>
-                <p className="mt-1 text-xs leading-relaxed text-[#5C5B57]">{item.tagline}</p>
-              </div>
+        <div className="grid gap-4 md:grid-cols-3">
+          {STEPS.map((st) => (
+            <div key={st.num} className="rounded-2xl bg-white hairline p-5 space-y-2.5">
+              <span className="inline-flex h-8 w-8 items-center justify-center rounded-xl bg-[#E9F5EE] text-xs font-extrabold text-[#1B4332] tabular-nums">
+                {st.num}
+              </span>
+              <h3 className="text-sm font-bold text-[#141413]">{st.title}</h3>
+              <p className="text-xs leading-relaxed text-[#5C5B57]">{st.desc}</p>
             </div>
           ))}
         </div>
       </section>
 
-      {/* Commercial Pricing Section */}
-      <section id="harga" className="mx-auto max-w-6xl px-4 py-14 sm:px-6 space-y-8">
-        <div className="text-center max-w-xl mx-auto">
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#1B4332]">
-            Harga Transparan &amp; Ramah UMKM
-          </p>
-          <h2 className="font-editorial text-3xl sm:text-5xl text-[#141413] mt-1">
-            Mulai gratis, upgrade saat omzet naik
+      {/* 5 Core Commercial Pillars */}
+      <section id="fitur" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="mb-6 max-w-xl">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#1B4332]">5 Mesin Pertumbuhan Toko</p>
+          <h2 className="font-editorial mt-1 text-2xl sm:text-4xl text-[#141413]">
+            Semua alat yang dibutuhkan toko modern dalam satu aplikasi.
           </h2>
-          <p className="text-xs sm:text-sm text-[#5C5B57] mt-2">
-            Semua paket sudah termasuk Etalase Toko Online, Scan Nota, dan WhatsApp CRM. Bayar mudah via QRIS, GoPay, OVO, DANA, atau Transfer Bank.
+        </div>
+
+        <div className="grid gap-3.5 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="rounded-2xl bg-white hairline p-5 space-y-2.5">
+            <div className="h-10 w-10 rounded-xl bg-[#E9F5EE] text-[#1B4332] flex items-center justify-center">
+              <ScanLine className="h-5 w-5" />
+            </div>
+            <h3 className="text-sm font-bold text-[#141413]">Scan Nota Belanja Otomatis</h3>
+            <p className="text-xs leading-relaxed text-[#5C5B57]">
+              Foto nota kulakan dari HP—AI langsung membaca daftar barang, jumlah, dan harga modal ke stok toko plus prediksi 7 hari ke depan.
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-white hairline p-5 space-y-2.5">
+            <div className="h-10 w-10 rounded-xl bg-[#FEF3C7] text-[#B45309] flex items-center justify-center">
+              <ImageIcon className="h-5 w-5" />
+            </div>
+            <h3 className="text-sm font-bold text-[#141413]">Studio Poster AI 0% Typo</h3>
+            <p className="text-xs leading-relaxed text-[#5C5B57]">
+              Upload foto produk asli dari HP untuk dipoles FLUX.2 AI, lalu tipografi harga &amp; nomor WA dirender tajam bebas salah eja.
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-white hairline p-5 space-y-2.5">
+            <div className="h-10 w-10 rounded-xl bg-[#E9F5EE] text-[#1B4332] flex items-center justify-center">
+              <MessageCircle className="h-5 w-5" />
+            </div>
+            <h3 className="text-sm font-bold text-[#141413]">WhatsApp CRM &amp; Broadcast</h3>
+            <p className="text-xs leading-relaxed text-[#5C5B57]">
+              Simpan otomatis pelanggan, buat draf promo AI sesuai target, dan kirim lewat Direct 1-Klik, Fonnte, atau Meta Cloud API.
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-white hairline p-5 space-y-2.5">
+            <div className="h-10 w-10 rounded-xl bg-[#F2F0EA] text-[#141413] flex items-center justify-center">
+              <Mic className="h-5 w-5" />
+            </div>
+            <h3 className="text-sm font-bold text-[#141413]">Voice Action Agent</h3>
+            <p className="text-xs leading-relaxed text-[#5C5B57]">
+              Tangan sedang sibuk melayani pembeli? Cukup tekan tombol mic dan ucapkan penjualan atau restok—SADEWO langsung mencatat ke database.
+            </p>
+          </div>
+
+          <div className="rounded-2xl bg-white hairline p-5 space-y-2.5 sm:col-span-2">
+            <div className="h-10 w-10 rounded-xl bg-[#1B4332] text-[#E9C46A] flex items-center justify-center">
+              <Store className="h-5 w-5" />
+            </div>
+            <h3 className="text-sm font-bold text-[#141413]">Etalase Online Publik + AI Personal Shopper + Struk Digital</h3>
+            <p className="text-xs leading-relaxed text-[#5C5B57]">
+              Setiap toko langsung punya link etalase siap dibagikan ke bio Instagram &amp; Status WA. Pembeli bisa tanya rekomendasi produk ke AI, checkout cepat (QRIS/Transfer/Tunai), dan menerima struk digital real-time.
+            </p>
+          </div>
+        </div>
+      </section>
+
+      {/* UMKM Scenarios (Honest, Realistic Use Cases) */}
+      <section id="jenis-usaha" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="mb-6">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#1B4332]">Cocok untuk Berbagai Jenis Usaha</p>
+          <h2 className="font-editorial mt-1 text-2xl sm:text-4xl text-[#141413]">
+            Dirancang mengikuti ritme kerja UMKM sehari-hari.
+          </h2>
+        </div>
+
+        {/* Horizontal swipeable showcase on mobile */}
+        <div className="flex gap-3 overflow-x-auto no-scrollbar pb-2 sm:grid sm:grid-cols-3 lg:grid-cols-5">
+          {UMKM_SHOWCASE_LIST.map((item) => (
+            <div key={item.key} className="w-56 sm:w-auto shrink-0 overflow-hidden rounded-2xl bg-white hairline">
+              <div className="relative aspect-[4/3] bg-[#EAE7DF]">
+                {/* eslint-disable-next-line @next/next/no-img-element */}
+                <img src={item.heroImage} alt={item.label} className="h-full w-full object-cover" />
+                <div className="absolute inset-0 bg-gradient-to-t from-black/65 via-transparent to-transparent" />
+                <p className="absolute bottom-2.5 left-3 right-3 text-xs font-bold text-white">{item.label}</p>
+              </div>
+              <div className="p-3">
+                <p className="text-[11px] text-[#5C5B57] line-clamp-2">{item.tagline}</p>
+              </div>
+            </div>
+          ))}
+        </div>
+
+        <div className="mt-4 grid gap-3.5 md:grid-cols-3">
+          {USE_CASE_SCENARIOS.map((sc) => (
+            <div key={sc.type} className="rounded-2xl bg-white hairline p-4 space-y-2">
+              <div className="flex items-center justify-between gap-2">
+                <span className="text-xs font-bold text-[#141413]">{sc.type}</span>
+              </div>
+              <span className="inline-block rounded-full bg-[#E9F5EE] px-2.5 py-0.5 text-[10px] font-bold text-[#1B4332]">
+                {sc.impact}
+              </span>
+              <p className="text-xs leading-relaxed text-[#5C5B57]">{sc.story}</p>
+            </div>
+          ))}
+        </div>
+      </section>
+
+      {/* Interactive Live AI Demo */}
+      <section id="coba-ai" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <PublicAiDemo />
+      </section>
+
+      {/* Commercial Pricing Section — Horizontal Snap Swipe on Mobile */}
+      <section id="harga" className="mx-auto max-w-6xl px-4 py-10 sm:px-6">
+        <div className="mb-6 max-w-xl">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#1B4332]">Harga Transparan untuk UMKM</p>
+          <h2 className="font-editorial mt-1 text-2xl sm:text-4xl text-[#141413]">
+            Mulai gratis hari ini, upgrade hanya saat usaha makin ramai.
+          </h2>
+          <p className="mt-1.5 text-xs text-[#6B6860] sm:hidden">
+            Geser ke samping untuk melihat semua paket →
           </p>
         </div>
 
-        <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
+        <div className="flex gap-3.5 overflow-x-auto snap-x snap-mandatory no-scrollbar pb-2 md:grid md:grid-cols-2 lg:grid-cols-4 md:overflow-visible">
           {PRICING_TIERS.map((tier) => (
             <div
               key={tier.name}
-              className={`rounded-2xl p-5 flex flex-col justify-between ${
+              className={`w-[82vw] max-w-[310px] md:w-auto md:max-w-none shrink-0 snap-center rounded-2xl p-5 flex flex-col justify-between transition ${
                 tier.highlight
-                  ? "bg-[#1B4332] text-white shadow-lg ring-1 ring-[#1B4332]"
-                  : "bg-white text-[#141413] border border-[#E6E3DC]"
+                  ? "bg-[#1B4332] text-white shadow-lg ring-2 ring-[#E9C46A]/60"
+                  : "bg-white hairline text-[#141413]"
               }`}
             >
               <div>
                 <div className="flex items-center justify-between gap-2">
                   <h3 className="text-sm font-bold">{tier.name}</h3>
                   {tier.badge && (
-                    <span className="text-[10px] font-bold uppercase px-2 py-0.5 rounded-full bg-[#E9C46A] text-[#141413]">
+                    <span className="rounded-full bg-[#E9C46A] px-2.5 py-0.5 text-[10px] font-extrabold text-[#141413]">
                       {tier.badge}
                     </span>
                   )}
                 </div>
                 <div className="mt-3 flex items-baseline gap-1">
                   <span className="text-2xl font-extrabold tabular-nums">{tier.price}</span>
-                  <span className={`text-[11px] ${tier.highlight ? "text-white/75" : "text-[#5C5B57]"}`}>
+                  <span className={`text-[11px] ${tier.highlight ? "text-white/75" : "text-[#6B6860]"}`}>
                     {tier.period}
                   </span>
                 </div>
-                <p className={`mt-1.5 text-xs leading-relaxed ${tier.highlight ? "text-white/80" : "text-[#5C5B57]"}`}>
+                <p className={`mt-2 text-xs leading-relaxed ${tier.highlight ? "text-white/80" : "text-[#5C5B57]"}`}>
                   {tier.desc}
                 </p>
 
-                <ul className="mt-4 space-y-2 text-xs">
-                  {tier.features.map((f) => (
-                    <li key={f} className="flex items-start gap-2">
+                <ul className="mt-4 space-y-2 border-t border-current/10 pt-4 text-xs">
+                  {tier.features.map((feat) => (
+                    <li key={feat} className="flex items-start gap-2">
                       <Check
-                        className={`w-3.5 h-3.5 shrink-0 mt-0.5 ${
-                          tier.highlight ? "text-[#E9C46A]" : "text-[#1B4332]"
-                        }`}
+                        className={`mt-0.5 h-3.5 w-3.5 shrink-0 ${tier.highlight ? "text-[#E9C46A]" : "text-[#1B4332]"}`}
                       />
-                      <span className={tier.highlight ? "text-white/90" : "text-[#3F3E3B]"}>{f}</span>
+                      <span className={tier.highlight ? "text-white/90" : "text-[#3F3D38]"}>{feat}</span>
                     </li>
                   ))}
                 </ul>
@@ -338,10 +520,10 @@ export default function LandingPage() {
 
               <Link
                 href={tier.href}
-                className={`mt-6 block text-center py-2.5 px-4 rounded-xl text-xs font-bold transition ${
+                className={`mt-6 block rounded-xl py-3 text-center text-xs font-bold transition ${
                   tier.highlight
-                    ? "bg-[#E9C46A] hover:bg-[#DFB553] text-[#141413]"
-                    : "bg-[#141413] hover:bg-[#2B2B29] text-white"
+                    ? "bg-[#E9C46A] text-[#141413] hover:bg-[#e2b955]"
+                    : "bg-[#141413] text-white hover:bg-[#2A2A28]"
                 }`}
               >
                 {tier.cta}
@@ -351,40 +533,80 @@ export default function LandingPage() {
         </div>
       </section>
 
-      <PublicAiDemo />
+      {/* FAQ Accordion Khusus Pelaku UMKM */}
+      <section id="faq" className="mx-auto max-w-3xl px-4 py-10 sm:px-6">
+        <div className="mb-6 text-center">
+          <p className="text-[11px] font-bold uppercase tracking-wider text-[#1B4332]">Pertanyaan Umum</p>
+          <h2 className="font-editorial mt-1 text-2xl sm:text-4xl text-[#141413]">
+            Masih ragu? Ini jawaban yang sering ditanyakan pemilik toko.
+          </h2>
+        </div>
 
-      {/* Final Conversion Banner */}
-      <section className="mx-auto max-w-6xl px-4 py-12 sm:px-6">
-        <div className="rounded-3xl bg-[#1B4332] text-white p-8 sm:p-12 flex flex-col md:flex-row md:items-center justify-between gap-6">
-          <div className="max-w-xl space-y-2">
-            <h2 className="font-editorial text-3xl sm:text-4xl leading-tight">
-              Siap ubah HP kamu jadi asisten bisnis 24 jam?
-            </h2>
-            <p className="text-xs sm:text-sm text-white/80">
-              Daftar dalam 1 menit, langsung dapat 10 kuota AI gratis dan link Etalase Online yang siap dibagikan ke pelangganmu.
-            </p>
-          </div>
-          <div className="flex flex-wrap gap-3 shrink-0">
+        <div className="space-y-2.5">
+          {FAQS.map((item) => (
+            <details
+              key={item.q}
+              className="group rounded-2xl bg-white hairline px-4 py-3.5 open:border-[#1B4332]/40 transition"
+            >
+              <summary className="flex cursor-pointer list-none items-center justify-between gap-3 text-xs sm:text-sm font-bold text-[#141413]">
+                <span>{item.q}</span>
+                <ChevronDown className="h-4 w-4 shrink-0 text-[#6B6860] transition-transform group-open:rotate-180" />
+              </summary>
+              <p className="mt-2.5 text-xs leading-relaxed text-[#5C5B57] border-t border-[#F0EDE6] pt-2.5">
+                {item.a}
+              </p>
+            </details>
+          ))}
+        </div>
+      </section>
+
+      {/* Closing CTA Banner */}
+      <section className="mx-auto max-w-6xl px-4 py-8 sm:px-6">
+        <div className="rounded-3xl bg-[#1B4332] px-6 py-10 text-center text-white space-y-4">
+          <h2 className="font-editorial text-3xl sm:text-4xl max-w-xl mx-auto leading-tight">
+            Siap bikin toko kamu lebih rapi dan omzet lebih terkontrol hari ini?
+          </h2>
+          <p className="text-xs sm:text-sm text-white/80 max-w-md mx-auto">
+            Daftar gratis dalam 30 detik langsung dari HP. Dapatkan 10 kuota AI untuk langsung coba Scan Nota &amp; Poster Iklan.
+          </p>
+          <div className="pt-1">
             <Link
               href="/register"
-              className="inline-flex items-center gap-2 rounded-xl bg-[#E9C46A] hover:bg-[#DFB553] px-6 py-3.5 text-xs font-bold text-[#141413] transition"
+              className="inline-flex items-center gap-2 rounded-xl bg-[#E9C46A] hover:bg-[#e0b852] px-7 py-3.5 text-xs sm:text-sm font-extrabold text-[#141413] shadow-sm transition"
             >
-              Daftar UMKM Gratis
-              <ArrowRight className="h-3.5 w-3.5" />
+              Mulai Gratis Sekarang <ArrowRight className="h-4 w-4" />
             </Link>
           </div>
         </div>
       </section>
 
-      <footer className="border-t border-[#E6E3DC] bg-white py-8 px-4 text-center text-xs text-[#5C5B57]">
-        <div className="flex justify-center mb-3">
-          <SadewoLogo size="sm" />
+      {/* Clean Footer */}
+      <footer className="border-t border-[#E6E3DC] bg-white/70 py-8">
+        <div className="mx-auto flex max-w-6xl flex-col sm:flex-row items-center justify-between gap-4 px-4 sm:px-6 text-xs text-[#6B6860]">
+          <SadewoLogo size="sm" subtitle="Asisten Bisnis AI UMKM Indonesia" />
+          <p className="text-center sm:text-right text-[11px]">
+            © {new Date().getFullYear()} SADEWO • Platform Digitalisasi UMKM Indonesia
+          </p>
         </div>
-        <p className="font-semibold text-[#141413]">SADEWO — Asisten Bisnis AI untuk UMKM Indonesia</p>
-        <p className="mt-1 text-[11px] text-[#8E8B82]">
-          © 2026 SADEWO Teknologi UMKM · Dikembangkan bersama Prodi Sistem Informasi Universitas Pamulang
-        </p>
       </footer>
+
+      {/* Sticky Mobile Bottom Conversion Bar */}
+      <div className="fixed bottom-0 left-0 right-0 z-40 border-t border-[#E6E3DC] bg-white/95 px-4 pt-2.5 pb-safe backdrop-blur-md shadow-[0_-4px_20px_rgba(20,20,19,0.06)] md:hidden">
+        <div className="flex items-center gap-2.5">
+          <a
+            href="#harga"
+            className="rounded-xl bg-[#F7F6F2] hairline px-3.5 py-2.5 text-xs font-bold text-[#141413]"
+          >
+            Harga
+          </a>
+          <Link
+            href="/register"
+            className="flex-1 inline-flex items-center justify-center gap-1.5 rounded-xl bg-[#1B4332] py-2.5 text-xs font-bold text-white shadow-xs active:scale-[0.99]"
+          >
+            Mulai Gratis (10 Kuota AI) <ArrowRight className="h-3.5 w-3.5" />
+          </Link>
+        </div>
+      </div>
     </div>
   );
 }

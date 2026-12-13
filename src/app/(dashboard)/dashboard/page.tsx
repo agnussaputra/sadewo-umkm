@@ -281,16 +281,19 @@ export default function DashboardPage() {
         </div>
       )}
 
-      {/* Financial Performance Card with Smooth Sparkline */}
-      <div className="rounded-2xl bg-white hairline p-5 space-y-4">
+      {/* Premium Mobile-First Financial Command Card */}
+      <div className="rounded-2xl bg-[#1B4332] text-white p-5 space-y-4 shadow-sm">
         <div className="flex items-start justify-between gap-2">
           <div>
-            <p className="text-xs font-medium text-[#6B6860]">Penjualan hari ini</p>
-            <p className="mt-1 text-2xl sm:text-3xl font-extrabold tracking-tight text-[#141413] tabular-nums">
+            <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/75">
+              <span className="h-1.5 w-1.5 rounded-full bg-[#E9C46A] animate-pulse" />
+              <span>Penjualan Hari Ini</span>
+            </div>
+            <p className="mt-1.5 text-3xl sm:text-4xl font-extrabold tracking-tight text-white tabular-nums">
               {formatRupiah(data?.kpi?.revenueToday || 0)}
             </p>
           </div>
-          <span className="inline-flex items-center gap-1 rounded-md bg-[#F2F6F3] px-2.5 py-1 text-[11px] font-semibold text-[#1B4332] tabular-nums">
+          <span className="inline-flex items-center gap-1 rounded-full bg-white/12 border border-white/15 px-2.5 py-1 text-[11px] font-semibold text-[#E9C46A] tabular-nums shrink-0">
             <TrendingUp className="h-3 w-3" /> 30h: {formatRupiah(data?.kpi?.revenue30d || 0)}
           </span>
         </div>
@@ -300,8 +303,8 @@ export default function DashboardPage() {
           <svg viewBox="0 0 600 100" className="h-full w-full overflow-visible" preserveAspectRatio="none">
             <defs>
               <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#1B4332" stopOpacity="0.14" />
-                <stop offset="100%" stopColor="#1B4332" stopOpacity="0" />
+                <stop offset="0%" stopColor="#E9C46A" stopOpacity="0.28" />
+                <stop offset="100%" stopColor="#E9C46A" stopOpacity="0" />
               </linearGradient>
             </defs>
             <path
@@ -311,29 +314,29 @@ export default function DashboardPage() {
             <path
               d="M0 78 C 80 62, 140 72, 220 46 C 300 22, 360 52, 450 28 C 520 12, 560 16, 600 8"
               fill="none"
-              stroke="#1B4332"
+              stroke="#E9C46A"
               strokeWidth="2.2"
               strokeLinecap="round"
             />
           </svg>
         </div>
 
-        <div className="grid grid-cols-3 gap-3 border-t border-[#ECE9E2] pt-3.5">
-          <div>
-            <p className="text-[11px] text-[#6B6860]">Untung 30 hari</p>
-            <p className="mt-0.5 text-sm font-bold text-[#141413] tabular-nums">
+        <div className="grid grid-cols-3 gap-2.5 border-t border-white/12 pt-3.5">
+          <div className="rounded-xl bg-white/8 px-2.5 py-2">
+            <p className="text-[10px] text-white/70">Untung 30h</p>
+            <p className="mt-0.5 text-xs sm:text-sm font-bold text-white tabular-nums truncate">
               {formatRupiah(data?.kpi?.profit30d || 0)}
             </p>
           </div>
-          <div>
-            <p className="text-[11px] text-[#6B6860]">Transaksi 30 hari</p>
-            <p className="mt-0.5 text-sm font-bold text-[#141413] tabular-nums">
+          <div className="rounded-xl bg-white/8 px-2.5 py-2">
+            <p className="text-[10px] text-white/70">Transaksi</p>
+            <p className="mt-0.5 text-xs sm:text-sm font-bold text-white tabular-nums">
               {data?.kpi?.txCount30d || 0} order
             </p>
           </div>
-          <div>
-            <p className="text-[11px] text-[#6B6860]">Perlu restok</p>
-            <p className={`mt-0.5 text-sm font-bold tabular-nums ${lowStocks.length > 0 ? "text-[#B45309]" : "text-[#1B4332]"}`}>
+          <div className="rounded-xl bg-white/8 px-2.5 py-2">
+            <p className="text-[10px] text-white/70">Perlu Restok</p>
+            <p className={`mt-0.5 text-xs sm:text-sm font-bold tabular-nums ${lowStocks.length > 0 ? "text-[#E9C46A]" : "text-emerald-300"}`}>
               {lowStocks.length} barang
             </p>
           </div>

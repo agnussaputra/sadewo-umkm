@@ -176,8 +176,8 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         <main className="mx-auto max-w-5xl px-4 py-5 sm:px-8 sm:py-8">{children}</main>
       </div>
 
-      {/* Minimalist 5-Item Mobile Bottom Navigation */}
-      <nav className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[#E6E3DC] bg-white/95 px-2 py-2 backdrop-blur-md md:hidden">
+      {/* Native-Feel 5-Item Mobile Bottom Navigation with Safe-Area & Active Pill */}
+      <nav className="fixed bottom-0 left-0 right-0 z-30 flex items-center justify-around border-t border-[#E6E3DC] bg-white/96 px-1.5 pt-1.5 pb-safe shadow-[0_-4px_20px_rgba(20,20,19,0.04)] backdrop-blur-md md:hidden">
         {MOBILE_NAV.map((item) => {
           const Icon = item.icon;
           const active = pathname === item.href;
@@ -185,12 +185,14 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
             <Link
               key={item.href}
               href={item.href}
-              className={`flex flex-col items-center gap-1 px-2 py-1 rounded-lg text-[10px] font-semibold transition ${
-                active ? "text-[#1B4332]" : "text-[#8A867E]"
+              className={`flex min-w-[60px] flex-col items-center justify-center gap-0.5 rounded-xl px-2.5 py-1.5 text-[10px] font-semibold transition active:scale-95 ${
+                active
+                  ? "bg-[#E9F5EE] text-[#1B4332]"
+                  : "text-[#7A7770] hover:text-[#141413]"
               }`}
             >
-              <Icon className="h-4 w-4" strokeWidth={active ? 2.25 : 1.75} />
-              <span>{item.label}</span>
+              <Icon className="h-[18px] w-[18px]" strokeWidth={active ? 2.25 : 1.75} />
+              <span className="leading-tight">{item.label}</span>
             </Link>
           );
         })}

@@ -123,12 +123,13 @@ export default function SadewoCopilot() {
         <button
           onClick={() => setOpen(true)}
           aria-label="Buka Perintah Suara dan AI SADEWO"
-          className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-40 flex items-center gap-2.5 bg-[#1B4332] hover:bg-[#143326] text-white pl-3.5 pr-4 py-3 rounded-full shadow-lg border border-[#2D6A4F]/40 transition-all cursor-pointer"
+          className="fixed bottom-[82px] md:bottom-6 right-3.5 md:right-6 z-40 flex h-12 w-12 sm:h-auto sm:w-auto items-center justify-center gap-2.5 bg-[#1B4332] hover:bg-[#143326] text-white sm:pl-3 sm:pr-4 sm:py-2.5 rounded-full shadow-lg border border-[#2D6A4F]/50 transition-all active:scale-95 cursor-pointer"
         >
-          <span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center">
-            <Mic className="w-3.5 h-3.5 text-[#D8F3DC]" />
+          <span className="relative w-7 h-7 rounded-full bg-white/15 flex items-center justify-center">
+            <Mic className="w-4 h-4 text-[#E9C46A]" />
+            <span className="absolute -top-0.5 -right-0.5 h-2 w-2 rounded-full bg-emerald-400 ring-2 ring-[#1B4332]" />
           </span>
-          <span className="text-sm font-semibold tracking-tight">Perintah AI</span>
+          <span className="hidden sm:inline text-xs font-bold tracking-tight">Perintah AI</span>
         </button>
       )}
 
