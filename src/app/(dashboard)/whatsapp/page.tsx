@@ -364,28 +364,32 @@ export default function WhatsAppPage() {
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Header Editorial */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00B14F]">
-            Pilar 03 • WhatsApp CRM Terhubung Langsung
-          </p>
-          <h1 className="font-serif text-3xl sm:text-4xl text-[#111827] mt-1 tracking-tight">
-            WhatsApp CRM &amp; Broadcast
-          </h1>
-          <p className="text-sm text-[#4B5563] mt-1 max-w-2xl">
-            Hubungkan langsung ke WhatsApp asli untuk kirim promo pelanggan 1-klik, otomatis tangkap kontak pembeli, dan balas chat 24 jam pakai stok asli.
-          </p>
-        </div>
+      {/* Living Emerald Super-App Header */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#00863B] via-[#00B14F] to-[#00C853] p-5 sm:p-6 text-white shadow-lg shadow-[#00B14F]/15 animate-fade-up">
+        <div className="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full bg-[#B8F135]/25 blur-2xl animate-float" />
+        <div className="relative z-10 flex flex-col sm:flex-row sm:items-center justify-between gap-4">
+          <div>
+            <div className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-2.5 py-1 text-[11px] font-bold text-white/95">
+              <span className={`h-2 w-2 rounded-full animate-pulse ${waStatus?.connected ? "bg-[#B8F135]" : "bg-[#FEF08A]"}`} />
+              {waStatus?.connected ? "Bot WA 24 Jam Aktif" : "WhatsApp CRM 1-Klik"} • {customers.length} Pelanggan
+            </div>
+            <h1 className="text-xl sm:text-2xl font-extrabold text-white mt-2 tracking-tight">
+              WhatsApp CRM &amp; Broadcast
+            </h1>
+            <p className="text-xs sm:text-sm text-white/85 mt-1 max-w-xl">
+              Kirim promo pelanggan dalam 1 klik, simpan kontak pembeli otomatis, dan aktifkan balasan chat AI 24 jam sesuai stok asli.
+            </p>
+          </div>
 
-        <button
-          onClick={handleTestSendSelf}
-          disabled={testSending}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-white border border-[#E5E7EB] hover:border-[#00B14F] text-xs font-semibold text-[#111827] transition-colors cursor-pointer shrink-0"
-        >
-          {testSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <PhoneCall className="w-3.5 h-3.5 text-[#00B14F]" />}
-          Tes Kirim ke WA Toko
-        </button>
+          <button
+            onClick={handleTestSendSelf}
+            disabled={testSending}
+            className="shimmer-btn inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-white text-xs font-extrabold text-[#00883D] shadow-md active:scale-95 transition cursor-pointer shrink-0"
+          >
+            {testSending ? <Loader2 className="w-3.5 h-3.5 animate-spin" /> : <PhoneCall className="w-3.5 h-3.5" />}
+            Tes Kirim ke WA Toko
+          </button>
+        </div>
       </div>
 
       {/* Status Koneksi WhatsApp Real + Panduan Hubungkan Otomatis */}

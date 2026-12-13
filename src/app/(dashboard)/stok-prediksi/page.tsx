@@ -442,18 +442,48 @@ export default function StokPrediksiPage() {
   }
 
   return (
-    <div className="space-y-5 w-full max-w-full overflow-x-hidden">
-      <QuickReceiptScanner onSaved={() => loadData()} />
-      <div>
-        <span className="inline-flex items-center gap-1.5 rounded-full bg-emerald-50 px-3 py-1 text-xs font-bold text-emerald-700">
-          <Sparkles className="h-3.5 w-3.5" /> Pilar 02 • Stok Vision AI, Suara & Penjaga Margin
-        </span>
-        <h1 className="mt-2 text-2xl font-extrabold tracking-tight text-slate-900">
-          Stok Cerdas, Scan Nota AI & Prediksi 7 Hari
-        </h1>
-        <p className="mt-1 text-xs text-slate-500 sm:text-sm">
-          Jepret nota kulakan, ucapkan laporan penjualan lewat suara, dan lindungi keuntungan dari promo bocor halus dengan Multi-AI.
-        </p>
+    <div className="space-y-4 w-full max-w-full overflow-x-hidden animate-fade-up">
+      {/* Living Emerald Super-App Header */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#00863B] via-[#00B14F] to-[#00C853] p-5 text-white shadow-lg shadow-[#00B14F]/15">
+        <div className="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full bg-[#B8F135]/25 blur-2xl animate-float" />
+        <div className="relative z-10 flex items-start justify-between gap-3">
+          <div>
+            <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-2.5 py-1 text-[11px] font-bold text-white/95">
+              <span className="h-2 w-2 rounded-full bg-[#B8F135] animate-pulse" />
+              Stok Cerdas &amp; Catat AI
+            </span>
+            <h1 className="mt-2 text-xl sm:text-2xl font-extrabold tracking-tight text-white leading-tight">
+              Scan Nota, Stok &amp; Catat Laku
+            </h1>
+            <p className="mt-1 text-xs text-white/85 max-w-xl">
+              Foto nota belanja, ucapkan penjualan lewat suara, atau ubah stok 1-tap langsung dari HP.
+            </p>
+          </div>
+          <div className="hidden sm:flex shrink-0 flex-col items-end gap-1.5">
+            <span className="rounded-full bg-white/18 px-3 py-1 text-xs font-extrabold tabular-nums">
+              {products.length} Produk Aktif
+            </span>
+          </div>
+        </div>
+        {/* 1-Tap Quick-Jump Pills so UMKM never gets lost scrolling */}
+        <div className="relative z-10 mt-4 flex items-center gap-2 overflow-x-auto no-scrollbar pb-0.5">
+          <a href="#sec-scan" className="shrink-0 rounded-full bg-white px-3.5 py-1.5 text-[11px] font-extrabold text-[#00883D] shadow-xs active:scale-95 transition">
+            Scan Nota AI
+          </a>
+          <a href="#sec-margin" className="shrink-0 rounded-full bg-white/18 hover:bg-white/25 border border-white/25 px-3.5 py-1.5 text-[11px] font-bold text-white active:scale-95 transition">
+            Cek Margin
+          </a>
+          <a href="#sec-voice" className="shrink-0 rounded-full bg-white/18 hover:bg-white/25 border border-white/25 px-3.5 py-1.5 text-[11px] font-bold text-white active:scale-95 transition">
+            Catat Suara AI
+          </a>
+          <a href="#sec-stok" className="shrink-0 rounded-full bg-[#B8F135] px-3.5 py-1.5 text-[11px] font-extrabold text-[#052E16] active:scale-95 transition">
+            Daftar Stok ({products.length})
+          </a>
+        </div>
+      </div>
+
+      <div id="sec-scan" className="scroll-mt-20">
+        <QuickReceiptScanner onSaved={() => loadData()} />
       </div>
 
       {msg && <div className="rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-700">{msg}</div>}
@@ -515,7 +545,7 @@ export default function StokPrediksiPage() {
         </div>
 
         {/* AI Penjaga Margin & Anti-Bocor Halus */}
-        <form onSubmit={handleMarginGuard} className="rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
+        <form id="sec-margin" onSubmit={handleMarginGuard} className="scroll-mt-20 rounded-3xl border border-slate-200 bg-white p-5 shadow-xs">
           <span className="inline-flex items-center gap-1.5 rounded-full bg-amber-50 px-3 py-1 text-[11px] font-extrabold text-amber-800">
             <ShieldAlert className="h-3.5 w-3.5" /> AI PENJAGA MARGIN • ANTI BOCOR HALUS
           </span>
@@ -589,7 +619,7 @@ export default function StokPrediksiPage() {
       </div>
 
       {/* BARIS 2: 2 KOTAK AI-FIRST DENGAN VOICE MIC */}
-      <div className="grid gap-4 lg:grid-cols-2">
+      <div id="sec-voice" className="scroll-mt-20 grid gap-4 lg:grid-cols-2">
         <div className="rounded-3xl border border-emerald-200 bg-emerald-50/60 p-5">
           <div className="flex items-center justify-between gap-2">
             <span className="flex items-center gap-2 text-xs font-extrabold uppercase tracking-wider text-emerald-800">
@@ -649,7 +679,7 @@ export default function StokPrediksiPage() {
         </div>
       </div>
 
-      {/* Kelola Daftar Produk & Stok — Ramah HP (Edit, -1/+1, Kosongkan, Hapus) */}
+      {/* <span id="sec-stok" className="scroll-mt-24">Kelola Daftar Produk</span> & Stok — Ramah HP (Edit, -1/+1, Kosongkan, Hapus) */}
       <div className="rounded-3xl border border-[#E5E7EB] bg-white p-4 sm:p-5 shadow-xs space-y-4">
         <div className="flex flex-col sm:flex-row sm:items-center justify-between gap-3">
           <div>

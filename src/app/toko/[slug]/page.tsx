@@ -233,8 +233,8 @@ export default function PublicStorefrontPage() {
                 <Share2 className="h-3.5 w-3.5" />
               </button>
             </div>
-            <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#00B14F]/90 backdrop-blur-sm px-2.5 py-1 text-[10px] font-bold text-white">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
+            <div className="absolute top-3.5 left-3.5 inline-flex items-center gap-1.5 rounded-full bg-[#00B14F]/95 backdrop-blur-sm px-3 py-1 text-[10.5px] font-extrabold text-white shadow-md">
+              <span className="h-2 w-2 rounded-full bg-[#B8F135] animate-pulse" />
               Toko Resmi • Buka
             </div>
             <div className="absolute bottom-4 left-4 right-4 text-white">

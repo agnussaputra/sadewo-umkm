@@ -83,12 +83,19 @@ export default function PengaturanPage() {
 
   return (
     <div className="max-w-2xl space-y-5 w-full overflow-x-hidden">
-      <div>
-        <p className="text-xs font-bold uppercase tracking-wider text-[#00B14F]">Pengaturan Usaha UMKM</p>
-        <h1 className="font-editorial mt-1 text-3xl text-[#111827]">Profil Toko &amp; Bot WhatsApp Sendiri</h1>
-        <p className="text-xs text-[#4B5563] sm:text-sm mt-1">
-          Atur identitas usaha dan hubungkan nomor WhatsApp tokomu sendiri agar bot AI membalas pembeli 24 jam pakai stok asli.
-        </p>
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#00863B] via-[#00B14F] to-[#00C853] p-5 text-white shadow-lg shadow-[#00B14F]/15 animate-fade-up">
+        <div className="pointer-events-none absolute -top-10 -right-10 h-32 w-32 rounded-full bg-[#B8F135]/25 blur-2xl animate-float" />
+        <div className="relative z-10">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-2.5 py-1 text-[11px] font-bold text-white/95">
+            Pengaturan Toko &amp; Nomor WA Sendiri
+          </span>
+          <h1 className="mt-2 text-xl sm:text-2xl font-extrabold text-white tracking-tight">
+            Profil Toko &amp; Bot WhatsApp
+          </h1>
+          <p className="text-xs sm:text-sm text-white/85 mt-1">
+            Atur identitas usaha dan hubungkan nomor WhatsApp tokomu sendiri agar bot AI membalas pembeli 24 jam pakai stok asli.
+          </p>
+        </div>
       </div>
 
       {msg && (

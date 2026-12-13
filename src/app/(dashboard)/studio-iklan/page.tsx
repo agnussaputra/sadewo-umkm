@@ -537,24 +537,26 @@ export default function StudioIklanPage() {
 
   return (
     <div className="space-y-6 pb-8">
-      {/* Header Banner */}
-      <div className="flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-white text-[#111827] rounded-2xl p-6 hairline">
-        <div>
-          <div className="inline-flex items-center gap-2 px-3 py-1 rounded-full bg-[#ECFDF3] text-[#00B14F] text-xs font-semibold mb-2">
-            <Sparkles className="w-3.5 h-3.5" />
-            Nano Banana Full-Poster AI Studio
+      {/* Living Emerald Super-App Header Banner */}
+      <div className="relative overflow-hidden flex flex-col md:flex-row md:items-center md:justify-between gap-4 bg-gradient-to-br from-[#00863B] via-[#00B14F] to-[#00C853] text-white rounded-3xl p-5 sm:p-6 shadow-lg shadow-[#00B14F]/15 animate-fade-up">
+        <div className="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full bg-[#B8F135]/25 blur-2xl animate-float" />
+        <div className="relative z-10">
+          <div className="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-black/20 text-white text-[11px] font-bold mb-2">
+            <Sparkles className="w-3.5 h-3.5 text-[#FEF08A]" />
+            Studio Poster AI • 0% Typo
           </div>
-          <h1 className="text-2xl font-bold tracking-tight">Studio Poster AI Langsung Jadi</h1>
-          <p className="text-sm text-[#6B7280] mt-1 max-w-2xl">
-            Bukan tempel teks di template kaku. AI langsung melukis seluruh poster iklan secara utuh
-            (foto produk, pencahayaan, tipografi Indonesia, harga, dan layout) — bisa juga pakai foto produk aslimu!
+          <h1 className="text-xl sm:text-2xl font-extrabold tracking-tight text-white">
+            Buat Poster Iklan Siap Upload
+          </h1>
+          <p className="text-xs sm:text-sm text-white/85 mt-1 max-w-xl">
+            Pilih produk atau unggah foto aslimu—AI langsung merancang poster promosi menarik untuk Status WA, Instagram, dan TikTok.
           </p>
         </div>
         <button
           type="button"
           onClick={handleAutopilot7Days}
           disabled={autopilotLoading}
-          className="inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-xl bg-emerald-500 hover:bg-emerald-400 text-slate-950 font-semibold text-sm transition shrink-0 disabled:opacity-60"
+          className="shimmer-btn relative z-10 inline-flex items-center justify-center gap-2 px-4 py-2.5 rounded-full bg-[#B8F135] hover:bg-[#a6e026] text-[#052E16] font-extrabold text-xs sm:text-sm shadow-md active:scale-95 transition shrink-0 disabled:opacity-60 cursor-pointer"
         >
           {autopilotLoading ? <Loader2 className="w-4 h-4 animate-spin" /> : <CalendarDays className="w-4 h-4" />}
           Autopilot Jadwal 7 Hari

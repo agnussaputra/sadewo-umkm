@@ -210,16 +210,17 @@ export default function LanggananPage() {
   return (
     <div className="space-y-6 pb-8">
       {/* Header Editorial */}
-      <div className="flex flex-col sm:flex-row sm:items-end justify-between gap-4">
-        <div>
-          <p className="text-[11px] font-semibold uppercase tracking-[0.14em] text-[#00B14F]">
-            Langganan &amp; Kuota AI
-          </p>
-          <h1 className="font-serif text-3xl sm:text-4xl text-[#111827] mt-1 tracking-tight">
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#00863B] via-[#00B14F] to-[#00C853] p-5 sm:p-6 text-white shadow-lg shadow-[#00B14F]/15 flex flex-col sm:flex-row sm:items-center justify-between gap-4 animate-fade-up">
+        <div className="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full bg-[#FEF08A]/25 blur-2xl animate-float" />
+        <div className="relative z-10">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-2.5 py-1 text-[11px] font-bold text-[#FEF08A]">
+            ⭐ Paket &amp; Top-Up Kuota AI
+          </span>
+          <h1 className="text-xl sm:text-2xl font-extrabold text-white mt-2 tracking-tight">
             Pilih Paket untuk Bisnis Kamu
           </h1>
-          <p className="text-sm text-[#4B5563] mt-1 max-w-2xl">
-            Mulai gratis dengan 10 kuota AI tiap bulan. Upgrade kapan saja lewat QRIS, E-Wallet, atau Transfer Bank untuk membuka potensi penuh SADEWO.
+          <p className="text-xs sm:text-sm text-white/85 mt-1 max-w-xl">
+            Mulai gratis dengan 10 kuota AI tiap bulan. Upgrade kapan saja lewat QRIS, E-Wallet, atau Transfer Bank.
           </p>
         </div>
 

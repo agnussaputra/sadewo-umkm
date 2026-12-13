@@ -129,13 +129,17 @@ export default function AiCenterPage() {
 
   return (
     <div className="space-y-5">
-      {/* Header + Status Mesin AI Live */}
-      <div className="flex flex-col justify-between gap-3 sm:flex-row sm:items-center">
-        <div>
-          <p className="text-xs font-bold uppercase tracking-wider text-emerald-700">Pusat Kecerdasan Buatan</p>
-          <h1 className="mt-1 text-2xl font-extrabold">SADEWO AI Command Center</h1>
-          <p className="text-xs text-slate-900/70 sm:text-sm">
-            Konsultan bisnis AI 24 jam, audit kesehatan toko, dan perancang paket promo bundling otomatis.
+      {/* Living Emerald Super-App Header */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#00863B] via-[#00B14F] to-[#00C853] p-5 sm:p-6 text-white shadow-lg shadow-[#00B14F]/15 flex flex-col justify-between gap-3 sm:flex-row sm:items-center animate-fade-up">
+        <div className="pointer-events-none absolute -top-10 -right-10 h-36 w-36 rounded-full bg-[#B8F135]/25 blur-2xl animate-float" />
+        <div className="relative z-10">
+          <span className="inline-flex items-center gap-1.5 rounded-full bg-black/20 px-2.5 py-1 text-[11px] font-bold text-[#B8F135]">
+            <span className="h-2 w-2 rounded-full bg-[#B8F135] animate-pulse" />
+            Asisten Bisnis AI 24 Jam
+          </span>
+          <h1 className="mt-2 text-xl sm:text-2xl font-extrabold text-white">Konsultan &amp; Strategi AI</h1>
+          <p className="text-xs text-white/85 sm:text-sm mt-1">
+            Audit kesehatan toko, ide paket bundling laris, dan tanya jawab bisnis langsung pakai data tokomu.
           </p>
         </div>
 

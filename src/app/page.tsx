@@ -216,7 +216,7 @@ export default function LandingPage() {
             <div className="flex flex-col sm:flex-row gap-2.5 pt-1">
               <Link
                 href="/register"
-                className="inline-flex items-center justify-center gap-2 rounded-xl bg-[#00B14F] hover:bg-[#009944] px-6 py-3.5 text-xs sm:text-[13px] font-bold text-white shadow-sm transition active:scale-[0.99]"
+                className="shimmer-btn inline-flex items-center justify-center gap-2 rounded-full bg-[#00B14F] hover:bg-[#009944] px-6 py-3.5 text-xs sm:text-[13px] font-extrabold text-white shadow-lg shadow-[#00B14F]/25 transition active:scale-[0.97]"
               >
                 Buka Akun Gratis (10 Kuota AI)
                 <ArrowRight className="h-4 w-4" />
@@ -245,8 +245,8 @@ export default function LandingPage() {
           </div>
 
           {/* Mobile App Command Preview Card — Shows exact value on HP */}
-          <div className="lg:col-span-6">
-            <div className="mx-auto max-w-md lg:max-w-none rounded-3xl bg-gradient-to-br from-[#00883D] via-[#00B14F] to-[#10C965] p-5 sm:p-6 text-white shadow-xl shadow-[#00B14F]/25 space-y-4">
+          <div className="lg:col-span-6 animate-fade-up">
+            <div className="animate-float mx-auto max-w-md lg:max-w-none rounded-3xl bg-gradient-to-br from-[#00883D] via-[#00B14F] to-[#10C965] p-5 sm:p-6 text-white shadow-xl shadow-[#00B14F]/25 space-y-4">
               <div className="flex items-center justify-between">
                 <div className="flex items-center gap-2">
                   <span className="h-2 w-2 rounded-full bg-emerald-400 animate-pulse" />
