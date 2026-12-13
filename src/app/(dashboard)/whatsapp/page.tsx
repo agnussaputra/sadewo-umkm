@@ -108,6 +108,7 @@ async function compressImageForServer(file: File): Promise<string> {
 export default function WhatsAppPage() {
   const { store } = useSadewoStore();
   const [customers, setCustomers] = useState<Customer[]>([]);
+  const [confirmDelCustId, setConfirmDelCustId] = useState<string | null>(null);
   const [campaigns, setCampaigns] = useState<Campaign[]>([]);
   const [waStatus, setWaStatus] = useState<WaStatus | null>(null);
   const [showSetupGuide, setShowSetupGuide] = useState(false);
