@@ -6,7 +6,6 @@ import {
   ScanLine,
   Image as ImageIcon,
   Store,
-  ArrowUpRight,
   TrendingUp,
   Copy,
   Check,
@@ -117,54 +116,76 @@ export default function DashboardPage() {
 
   return (
     <div className="mx-auto max-w-3xl space-y-5 pb-8">
-      {/* Editorial Store Hero Banner */}
-      <div className="relative h-44 sm:h-52 overflow-hidden rounded-2xl bg-[#111827] hairline">
-        {/* eslint-disable-next-line @next/next/no-img-element */}
-        <img
-          src={theme.heroImage}
-          alt={theme.label}
-          className="h-full w-full object-cover"
-        />
-        <div className="absolute inset-0 bg-gradient-to-t from-black/75 via-black/20 to-transparent" />
-        <div className="absolute inset-x-0 bottom-0 p-4 sm:p-6 flex items-end justify-between gap-3">
+      {/* GoPay/Gojek-Style Top Omzet & Store Command Card */}
+      <div className="relative overflow-hidden rounded-3xl bg-gradient-to-br from-[#00883D] via-[#00B14F] to-[#10C965] p-5 text-white shadow-lg shadow-[#00B14F]/20 space-y-4">
+        {/* Subtle Glass Light Glow */}
+        <div className="pointer-events-none absolute -top-12 -right-12 h-40 w-40 rounded-full bg-white/15 blur-2xl" />
+
+        <div className="relative flex items-start justify-between gap-2">
           <div className="min-w-0">
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/80">
-              <span className="h-1.5 w-1.5 rounded-full bg-emerald-400" />
-              <span>{data?.store?.category || theme.label}</span>
-              <span className="text-white/50">·</span>
-              <span>Sinkron {lastSynced}</span>
+            <div className="flex items-center gap-1.5 text-[11px] font-semibold text-white/85">
+              <span className="h-2 w-2 rounded-full bg-[#FEF08A] animate-pulse" />
+              <span className="truncate">{data?.store?.name || "Toko UMKM"}</span>
+              <span className="text-white/50">•</span>
+              <span className="shrink-0">Live {lastSynced}</span>
             </div>
-            <h1 className="font-editorial text-3xl sm:text-4xl text-white tracking-tight leading-none mt-1 truncate">
-              {data?.store?.name || "Toko UMKM"}
-            </h1>
+            <p className="mt-2 text-[11px] font-medium text-white/80">Penjualan Hari Ini</p>
+            <p className="text-3xl sm:text-4xl font-extrabold tracking-tight text-white tabular-nums leading-tight">
+              {formatRupiah(data?.kpi?.revenueToday || 0)}
+            </p>
           </div>
-          <div className="flex items-center gap-1.5 shrink-0">
-            <button
-              type="button"
-              onClick={() => {
-                const url = `${window.location.origin}/toko/${storeSlug}`;
-                navigator.clipboard.writeText(url);
-                setCopiedStoreLink(true);
-                setTimeout(() => setCopiedStoreLink(false), 1800);
-              }}
-              title="Salin link Etalase untuk dibagikan ke WhatsApp"
-              className="inline-flex items-center gap-1 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 px-2.5 py-2 text-xs font-semibold text-white transition cursor-pointer"
-            >
-              {copiedStoreLink ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
-              <span className="hidden sm:inline">{copiedStoreLink ? "Disalin" : "Salin Link"}</span>
-            </button>
-            <Link
-              href={`/toko/${storeSlug}`}
-              target="_blank"
-              className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 hover:bg-white px-3.5 py-2 text-xs font-semibold text-[#111827] transition"
-            >
-              Etalase
-              <ArrowUpRight className="h-3.5 w-3.5" />
-            </Link>
+          <span className="inline-flex shrink-0 items-center gap-1 rounded-full bg-white/18 backdrop-blur-xs px-2.5 py-1 text-[11px] font-bold text-white tabular-nums">
+            <TrendingUp className="h-3 w-3 text-[#FEF08A]" /> 30h: {formatRupiah(data?.kpi?.revenue30d || 0)}
+          </span>
+        </div>
+
+        {/* 3 Compact Financial Metrics */}
+        <div className="relative grid grid-cols-3 gap-2">
+          <div className="rounded-2xl bg-black/15 px-3 py-2">
+            <p className="text-[10px] text-white/75">Untung 30h</p>
+            <p className="mt-0.5 text-xs sm:text-sm font-extrabold text-white tabular-nums truncate">
+              {formatRupiah(data?.kpi?.profit30d || 0)}
+            </p>
+          </div>
+          <div className="rounded-2xl bg-black/15 px-3 py-2">
+            <p className="text-[10px] text-white/75">Transaksi</p>
+            <p className="mt-0.5 text-xs sm:text-sm font-extrabold text-white tabular-nums">
+              {data?.kpi?.txCount30d || 0} order
+            </p>
+          </div>
+          <div className="rounded-2xl bg-black/15 px-3 py-2">
+            <p className="text-[10px] text-white/75">Perlu Restok</p>
+            <p className={`mt-0.5 text-xs sm:text-sm font-extrabold tabular-nums ${lowStocks.length > 0 ? "text-[#FEF08A]" : "text-white"}`}>
+              {lowStocks.length} barang
+            </p>
           </div>
         </div>
-      </div>
 
+        {/* 2 Primary One-Tap Action Pills Inside Hero Card */}
+        <div className="relative grid grid-cols-2 gap-2.5 pt-0.5">
+          <button
+            type="button"
+            onClick={() => setShowReceiptModal(true)}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white py-2.5 px-3 text-xs font-extrabold text-[#00883D] shadow-xs hover:bg-[#ECFDF3] active:scale-[0.98] transition cursor-pointer"
+          >
+            <ScanLine className="h-4 w-4" />
+            Scan Nota AI
+          </button>
+          <button
+            type="button"
+            onClick={() => {
+              const url = `${window.location.origin}/toko/${storeSlug}`;
+              navigator.clipboard.writeText(url);
+              setCopiedStoreLink(true);
+              setTimeout(() => setCopiedStoreLink(false), 1800);
+            }}
+            className="inline-flex items-center justify-center gap-1.5 rounded-xl bg-white/18 hover:bg-white/25 backdrop-blur-xs border border-white/20 py-2.5 px-3 text-xs font-bold text-white active:scale-[0.98] transition cursor-pointer"
+          >
+            {copiedStoreLink ? <Check className="h-4 w-4 text-[#FEF08A]" /> : <Copy className="h-4 w-4" />}
+            {copiedStoreLink ? "Link Disalin!" : "Salin Link Toko"}
+          </button>
+        </div>
+      </div>
 
       {/* Panduan Mulai Cepat untuk Pemilik UMKM Baru */}
       {((data?.kpi?.txCount30d ?? 0) === 0 || (data?.kpi?.customerCount ?? 0) === 0) && (
@@ -326,68 +347,6 @@ export default function DashboardPage() {
           </button>
         </div>
       )}
-
-      {/* Premium Mobile-First Financial Command Card */}
-      <div className="rounded-3xl bg-gradient-to-br from-[#00883D] via-[#00B14F] to-[#10C965] text-white p-5 space-y-4 shadow-lg shadow-[#00B14F]/20">
-        <div className="flex items-start justify-between gap-2">
-          <div>
-            <div className="flex items-center gap-1.5 text-[11px] font-medium text-white/75">
-              <span className="h-1.5 w-1.5 rounded-full bg-[#FEF08A] animate-pulse" />
-              <span>Penjualan Hari Ini</span>
-            </div>
-            <p className="mt-1.5 text-3xl sm:text-4xl font-extrabold tracking-tight text-white tabular-nums">
-              {formatRupiah(data?.kpi?.revenueToday || 0)}
-            </p>
-          </div>
-          <span className="inline-flex items-center gap-1 rounded-full bg-white/12 border border-white/15 px-2.5 py-1 text-[11px] font-semibold text-[#FEF08A] tabular-nums shrink-0">
-            <TrendingUp className="h-3 w-3" /> 30h: {formatRupiah(data?.kpi?.revenue30d || 0)}
-          </span>
-        </div>
-
-        {/* Crisp Minimalist Area Sparkline SVG */}
-        <div className="h-24 w-full">
-          <svg viewBox="0 0 600 100" className="h-full w-full overflow-visible" preserveAspectRatio="none">
-            <defs>
-              <linearGradient id="revGrad" x1="0" y1="0" x2="0" y2="1">
-                <stop offset="0%" stopColor="#FEF08A" stopOpacity="0.28" />
-                <stop offset="100%" stopColor="#FEF08A" stopOpacity="0" />
-              </linearGradient>
-            </defs>
-            <path
-              d="M0 78 C 80 62, 140 72, 220 46 C 300 22, 360 52, 450 28 C 520 12, 560 16, 600 8 L 600 100 L 0 100 Z"
-              fill="url(#revGrad)"
-            />
-            <path
-              d="M0 78 C 80 62, 140 72, 220 46 C 300 22, 360 52, 450 28 C 520 12, 560 16, 600 8"
-              fill="none"
-              stroke="#FEF08A"
-              strokeWidth="2.2"
-              strokeLinecap="round"
-            />
-          </svg>
-        </div>
-
-        <div className="grid grid-cols-3 gap-2.5 border-t border-white/12 pt-3.5">
-          <div className="rounded-xl bg-white/8 px-2.5 py-2">
-            <p className="text-[10px] text-white/70">Untung 30h</p>
-            <p className="mt-0.5 text-xs sm:text-sm font-bold text-white tabular-nums truncate">
-              {formatRupiah(data?.kpi?.profit30d || 0)}
-            </p>
-          </div>
-          <div className="rounded-xl bg-white/8 px-2.5 py-2">
-            <p className="text-[10px] text-white/70">Transaksi</p>
-            <p className="mt-0.5 text-xs sm:text-sm font-bold text-white tabular-nums">
-              {data?.kpi?.txCount30d || 0} order
-            </p>
-          </div>
-          <div className="rounded-xl bg-white/8 px-2.5 py-2">
-            <p className="text-[10px] text-white/70">Perlu Restok</p>
-            <p className={`mt-0.5 text-xs sm:text-sm font-bold tabular-nums ${lowStocks.length > 0 ? "text-[#FEF08A]" : "text-emerald-300"}`}>
-              {lowStocks.length} barang
-            </p>
-          </div>
-        </div>
-      </div>
 
       {/* Ledger-Style Inventory Card */}
       <div className="rounded-2xl bg-white hairline overflow-hidden">

@@ -9,9 +9,9 @@ interface SadewoLogoProps {
 }
 
 const SIZE_MAP = {
-  sm: { box: "h-8 w-8", title: "text-[15px]", sub: "text-[10px]" },
-  md: { box: "h-9 w-9", title: "text-[17px]", sub: "text-[11px]" },
-  lg: { box: "h-11 w-11", title: "text-xl", sub: "text-xs" },
+  sm: { box: "h-9 w-9 rounded-xl", title: "text-[15px]", sub: "text-[10px]" },
+  md: { box: "h-10 w-10 rounded-xl", title: "text-[17px]", sub: "text-[11px]" },
+  lg: { box: "h-12 w-12 rounded-2xl", title: "text-xl", sub: "text-xs" },
 };
 
 export default function SadewoLogo({
@@ -26,34 +26,25 @@ export default function SadewoLogo({
 
   return (
     <div className={`inline-flex items-center gap-2.5 min-w-0 ${className}`}>
-      {/* Logo 3 — Super-App Orbit (Vivid Emerald #00B14F) */}
+      {/* Logo 3 — Super-App Orbit (CSS Gradient BG = 100% Immune to Duplicate SVG ID Bug) */}
       <div
-        className={`${s.box} shrink-0 rounded-2xl overflow-hidden shadow-xs ring-1 ${
-          isLight ? "ring-white/25" : "ring-[#00B14F]/20"
-        }`}
+        className={`${s.box} shrink-0 flex items-center justify-center bg-gradient-to-br from-[#009E44] via-[#00B14F] to-[#00C853] shadow-sm shadow-[#00B14F]/25`}
       >
         <svg
           viewBox="0 0 80 80"
           fill="none"
           xmlns="http://www.w3.org/2000/svg"
-          className="h-full w-full"
+          className="h-[78%] w-[78%]"
           aria-hidden="true"
         >
-          <defs>
-            <linearGradient id="sadewoOrbitGrad" x1="0" y1="0" x2="80" y2="80" gradientUnits="userSpaceOnUse">
-              <stop stopColor="#009E44" />
-              <stop offset="1" stopColor="#00C853" />
-            </linearGradient>
-          </defs>
-          <rect width="80" height="80" rx="20" fill="url(#sadewoOrbitGrad)" />
           <path
-            d="M40 16C26.7 16 16 26.7 16 40C16 53.3 26.7 64 40 64C50.6 64 59.6 57.1 62.8 47.5"
+            d="M40 14C25.6 14 14 25.6 14 40C14 54.4 25.6 66 40 66C51.5 66 61.2 58.6 64.7 48.2"
             stroke="#FFFFFF"
-            strokeWidth="9.5"
+            strokeWidth="10"
             strokeLinecap="round"
           />
-          <circle cx="40" cy="40" r="9.5" fill="#FFFFFF" />
-          <circle cx="59.5" cy="24.5" r="5.5" fill="#FFFFFF" />
+          <circle cx="40" cy="40" r="10" fill="#FFFFFF" />
+          <circle cx="61" cy="23" r="6" fill="#FFFFFF" />
         </svg>
       </div>
 

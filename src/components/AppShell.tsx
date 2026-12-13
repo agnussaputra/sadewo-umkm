@@ -148,7 +148,7 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
       {/* Main Content Area */}
       <div className="flex-1 min-w-0 w-full max-w-full overflow-x-clip pb-24 md:pb-12">
         {/* Minimalist Sticky Mobile Header */}
-        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E5E7EB] bg-[#F4F6F8]/92 px-4 backdrop-blur-md md:hidden">
+        <header className="sticky top-0 z-30 flex h-14 items-center justify-between border-b border-[#E5E7EB] bg-white/95 px-4 backdrop-blur-md md:hidden">
           <Link href="/dashboard" className="flex items-center gap-2.5 min-w-0">
             <SadewoLogo size="sm" showWordmark={false} />
             <div className="min-w-0">
