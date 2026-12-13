@@ -86,11 +86,95 @@ function summarizeError(rawText: string): string {
   try {
     const parsed = JSON.parse(rawText);
     const msg = parsed?.error?.message || parsed?.errors?.[0]?.message || parsed?.message;
-    if (msg) return String(msg).slice(0, 140);
+    if (msg) return String(msg).slice(0, 120);
   } catch {
     // ignore
   }
-  return rawText.replace(/\s+/g, " ").trim().slice(0, 140);
+  return rawText.replace(/\s+/g, " ").trim().slice(0, 120);
+}
+
+function cleanEnv(val?: string): string {
+  return (val || "").trim().replace(/^["']|["']$/g, "");
+}
+
+async function tryCloudflareImage(
+  cfAccount: string,
+  cfToken: string,
+  prompt: string,
+  diagnostics: string[]
+): Promise<GeneratedImageResult | null> {
+  const cfModels = [
+    {
+      id: "@cf/black-forest-labs/flux-1-schnell",
+      label: "Cloudflare Workers AI (FLUX.1-schnell)",
+      body: { prompt: prompt.slice(0, 1200), steps: 4 },
+    },
+    {
+      id: "@cf/bytedance/stable-diffusion-xl-lightning",
+      label: "Cloudflare Workers AI (SDXL Lightning)",
+      body: { prompt: prompt.slice(0, 1000) },
+    },
+    {
+      id: "@cf/stabilityai/stable-diffusion-xl-base-1.0",
+      label: "Cloudflare Workers AI (SDXL Base)",
+      body: { prompt: prompt.slice(0, 1000) },
+    },
+  ];
+
+  for (const m of cfModels) {
+    try {
+      const cfRes = await fetch(
+        `https://api.cloudflare.com/client/v4/accounts/${cfAccount}/ai/run/${m.id}`,
+        {
+          method: "POST",
+          headers: {
+            Authorization: `Bearer ${cfToken}`,
+            "Content-Type": "application/json",
+          },
+          body: JSON.stringify(m.body),
+        }
+      );
+
+      if (cfRes.ok) {
+        const contentType = (cfRes.headers.get("content-type") || "").toLowerCase();
+        if (contentType.includes("application/json")) {
+          const cfData = await cfRes.json();
+          const b64 = cfData?.result?.image;
+          if (b64) {
+            return {
+              imageDataUrl: `data:image/jpeg;base64,${b64}`,
+              engine: m.label,
+              isPhotorealistic: true,
+              isCompletePoster: true,
+            };
+          }
+          diagnostics.push(`CF ${m.id}: JSON tanpa image`);
+        } else {
+          // Raw binary image/png or image/jpeg (SDXL Lightning / Base)
+          const arrBuf = await cfRes.arrayBuffer();
+          if (arrBuf.byteLength > 1000) {
+            const mime = contentType.startsWith("image/") ? contentType.split(";")[0] : "image/png";
+            const b64 = Buffer.from(arrBuf).toString("base64");
+            return {
+              imageDataUrl: `data:${mime};base64,${b64}`,
+              engine: m.label,
+              isPhotorealistic: true,
+              isCompletePoster: true,
+            };
+          }
+          diagnostics.push(`CF ${m.id}: respons kosong`);
+        }
+      } else {
+        const errTxt = await cfRes.text().catch(() => "");
+        diagnostics.push(`Cloudflare ${m.id} (HTTP ${cfRes.status}): ${summarizeError(errTxt)}`);
+      }
+    } catch (err) {
+      diagnostics.push(`Cloudflare ${m.id}: gagal koneksi`);
+      console.error(`Cloudflare ${m.id} error:`, err);
+    }
+  }
+
+  return null;
 }
 
 export async function generateFullPosterAI(
@@ -99,14 +183,22 @@ export async function generateFullPosterAI(
   const aspectRatio = opts.aspectRatio || "4:5";
   const diagnostics: string[] = [];
 
-  // 1. PRIMARY ENGINE: Google Gemini Nano Banana Native Image Generation
-  const geminiKey = (process.env.GEMINI_API_KEY || "").trim();
+  const cfAccount = cleanEnv(process.env.CLOUDFLARE_ACCOUNT_ID);
+  const cfToken = cleanEnv(process.env.CLOUDFLARE_API_TOKEN);
+  const geminiKey = cleanEnv(process.env.GEMINI_API_KEY);
+
+  // 1. Jika Cloudflare Workers AI sudah diisi DAN tidak pakai foto referensi, jalankan Cloudflare DULUAN (cepat 3-5 detik & gratis 10rb neuron/hari!)
+  if (cfAccount && cfToken && !opts.referenceImageBase64) {
+    const cfResult = await tryCloudflareImage(cfAccount, cfToken, opts.prompt, diagnostics);
+    if (cfResult) return cfResult;
+  }
+
+  // 2. Google Gemini Nano Banana Native Image Generation
   if (geminiKey) {
     const nanoBananaModels = [
       { id: "gemini-2.5-flash-image", label: "Google Gemini Nano Banana (2.5 Flash Image)", useImageConfig: true },
       { id: "gemini-3.1-flash-image-preview", label: "Google Gemini Nano Banana 2 (3.1 Flash Image)", useImageConfig: true },
       { id: "gemini-2.0-flash-exp-image-generation", label: "Google Gemini 2.0 Flash Image", useImageConfig: false },
-      { id: "gemini-3-pro-image-preview", label: "Google Gemini Nano Banana Pro (3 Pro Image)", useImageConfig: true },
     ];
 
     const parts: Array<Record<string, unknown>> = [];
@@ -156,97 +248,31 @@ export async function generateFullPosterAI(
               };
             }
           }
-          diagnostics.push(`Gemini ${model.id}: HTTP 200 tanpa data gambar`);
+          diagnostics.push(`Gemini ${model.id}: HTTP 200 tanpa gambar`);
         } else {
           const errTxt = await res.text().catch(() => "");
-          const shortErr = summarizeError(errTxt);
-          diagnostics.push(`Gemini ${model.id} (HTTP ${res.status}): ${shortErr}`);
-          console.warn(`Nano Banana (${model.id}) HTTP ${res.status}:`, shortErr);
+          diagnostics.push(`Gemini ${model.id} (HTTP ${res.status}): ${summarizeError(errTxt)}`);
         }
-      } catch (err) {
+      } catch {
         diagnostics.push(`Gemini ${model.id}: gagal koneksi`);
-        console.error(`Nano Banana (${model.id}) error:`, err);
       }
-    }
-
-    // Secondary Google fallback: Imagen 3
-    try {
-      const imagenRatio = aspectRatio === "4:5" ? "3:4" : aspectRatio;
-      const gRes = await fetch(
-        `https://generativelanguage.googleapis.com/v1beta/models/imagen-3.0-generate-002:predict?key=${geminiKey}`,
-        {
-          method: "POST",
-          headers: { "Content-Type": "application/json" },
-          body: JSON.stringify({
-            instances: [{ prompt: opts.prompt }],
-            parameters: { sampleCount: 1, aspectRatio: imagenRatio },
-          }),
-        }
-      );
-      if (gRes.ok) {
-        const gData = await gRes.json();
-        const b64 = gData?.predictions?.[0]?.bytesBase64Encoded;
-        if (b64) {
-          return {
-            imageDataUrl: `data:image/png;base64,${b64}`,
-            engine: "Google Imagen 3 AI Poster",
-            isPhotorealistic: true,
-            isCompletePoster: true,
-          };
-        }
-      } else {
-        const errTxt = await gRes.text().catch(() => "");
-        diagnostics.push(`Imagen 3 (HTTP ${gRes.status}): ${summarizeError(errTxt)}`);
-      }
-    } catch (err) {
-      console.error("Google Imagen 3 fallback error:", err);
     }
   } else {
-    diagnostics.push("GEMINI_API_KEY belum terdeteksi di Vercel Environment Variables");
+    diagnostics.push("GEMINI_API_KEY belum terisi");
   }
 
-  // 2. Cloudflare Workers AI — FLUX.1-schnell (Free 10,000 Neurons/day, tanpa kartu kredit)
-  const cfAccount = (process.env.CLOUDFLARE_ACCOUNT_ID || "").trim();
-  const cfToken = (process.env.CLOUDFLARE_API_TOKEN || "").trim();
-  if (cfAccount && cfToken) {
-    try {
-      const cfRes = await fetch(
-        `https://api.cloudflare.com/client/v4/accounts/${cfAccount}/ai/run/@cf/black-forest-labs/flux-1-schnell`,
-        {
-          method: "POST",
-          headers: {
-            Authorization: `Bearer ${cfToken}`,
-            "Content-Type": "application/json",
-          },
-          body: JSON.stringify({
-            prompt: opts.prompt,
-            num_steps: 6,
-          }),
-        }
-      );
-      if (cfRes.ok) {
-        const cfData = await cfRes.json();
-        const b64 = cfData?.result?.image;
-        if (b64) {
-          return {
-            imageDataUrl: `data:image/jpeg;base64,${b64}`,
-            engine: "Cloudflare Workers AI (FLUX.1 Poster)",
-            isPhotorealistic: true,
-            isCompletePoster: true,
-          };
-        }
-      } else {
-        const errTxt = await cfRes.text().catch(() => "");
-        diagnostics.push(`Cloudflare FLUX (HTTP ${cfRes.status}): ${summarizeError(errTxt)}`);
-      }
-    } catch (err) {
-      diagnostics.push("Cloudflare FLUX: gagal koneksi");
-      console.error("Cloudflare FLUX error:", err);
-    }
+  // 3. Jika tadi belum coba Cloudflare (misal ada foto referensi), coba Cloudflare sekarang
+  if (cfAccount && cfToken && opts.referenceImageBase64) {
+    const cfResult = await tryCloudflareImage(cfAccount, cfToken, opts.prompt, diagnostics);
+    if (cfResult) return cfResult;
+  } else if (!cfAccount || !cfToken) {
+    diagnostics.push(
+      `Cloudflare Env belum terbaca (ACCOUNT_ID: ${cfAccount ? "OK" : "KOSONG"}, API_TOKEN: ${cfToken ? "OK" : "KOSONG"})`
+    );
   }
 
-  // 3. Hugging Face Inference Router — FLUX.1-schnell
-  const hfKey = (process.env.HF_API_KEY || "").trim();
+  // 4. Hugging Face Inference Router — FLUX.1-schnell
+  const hfKey = cleanEnv(process.env.HF_API_KEY);
   if (hfKey) {
     try {
       const hfRes = await fetch(
@@ -271,56 +297,21 @@ export async function generateFullPosterAI(
         };
       } else {
         const errTxt = await hfRes.text().catch(() => "");
-        diagnostics.push(`HuggingFace FLUX (HTTP ${hfRes.status}): ${summarizeError(errTxt)}`);
+        diagnostics.push(`HuggingFace (HTTP ${hfRes.status}): ${summarizeError(errTxt)}`);
       }
-    } catch (err) {
-      diagnostics.push("HuggingFace FLUX: gagal koneksi");
-      console.error("HuggingFace FLUX error:", err);
+    } catch {
+      diagnostics.push("HuggingFace: gagal koneksi");
     }
   }
 
-  // 4. Pollinations API (if API key provided)
-  const polKey = (process.env.POLLINATIONS_API_KEY || "").trim();
-  if (polKey) {
-    try {
-      const width = 1024;
-      const height = aspectRatio === "9:16" ? 1792 : aspectRatio === "1:1" ? 1024 : 1280;
-      const url = `https://gen.pollinations.ai/image/${encodeURIComponent(
-        opts.prompt
-      )}?model=flux&width=${width}&height=${height}&nologo=true&key=${encodeURIComponent(polKey)}`;
-      const pRes = await fetch(url);
-      if (pRes.ok) {
-        const arrBuf = await pRes.arrayBuffer();
-        const b64 = Buffer.from(arrBuf).toString("base64");
-        return {
-          imageDataUrl: `data:image/jpeg;base64,${b64}`,
-          engine: "Pollinations AI Poster",
-          isPhotorealistic: true,
-          isCompletePoster: true,
-        };
-      }
-    } catch (err) {
-      console.error("Pollinations error:", err);
-    }
-  }
-
-  // 5. Fallback preview dengan pesan diagnostik asli dari server AI!
-  const firstReason = diagnostics[0] || "Belum ada API key pembuat gambar yang aktif.";
-  const isQuotaError = diagnostics.some((d) => d.includes("HTTP 429") || d.toLowerCase().includes("quota"));
-  const actionAdvice = isQuotaError
-    ? "Akun Google AI Studio Free Tier membatasi kuota pembuatan gambar (HTTP 429). Solusi gratis tanpa kartu kredit: pasang CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (Workers AI FLUX.1) di Vercel, atau aktifkan billing di Google AI Studio."
-    : geminiKey
-    ? "Periksa detail error di bawah. Kamu juga bisa pasang CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN (gratis 10.000 neuron/hari) sebagai mesin poster AI utama."
-    : "Pasang GEMINI_API_KEY (atau CLOUDFLARE_ACCOUNT_ID + CLOUDFLARE_API_TOKEN gratis) di Vercel Environment Variables lalu Redeploy.";
-
+  // 5. Fallback preview dengan SEMUA diagnostik asli (Cloudflare + Gemini) agar langsung ketahuan!
+  const allDiag = diagnostics.slice(0, 3).join(" • ");
   return {
     imageDataUrl: makeFallbackPosterSvg(opts),
-    engine: isQuotaError
-      ? "Mode Preview Cadangan (Kuota Gambar Gemini Free Tier Penuh)"
-      : "Mode Preview Cadangan",
+    engine: "Mode Preview Cadangan",
     isPhotorealistic: false,
     isCompletePoster: false,
-    setupHint: `${actionAdvice} | Diagnostik: ${firstReason}`,
+    setupHint: `Diagnostik Server: ${allDiag}`,
   };
 }
 
