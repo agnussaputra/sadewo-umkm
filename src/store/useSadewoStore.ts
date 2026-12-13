@@ -5,6 +5,7 @@ import { create } from "zustand";
 export interface StoreSummary {
   id: string;
   name: string;
+  slug?: string;
   category: string;
   subscription_plan: "free" | "pro" | "b2b";
   ai_token_balance: number;
