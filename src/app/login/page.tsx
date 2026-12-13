@@ -12,6 +12,65 @@ export default function LoginPage() {
   const [email, setEmail] = useState("");
   const [password, setPassword] = useState("");
   const [showPass, setShowPass] = useState(false);
+  const [showReset, setShowReset] = useState(false);
+  const [resetEmail, setResetEmail] = useState("");
+  const [resetOtp, setResetOtp] = useState("");
+  const [resetNewPass, setResetNewPass] = useState("");
+  const [resetStep, setResetStep] = useState<1 | 2>(1);
+  const [resetMsg, setResetMsg] = useState("");
+  const [resetDevOtp, setResetDevOtp] = useState("");
+  const [resetLoading, setResetLoading] = useState(false);
+
+  async function handleRequestReset(e: React.FormEvent) {
+    e.preventDefault();
+    setResetLoading(true);
+    setResetMsg("");
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ action: "request", email: resetEmail }),
+      });
+      const d = await res.json();
+      setResetMsg(d.message || d.error || "");
+      if (d.devOtp) setResetDevOtp(d.devOtp);
+      if (res.ok) setResetStep(2);
+    } finally {
+      setResetLoading(false);
+    }
+  }
+
+  async function handleConfirmReset(e: React.FormEvent) {
+    e.preventDefault();
+    setResetLoading(true);
+    setResetMsg("");
+    try {
+      const res = await fetch("/api/auth/reset-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "confirm",
+          email: resetEmail,
+          otpCode: resetOtp,
+          newPassword: resetNewPass,
+        }),
+      });
+      const d = await res.json();
+      setResetMsg(d.message || d.error || "");
+      if (res.ok) {
+        setEmail(resetEmail);
+        setTimeout(() => {
+          setShowReset(false);
+          setResetStep(1);
+          setResetOtp("");
+          setResetNewPass("");
+          setResetDevOtp("");
+        }, 1400);
+      }
+    } finally {
+      setResetLoading(false);
+    }
+  }
   const [loading, setLoading] = useState(false);
   const [demoLoading, setDemoLoading] = useState(false);
   const [error, setError] = useState("");
@@ -160,7 +219,21 @@ export default function LoginPage() {
           </div>
 
           <div>
-            <label className="mb-1 block text-xs font-bold text-[#374151]">Kata Sandi</label>
+            <div className="mb-1 flex items-center justify-between">
+              <label className="block text-xs font-bold text-[#374151]">Kata Sandi</label>
+              <button
+                type="button"
+                onClick={() => {
+                  setResetEmail(email);
+                  setShowReset(true);
+                  setResetMsg("");
+                  setResetStep(1);
+                }}
+                className="text-[11px] font-bold text-[#00B14F] hover:underline cursor-pointer"
+              >
+                Lupa kata sandi?
+              </button>
+            </div>
             <div className="relative">
               <input
                 type={showPass ? "text" : "password"}
@@ -220,6 +293,82 @@ export default function LoginPage() {
           </Link>
         </p>
       </div>
+
+      {/* Modal Reset Password via OTP Email */}
+      {showReset && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/55 p-4 backdrop-blur-xs">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 shadow-2xl space-y-4">
+            <div className="flex items-center justify-between">
+              <h2 className="text-lg font-extrabold text-[#111827]">Reset Kata Sandi</h2>
+              <button
+                type="button"
+                onClick={() => setShowReset(false)}
+                className="text-xs font-bold text-[#6B7280] hover:text-[#111827] cursor-pointer"
+              >
+                Tutup
+              </button>
+            </div>
+
+            {resetMsg && (
+              <div className="rounded-xl bg-[#ECFDF3] border border-[#BBF7D0] px-3 py-2 text-xs font-semibold text-[#00883D]">
+                {resetMsg}
+                {resetDevOtp && <p className="mt-1 font-mono font-extrabold">OTP Dev: {resetDevOtp}</p>}
+              </div>
+            )}
+
+            {resetStep === 1 ? (
+              <form onSubmit={handleRequestReset} className="space-y-3">
+                <p className="text-xs text-[#4B5563]">
+                  Masukkan email akun SADEWO kamu untuk menerima kode OTP 6 digit.
+                </p>
+                <input
+                  type="email"
+                  required
+                  value={resetEmail}
+                  onChange={(e) => setResetEmail(e.target.value)}
+                  placeholder="nama@toko.id"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5 text-sm outline-none focus:border-[#00B14F]"
+                />
+                <button
+                  type="submit"
+                  disabled={resetLoading}
+                  className="w-full rounded-xl bg-[#00B14F] hover:bg-[#009944] py-2.5 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
+                >
+                  {resetLoading ? "Mengirim OTP..." : "Kirim Kode OTP"}
+                </button>
+              </form>
+            ) : (
+              <form onSubmit={handleConfirmReset} className="space-y-3">
+                <input
+                  type="text"
+                  required
+                  maxLength={6}
+                  value={resetOtp}
+                  onChange={(e) => setResetOtp(e.target.value.replace(/[^0-9]/g, ""))}
+                  placeholder="Kode OTP 6 digit"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5 text-sm font-mono tracking-widest outline-none focus:border-[#00B14F]"
+                />
+                <input
+                  type="password"
+                  required
+                  minLength={6}
+                  value={resetNewPass}
+                  onChange={(e) => setResetNewPass(e.target.value)}
+                  placeholder="Kata sandi baru (min. 6 karakter)"
+                  className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5 text-sm outline-none focus:border-[#00B14F]"
+                />
+                <button
+                  type="submit"
+                  disabled={resetLoading}
+                  className="w-full rounded-xl bg-[#00B14F] hover:bg-[#009944] py-2.5 text-xs font-extrabold text-white cursor-pointer disabled:opacity-60"
+                >
+                  {resetLoading ? "Menyimpan..." : "Simpan Kata Sandi Baru"}
+                </button>
+              </form>
+            )}
+          </div>
+        </div>
+      )}
     </div>
   );
 }

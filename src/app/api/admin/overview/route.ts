@@ -2,6 +2,7 @@ import { NextResponse } from "next/server";
 import { getSession } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { COMMERCIAL_PLANS } from "@/lib/billing-plans";
+import { ensureCommerceSchema } from "@/lib/commerce-schema";
 
 export const maxDuration = 60;
 
@@ -14,7 +15,7 @@ function isOwnerAdmin(email?: string | null): boolean {
   return adminEmails.includes(email.trim().toLowerCase());
 }
 
-// GET: Ringkasan SaaS Founder/Owner (Semua UMKM terdaftar, tagihan pending, total omzet langganan)
+// GET: Ringkasan SaaS Founder/Owner (Semua UMKM terdaftar, tagihan, status blokir, pengumuman aktif)
 export async function GET() {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -22,8 +23,10 @@ export async function GET() {
     return NextResponse.json({ error: "Khusus Owner Admin SADEWO" }, { status: 403 });
   }
 
+  await ensureCommerceSchema();
+
   try {
-    const [storesRes, subsRes, statsRes] = await Promise.all([
+    const [storesRes, subsRes, statsRes, annRes] = await Promise.all([
       query<{
         id: string;
         name: string;
@@ -32,16 +35,19 @@ export async function GET() {
         whatsapp_number: string;
         subscription_plan: string;
         ai_token_balance: number;
+        owner_id: string;
         owner_name: string;
         owner_email: string;
+        is_blocked: boolean;
         created_at: string;
       }>(
         `SELECT s.id, s.name, s.slug, s.category, s.whatsapp_number, s.subscription_plan,
-                s.ai_token_balance, u.name AS owner_name, u.email AS owner_email, s.created_at
+                s.ai_token_balance, u.id AS owner_id, u.name AS owner_name, u.email AS owner_email,
+                COALESCE(u.is_blocked, FALSE) AS is_blocked, s.created_at
          FROM stores s
          JOIN users u ON u.id = s.owner_id
          ORDER BY s.created_at DESC
-         LIMIT 100`
+         LIMIT 150`
       ),
       query<{
         id: string;
@@ -62,7 +68,7 @@ export async function GET() {
          JOIN stores s ON s.id = sub.store_id
          JOIN users u ON u.id = s.owner_id
          ORDER BY CASE WHEN sub.payment_status = 'pending' THEN 0 ELSE 1 END, sub.created_at DESC
-         LIMIT 50`
+         LIMIT 80`
       ),
       query<{ total_paid: string; paid_count: string; pending_count: string }>(
         `SELECT
@@ -71,18 +77,27 @@ export async function GET() {
            COUNT(*) FILTER (WHERE payment_status = 'pending') AS pending_count
          FROM subscriptions`
       ),
+      query<{ id: string; title: string; message: string; created_at: string }>(
+        `SELECT id, title, message, created_at
+         FROM system_announcements
+         WHERE is_active = TRUE
+         ORDER BY created_at DESC
+         LIMIT 1`
+      ),
     ]);
 
     return NextResponse.json({
       stats: {
         totalStores: storesRes.rows.length,
         proStores: storesRes.rows.filter((s) => s.subscription_plan === "pro" || s.subscription_plan === "b2b").length,
+        blockedStores: storesRes.rows.filter((s) => s.is_blocked).length,
         totalRevenueIdr: Number(statsRes.rows[0]?.total_paid || 0),
         paidInvoices: Number(statsRes.rows[0]?.paid_count || 0),
         pendingInvoices: Number(statsRes.rows[0]?.pending_count || 0),
       },
       stores: storesRes.rows,
       subscriptions: subsRes.rows,
+      announcement: annRes.rows[0] || null,
     });
   } catch (err) {
     console.error("admin overview GET error:", err);
@@ -90,7 +105,7 @@ export async function GET() {
   }
 }
 
-// POST: 1-Klik Approve / Reject Tagihan Transfer Manual dari Pembeli UMKM
+// POST: Approve/Reject Tagihan, Blokir/Aktifkan Toko, atau Broadcast Pengumuman Global
 export async function POST(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
@@ -98,11 +113,52 @@ export async function POST(req: Request) {
     return NextResponse.json({ error: "Khusus Owner Admin SADEWO" }, { status: 403 });
   }
 
+  await ensureCommerceSchema();
+
   try {
     const body = await req.json();
-    const subscriptionId = String(body.subscriptionId || "").trim();
     const action = String(body.action || "approve");
 
+    // 1. Toggle suspend / reactivate UMKM store account
+    if (action === "toggle_block") {
+      const ownerId = String(body.ownerId || "").trim();
+      const block = Boolean(body.block);
+      if (!ownerId) {
+        return NextResponse.json({ error: "ID pemilik toko tidak valid" }, { status: 400 });
+      }
+      if (ownerId === session.userId) {
+        return NextResponse.json({ error: "Tidak bisa menonaktifkan akun Founder sendiri." }, { status: 400 });
+      }
+      await query("UPDATE users SET is_blocked = $1 WHERE id = $2", [block, ownerId]);
+      return NextResponse.json({
+        ok: true,
+        message: block ? "Akun toko berhasil dibekukan sementara." : "Akun toko diaktifkan kembali!",
+      });
+    }
+
+    // 2. Broadcast global announcement to all UMKM dashboards
+    if (action === "broadcast_announcement") {
+      const title = String(body.title || "").trim();
+      const message = String(body.message || "").trim();
+      if (!title || !message) {
+        return NextResponse.json({ error: "Judul dan isi pengumuman wajib diisi." }, { status: 400 });
+      }
+      await query("UPDATE system_announcements SET is_active = FALSE WHERE is_active = TRUE");
+      await query(
+        "INSERT INTO system_announcements (title, message, is_active) VALUES ($1, $2, TRUE)",
+        [title.slice(0, 120), message.slice(0, 400)]
+      );
+      return NextResponse.json({ ok: true, message: "Pengumuman global berhasil ditayangkan ke semua UMKM!" });
+    }
+
+    // 3. Clear active global announcement
+    if (action === "clear_announcement") {
+      await query("UPDATE system_announcements SET is_active = FALSE WHERE is_active = TRUE");
+      return NextResponse.json({ ok: true, message: "Pengumuman global dimatikan." });
+    }
+
+    // 4. Approve / reject subscription invoice
+    const subscriptionId = String(body.subscriptionId || "").trim();
     if (!subscriptionId) {
       return NextResponse.json({ error: "ID tagihan tidak valid" }, { status: 400 });
     }
@@ -156,6 +212,6 @@ export async function POST(req: Request) {
     });
   } catch (err) {
     console.error("admin overview POST error:", err);
-    return NextResponse.json({ error: "Gagal memproses persetujuan tagihan" }, { status: 500 });
+    return NextResponse.json({ error: "Gagal memproses aksi admin" }, { status: 500 });
   }
 }

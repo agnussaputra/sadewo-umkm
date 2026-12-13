@@ -20,6 +20,9 @@ import {
   Sparkles,
   MessageCircle,
   Tag,
+  Truck,
+  Maximize2,
+  RotateCcw,
 } from "lucide-react";
 import { formatRupiah, normalizeWaNumber } from "@/lib/format";
 import { getUmkmTheme, getProductVisual } from "@/lib/umkm-themes";
@@ -61,8 +64,26 @@ export default function PublicStorefrontPage() {
   const [buyerName, setBuyerName] = useState("");
   const [buyerWa, setBuyerWa] = useState("");
   const [paymentMethod, setPaymentMethod] = useState("qris");
+  const [fulfillmentType, setFulfillmentType] = useState<"pickup" | "delivery">("pickup");
+  const [deliveryAddress, setDeliveryAddress] = useState("");
+  const [orderNotes, setOrderNotes] = useState("");
+  const [promoCodeInput, setPromoCodeInput] = useState("");
+  const [appliedVoucher, setAppliedVoucher] = useState<{ code: string; discountPercent: number; discountAmount: number } | null>(null);
+  const [voucherErr, setVoucherErr] = useState("");
+  const [checkingVoucher, setCheckingVoucher] = useState(false);
   const [ordering, setOrdering] = useState(false);
   const [orderErr, setOrderErr] = useState("");
+  const [kiosMode, setKiosMode] = useState(false);
+  const [kiosReceipt, setKiosReceipt] = useState<{ invoiceCode: string; totalAmount: number } | null>(null);
+
+  useEffect(() => {
+    if (typeof window !== "undefined") {
+      const sp = new URLSearchParams(window.location.search);
+      if (sp.get("kios") === "1" || sp.get("kiosk") === "1") {
+        setKiosMode(true);
+      }
+    }
+  }, []);
 
   const [aiQuery, setAiQuery] = useState("");
   const [aiLoading, setAiLoading] = useState(false);
@@ -127,6 +148,32 @@ export default function PublicStorefrontPage() {
     }
   }
 
+  async function handleApplyVoucher() {
+    if (!promoCodeInput.trim()) return;
+    setCheckingVoucher(true);
+    setVoucherErr("");
+    try {
+      const res = await fetch(
+        `/api/public-store/${slug}/voucher?code=${encodeURIComponent(promoCodeInput.trim())}&subtotal=${totalAmount}`
+      );
+      const d = await res.json();
+      if (!res.ok) {
+        setAppliedVoucher(null);
+        setVoucherErr(d.error || "Kode voucher tidak valid");
+      } else {
+        setAppliedVoucher({
+          code: d.code,
+          discountPercent: d.discountPercent,
+          discountAmount: d.discountAmount,
+        });
+      }
+    } finally {
+      setCheckingVoucher(false);
+    }
+  }
+
+  const finalPayableAmount = Math.max(0, totalAmount - (appliedVoucher?.discountAmount || 0));
+
   async function handleCheckout(e: React.FormEvent) {
     e.preventDefault();
     setOrderErr("");
@@ -140,6 +187,11 @@ export default function PublicStorefrontPage() {
           buyerName: buyerName.trim(),
           buyerWhatsapp: buyerWa.trim(),
           paymentMethod,
+          fulfillmentType,
+          deliveryAddress,
+          orderNotes,
+          promoCode: appliedVoucher?.code || "",
+          isKiosk: kiosMode,
           items,
         }),
       });
@@ -147,7 +199,19 @@ export default function PublicStorefrontPage() {
       if (!res.ok) {
         setOrderErr(data.error || "Gagal memproses pesanan");
       } else if (data.invoiceCode) {
-        router.push(`/lacak/${data.invoiceCode}`);
+        if (kiosMode) {
+          setShowCheckout(false);
+          setCart({});
+          setBuyerName("");
+          setBuyerWa("");
+          setDeliveryAddress("");
+          setOrderNotes("");
+          setPromoCodeInput("");
+          setAppliedVoucher(null);
+          setKiosReceipt({ invoiceCode: data.invoiceCode, totalAmount: data.totalAmount });
+        } else {
+          router.push(`/lacak/${data.invoiceCode}`);
+        }
       }
     } catch {
       setOrderErr("Gagal terhubung ke server toko.");
@@ -207,6 +271,41 @@ export default function PublicStorefrontPage() {
 
   return (
     <div className="min-h-screen bg-[#F4F6F8] pb-28">
+      {kiosMode && (
+        <div className="sticky top-0 z-40 flex items-center justify-between bg-[#00883D] px-4 py-2.5 text-white shadow-md">
+          <div className="flex items-center gap-2 min-w-0">
+            <span className="h-2.5 w-2.5 rounded-full bg-[#B8F135] animate-pulse shrink-0" />
+            <p className="text-xs sm:text-sm font-extrabold truncate">
+              KIOS PESAN MANDIRI • {store.name}
+            </p>
+          </div>
+          <div className="flex items-center gap-1.5 shrink-0">
+            {totalItems > 0 && (
+              <button
+                type="button"
+                onClick={() => setCart({})}
+                className="inline-flex items-center gap-1 rounded-lg bg-white/15 hover:bg-white/25 px-2.5 py-1.5 text-[11px] font-bold cursor-pointer"
+              >
+                <RotateCcw className="h-3.5 w-3.5" /> Reset
+              </button>
+            )}
+            <button
+              type="button"
+              onClick={() => {
+                if (!document.fullscreenElement) {
+                  document.documentElement.requestFullscreen?.().catch(() => {});
+                } else {
+                  document.exitFullscreen?.().catch(() => {});
+                }
+              }}
+              className="inline-flex items-center gap-1 rounded-lg bg-[#B8F135] px-2.5 py-1.5 text-[11px] font-extrabold text-[#052E16] cursor-pointer"
+            >
+              <Maximize2 className="h-3.5 w-3.5" /> Layar Penuh
+            </button>
+          </div>
+        </div>
+      )}
+
       <div className="mx-auto max-w-3xl px-4 pt-5 space-y-5">
         {/* Boutique Store Header Card */}
         <div className="overflow-hidden rounded-2xl bg-white hairline">
@@ -417,27 +516,111 @@ export default function PublicStorefrontPage() {
             )}
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Nama Pembeli</label>
+              <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">
+                Nama Pembeli {kiosMode ? "(Opsional)" : ""}
+              </label>
               <input
                 type="text"
-                required
+                required={!kiosMode}
                 value={buyerName}
                 onChange={(e) => setBuyerName(e.target.value)}
-                placeholder="Nama lengkap"
+                placeholder={kiosMode ? "Nama panggilan / Nomor meja" : "Nama lengkap"}
                 className="w-full rounded-xl bg-[#F8FAFC] hairline px-3.5 py-3 text-sm outline-none focus:border-[#00B14F]"
               />
             </div>
 
             <div>
-              <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Nomor WhatsApp</label>
+              <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">
+                Nomor WhatsApp {kiosMode ? "(Opsional di Mode Kios)" : ""}
+              </label>
               <input
                 type="tel"
-                required
+                required={!kiosMode}
                 value={buyerWa}
                 onChange={(e) => setBuyerWa(e.target.value)}
                 placeholder="08xxxxxxxxxx"
                 className="w-full rounded-xl bg-[#F8FAFC] hairline px-3.5 py-3 text-sm outline-none focus:border-[#00B14F]"
               />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-[#6B7280] mb-1.5">Pengambilan Pesanan</label>
+              <div className="grid grid-cols-2 gap-2">
+                <button
+                  type="button"
+                  onClick={() => setFulfillmentType("pickup")}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold transition cursor-pointer ${
+                    fulfillmentType === "pickup"
+                      ? "bg-[#00B14F] text-white shadow-xs"
+                      : "bg-[#F8FAFC] hairline text-[#4B5563]"
+                  }`}
+                >
+                  <Store className="h-3.5 w-3.5" /> Ambil di Toko
+                </button>
+                <button
+                  type="button"
+                  onClick={() => setFulfillmentType("delivery")}
+                  className={`flex items-center justify-center gap-1.5 rounded-xl py-2.5 text-xs font-bold transition cursor-pointer ${
+                    fulfillmentType === "delivery"
+                      ? "bg-[#00B14F] text-white shadow-xs"
+                      : "bg-[#F8FAFC] hairline text-[#4B5563]"
+                  }`}
+                >
+                  <Truck className="h-3.5 w-3.5" /> Antar / Kurir
+                </button>
+              </div>
+            </div>
+
+            {fulfillmentType === "delivery" && (
+              <div>
+                <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Alamat Pengantaran</label>
+                <input
+                  type="text"
+                  required
+                  value={deliveryAddress}
+                  onChange={(e) => setDeliveryAddress(e.target.value)}
+                  placeholder="Jl. Raya No. 12, patokan sebelah..."
+                  className="w-full rounded-xl bg-[#F8FAFC] hairline px-3.5 py-2.5 text-xs outline-none focus:border-[#00B14F]"
+                />
+              </div>
+            )}
+
+            <div>
+              <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Catatan Pesanan (Opsional)</label>
+              <input
+                type="text"
+                value={orderNotes}
+                onChange={(e) => setOrderNotes(e.target.value)}
+                placeholder="Contoh: es sedikit, level pedas sedang..."
+                className="w-full rounded-xl bg-[#F8FAFC] hairline px-3.5 py-2.5 text-xs outline-none focus:border-[#00B14F]"
+              />
+            </div>
+
+            <div>
+              <label className="block text-[11px] font-semibold text-[#6B7280] mb-1">Kode Promo / Voucher (Opsional)</label>
+              <div className="flex gap-2">
+                <input
+                  type="text"
+                  value={promoCodeInput}
+                  onChange={(e) => setPromoCodeInput(e.target.value.toUpperCase())}
+                  placeholder="Masukkan kode promo..."
+                  className="flex-1 rounded-xl bg-[#F8FAFC] hairline px-3 py-2 text-xs font-bold uppercase outline-none focus:border-[#00B14F]"
+                />
+                <button
+                  type="button"
+                  onClick={handleApplyVoucher}
+                  disabled={checkingVoucher}
+                  className="rounded-xl bg-[#111827] px-3.5 py-2 text-xs font-bold text-white cursor-pointer disabled:opacity-60"
+                >
+                  {checkingVoucher ? "..." : "Pakai"}
+                </button>
+              </div>
+              {voucherErr && <p className="mt-1 text-[11px] font-semibold text-rose-600">{voucherErr}</p>}
+              {appliedVoucher && (
+                <p className="mt-1 inline-flex items-center gap-1 text-[11px] font-bold text-[#00883D]">
+                  <Tag className="h-3 w-3" /> {appliedVoucher.code} aktif (-{formatRupiah(appliedVoucher.discountAmount)})
+                </p>
+              )}
             </div>
 
             <div>
@@ -465,9 +648,17 @@ export default function PublicStorefrontPage() {
               </div>
             </div>
 
-            <div className="border-t border-dashed border-[#D1D5DB] pt-3 flex items-center justify-between">
-              <span className="text-xs text-[#6B7280]">Total ({totalItems} barang)</span>
-              <span className="text-base font-extrabold text-[#111827] tabular-nums">{formatRupiah(totalAmount)}</span>
+            <div className="border-t border-dashed border-[#D1D5DB] pt-3 space-y-1">
+              {appliedVoucher && (
+                <div className="flex items-center justify-between text-xs font-semibold text-[#00883D]">
+                  <span>Diskon ({appliedVoucher.code})</span>
+                  <span className="tabular-nums">-{formatRupiah(appliedVoucher.discountAmount)}</span>
+                </div>
+              )}
+              <div className="flex items-center justify-between">
+                <span className="text-xs text-[#6B7280]">Total Bayar ({totalItems} barang)</span>
+                <span className="text-base font-extrabold text-[#111827] tabular-nums">{formatRupiah(finalPayableAmount)}</span>
+              </div>
             </div>
 
             <button
@@ -479,6 +670,44 @@ export default function PublicStorefrontPage() {
               Buat Pesanan &amp; Struk Digital
             </button>
           </form>
+        </div>
+      )}
+
+      {/* Layar Sukses Nomor Antrean Mode Kios (Siap Pembeli Berikutnya) */}
+      {kiosReceipt && (
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/65 p-4 backdrop-blur-sm">
+          <div className="w-full max-w-sm rounded-3xl bg-white p-6 text-center shadow-2xl space-y-4 animate-fade-up">
+            <div className="mx-auto flex h-16 w-16 items-center justify-center rounded-full bg-[#ECFDF3] text-[#00B14F]">
+              <CheckCircle2 className="h-9 w-9" />
+            </div>
+            <div>
+              <p className="text-xs font-bold uppercase tracking-wider text-[#00B14F]">Pesanan Masuk ke Kasir!</p>
+              <h2 className="mt-1 text-3xl font-extrabold text-[#111827] tracking-tight">{kiosReceipt.invoiceCode}</h2>
+              <p className="mt-1 text-sm font-bold text-[#374151] tabular-nums">
+                Total: {formatRupiah(kiosReceipt.totalAmount)}
+              </p>
+              <p className="mt-2 text-xs text-[#6B7280]">
+                Tunjukkan nomor pesanan di atas ke kasir atau scan QR di bawah untuk simpan struk di HP kamu.
+              </p>
+            </div>
+            <div className="mx-auto w-fit rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-3">
+              {/* eslint-disable-next-line @next/next/no-img-element */}
+              <img
+                src={`https://api.qrserver.com/v1/create-qr-code/?size=160x160&data=${encodeURIComponent(
+                  `${typeof window !== "undefined" ? window.location.origin : "https://sadewo-umkm.vercel.app"}/lacak/${kiosReceipt.invoiceCode}`
+                )}`}
+                alt="QR Struk Digital"
+                className="h-36 w-36 rounded-lg"
+              />
+            </div>
+            <button
+              type="button"
+              onClick={() => setKiosReceipt(null)}
+              className="shimmer-btn w-full rounded-2xl bg-[#00B14F] hover:bg-[#009944] py-3.5 text-sm font-extrabold text-white shadow-md cursor-pointer"
+            >
+              Pesan Baru (Pembeli Berikutnya)
+            </button>
+          </div>
         </div>
       )}
     </div>

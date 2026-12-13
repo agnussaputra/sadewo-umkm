@@ -13,11 +13,13 @@ import {
   Check,
   ExternalLink,
   Sparkles,
+  QrCode,
+  Tablet,
 } from "lucide-react";
 import { useSadewoStore } from "@/store/useSadewoStore";
 
 export default function PengaturanPage() {
-  const { user, setSessionData } = useSadewoStore();
+  const { user, store, setSessionData } = useSadewoStore();
   const [form, setForm] = useState({
     name: "",
     category: "kuliner",
@@ -29,6 +31,32 @@ export default function PengaturanPage() {
   const [webhookUrl, setWebhookUrl] = useState("https://sadewo-umkm.vercel.app/api/whatsapp/webhook");
   const [showToken, setShowToken] = useState(false);
   const [copiedWebhook, setCopiedWebhook] = useState(false);
+  const [copiedStoreUrl, setCopiedStoreUrl] = useState(false);
+  const [curPass, setCurPass] = useState("");
+  const [newPass, setNewPass] = useState("");
+  const [passSaving, setPassSaving] = useState(false);
+  const [passMsg, setPassMsg] = useState("");
+
+  async function handleChangePassword(e: React.FormEvent) {
+    e.preventDefault();
+    setPassSaving(true);
+    setPassMsg("");
+    try {
+      const res = await fetch("/api/auth/change-password", {
+        method: "POST",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({ currentPassword: curPass, newPassword: newPass }),
+      });
+      const d = await res.json();
+      setPassMsg(d.message || d.error || "");
+      if (res.ok) {
+        setCurPass("");
+        setNewPass("");
+      }
+    } finally {
+      setPassSaving(false);
+    }
+  }
   const [saving, setSaving] = useState(false);
   const [msg, setMsg] = useState("");
   const [error, setError] = useState("");
@@ -282,6 +310,51 @@ export default function PengaturanPage() {
         >
           {saving ? <Loader2 className="h-4 w-4 animate-spin" /> : <Save className="h-4 w-4" />}
           Simpan Pengaturan Toko
+        </button>
+      </form>
+
+      {/* Keamanan Akun — Ganti Kata Sandi */}
+      <form
+        onSubmit={handleChangePassword}
+        className="space-y-3.5 rounded-3xl border border-[#E5E7EB] bg-white p-5 sm:p-6"
+      >
+        <h2 className="text-sm font-extrabold text-[#111827]">Keamanan Akun • Ganti Kata Sandi</h2>
+        {passMsg && (
+          <div className="rounded-xl bg-[#ECFDF3] border border-[#BBF7D0] px-3 py-2 text-xs font-semibold text-[#00883D]">
+            {passMsg}
+          </div>
+        )}
+        <div className="grid gap-3 sm:grid-cols-2">
+          <div>
+            <label className="mb-1 block text-xs font-bold text-[#374151]">Kata Sandi Lama</label>
+            <input
+              type="password"
+              required
+              value={curPass}
+              onChange={(e) => setCurPass(e.target.value)}
+              placeholder="••••••••"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5 text-sm outline-none focus:border-[#00B14F] focus:bg-white"
+            />
+          </div>
+          <div>
+            <label className="mb-1 block text-xs font-bold text-[#374151]">Kata Sandi Baru (min. 6)</label>
+            <input
+              type="password"
+              required
+              minLength={6}
+              value={newPass}
+              onChange={(e) => setNewPass(e.target.value)}
+              placeholder="••••••••"
+              className="w-full rounded-xl border border-[#E5E7EB] bg-[#F8FAFC] px-3.5 py-2.5 text-sm outline-none focus:border-[#00B14F] focus:bg-white"
+            />
+          </div>
+        </div>
+        <button
+          type="submit"
+          disabled={passSaving}
+          className="inline-flex items-center justify-center rounded-xl bg-[#111827] hover:bg-[#1F2937] px-5 py-2.5 text-xs font-bold text-white transition cursor-pointer disabled:opacity-60"
+        >
+          {passSaving ? "Menyimpan..." : "Perbarui Kata Sandi"}
         </button>
       </form>
     </div>

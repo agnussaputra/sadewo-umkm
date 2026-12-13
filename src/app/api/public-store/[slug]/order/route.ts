@@ -2,6 +2,7 @@ export const maxDuration = 60;
 
 import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
+import { ensureCommerceSchema } from "@/lib/commerce-schema";
 
 interface CartOrderItem {
   productId: string;
@@ -12,16 +13,25 @@ export async function POST(
   req: Request,
   context: { params: Promise<{ slug: string }> }
 ) {
+  await ensureCommerceSchema();
   try {
     const { slug } = await context.params;
     const body = await req.json();
-    const customerName = String(body.customerName || body.buyerName || "").trim();
+    const isKiosk = Boolean(body.isKiosk);
+    const customerName = String(body.customerName || body.buyerName || (isKiosk ? "Pelanggan Kios" : "")).trim();
     const customerWa = String(body.customerWa || body.buyerWhatsapp || "").replace(/[^0-9]/g, "");
     const paymentMethod = String(body.paymentMethod || "qris").toLowerCase();
+    const fulfillmentType = String(body.fulfillmentType || "pickup").toLowerCase() === "delivery" ? "delivery" : "pickup";
+    const deliveryAddress = String(body.deliveryAddress || "").trim().slice(0, 300);
+    const orderNotes = String(body.orderNotes || "").trim().slice(0, 250);
+    const promoCodeInput = String(body.promoCode || "").trim().toUpperCase();
     const items: CartOrderItem[] = Array.isArray(body.items) ? body.items : [];
 
-    if (!customerName || customerWa.length < 9) {
+    if (!isKiosk && (!customerName || customerWa.length < 9)) {
       return NextResponse.json({ error: "Nama dan nomor WhatsApp wajib diisi dengan benar." }, { status: 400 });
+    }
+    if (fulfillmentType === "delivery" && deliveryAddress.length < 5) {
+      return NextResponse.json({ error: "Alamat pengantaran wajib diisi untuk pesanan antar." }, { status: 400 });
     }
     if (items.length === 0) {
       return NextResponse.json({ error: "Keranjang belanja masih kosong." }, { status: 400 });
@@ -39,7 +49,7 @@ export async function POST(
     const normalizedWa = customerWa.startsWith("0") ? `62${customerWa.slice(1)}` : customerWa;
 
     // Validate products & compute totals
-    let totalAmount = 0;
+    let subtotalAmount = 0;
     let totalProfit = 0;
     const validatedItems: {
       id: string;
@@ -64,7 +74,7 @@ export async function POST(
       const sellPrice = Number(prod.sell_price);
       const costPrice = Number(prod.cost_price);
       const subtotal = sellPrice * qty;
-      totalAmount += subtotal;
+      subtotalAmount += subtotal;
       totalProfit += (sellPrice - costPrice) * qty;
       validatedItems.push({ id: prod.id, name: prod.name, qty, sellPrice, costPrice, subtotal });
     }
@@ -73,28 +83,69 @@ export async function POST(
       return NextResponse.json({ error: "Produk tidak ditemukan." }, { status: 400 });
     }
 
-    // Upsert customer in CRM
-    const custRes = await query<{ id: string }>(
-      `INSERT INTO customers (store_id, name, whatsapp_number, segment, total_orders, total_spent, last_order_at)
-       VALUES ($1, $2, $3, 'baru', 1, $4, NOW())
-       ON CONFLICT (store_id, whatsapp_number)
-       DO UPDATE SET
-         name = EXCLUDED.name,
-         total_orders = customers.total_orders + 1,
-         total_spent = customers.total_spent + EXCLUDED.total_spent,
-         last_order_at = NOW(),
-         segment = CASE WHEN customers.total_orders + 1 >= 3 THEN 'langganan' ELSE customers.segment END
-       RETURNING id`,
-      [store.id, customerName, normalizedWa, totalAmount]
-    );
-    const customerId = custRes.rows[0]?.id || null;
+    // Apply promo voucher if provided & valid
+    let appliedPromoCode: string | null = null;
+    let discountAmount = 0;
+    if (promoCodeInput) {
+      const vRes = await query<{ code: string; discount_percent: number; max_discount: string }>(
+        `SELECT code, discount_percent, max_discount
+         FROM store_vouchers
+         WHERE store_id = $1 AND code = $2 AND is_active = TRUE
+         LIMIT 1`,
+        [store.id, promoCodeInput]
+      );
+      if (vRes.rows[0]) {
+        const raw = Math.round((subtotalAmount * vRes.rows[0].discount_percent) / 100);
+        discountAmount = Math.min(raw, Number(vRes.rows[0].max_discount), subtotalAmount);
+        appliedPromoCode = vRes.rows[0].code;
+      }
+    }
+
+    const totalAmount = Math.max(0, subtotalAmount - discountAmount);
+    const finalProfit = Math.max(0, totalProfit - discountAmount);
+
+    // Upsert customer in CRM (skip dummy WA on walk-in kiosk orders without phone)
+    let customerId: string | null = null;
+    if (normalizedWa.length >= 9) {
+      const custRes = await query<{ id: string }>(
+        `INSERT INTO customers (store_id, name, whatsapp_number, segment, total_orders, total_spent, last_order_at)
+         VALUES ($1, $2, $3, 'baru', 1, $4, NOW())
+         ON CONFLICT (store_id, whatsapp_number)
+         DO UPDATE SET
+           name = EXCLUDED.name,
+           total_orders = customers.total_orders + 1,
+           total_spent = customers.total_spent + EXCLUDED.total_spent,
+           last_order_at = NOW(),
+           segment = CASE WHEN customers.total_orders + 1 >= 3 THEN 'langganan' ELSE customers.segment END
+         RETURNING id`,
+        [store.id, customerName || "Pelanggan", normalizedWa, totalAmount]
+      );
+      customerId = custRes.rows[0]?.id || null;
+    }
 
     const invoiceCode = `SDW-${Date.now().toString().slice(-6)}`;
     const txRes = await query<{ id: string }>(
-      `INSERT INTO sales_transactions (store_id, customer_id, channel, invoice_code, total_amount, total_profit, payment_method)
-       VALUES ($1, $2, 'whatsapp', $3, $4, $5, $6)
+      `INSERT INTO sales_transactions (
+         store_id, customer_id, channel, invoice_code, total_amount, total_profit,
+         payment_method, order_status, fulfillment_type, delivery_address, order_notes,
+         promo_code, discount_amount
+       )
+       VALUES ($1, $2, $12, $3, $4, $5, $6, 'MENUNGGU', $7, $8, $9, $10, $11)
        RETURNING id`,
-      [store.id, customerId, invoiceCode, totalAmount, totalProfit, paymentMethod]
+      [
+        store.id,
+        customerId,
+        invoiceCode,
+        totalAmount,
+        finalProfit,
+        paymentMethod,
+        fulfillmentType,
+        deliveryAddress || null,
+        orderNotes || null,
+        appliedPromoCode,
+        discountAmount,
+        isKiosk ? "kiosk" : "whatsapp",
+      ]
     );
     const txId = txRes.rows[0].id;
 
@@ -113,6 +164,10 @@ export async function POST(
     return NextResponse.json({
       invoiceCode,
       totalAmount,
+      discountAmount,
+      promoCode: appliedPromoCode,
+      fulfillmentType,
+      orderStatus: "MENUNGGU",
       storeName: store.name,
       storeWhatsapp: store.whatsapp_number,
       trackUrl: `/lacak/${invoiceCode}`,

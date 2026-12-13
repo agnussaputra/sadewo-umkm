@@ -16,6 +16,7 @@ import {
   ShieldCheck,
   ShoppingBag,
   User,
+  ClipboardList,
 } from "lucide-react";
 import { useSadewoStore } from "@/store/useSadewoStore";
 import SadewoCopilot from "@/components/SadewoCopilot";
@@ -24,6 +25,7 @@ import SadewoLogo from "@/components/SadewoLogo";
 
 const DESKTOP_NAV = [
   { href: "/dashboard", label: "Beranda", icon: Home },
+  { href: "/pesanan", label: "Pesanan & Laporan", icon: ClipboardList },
   { href: "/stok-prediksi", label: "Scan Nota & Stok", icon: ScanLine },
   { href: "/studio-iklan", label: "Studio Poster", icon: ImageIcon },
   { href: "/whatsapp", label: "WhatsApp CRM", icon: MessageCircle },
@@ -209,13 +211,13 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
         </Link>
 
         <Link
-          href="/studio-iklan"
+          href="/pesanan"
           className={`flex min-w-[56px] flex-col items-center justify-center gap-0.5 py-1 text-[10px] font-bold transition active:scale-90 ${
-            pathname === "/studio-iklan" ? "text-[#00B14F]" : "text-[#6B7280]"
+            pathname === "/pesanan" ? "text-[#00B14F]" : "text-[#6B7280]"
           }`}
         >
-          <ImageIcon className="h-5 w-5" strokeWidth={pathname === "/studio-iklan" ? 2.4 : 1.8} />
-          <span>Poster</span>
+          <ClipboardList className="h-5 w-5" strokeWidth={pathname === "/pesanan" ? 2.4 : 1.8} />
+          <span>Pesanan</span>
         </Link>
 
         {/* Elevated Center Gojek-Style Action Button */}

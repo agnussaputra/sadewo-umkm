@@ -26,6 +26,8 @@ import {
   TrendingUp,
   Zap,
   Tag,
+  Megaphone,
+  ClipboardList,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 import { getUmkmTheme, getProductVisual } from "@/lib/umkm-themes";
@@ -82,6 +84,8 @@ export default function DashboardPage() {
   } | null>(null);
   const [copied, setCopied] = useState(false);
   const [copiedStoreLink, setCopiedStoreLink] = useState(false);
+  const [announcement, setAnnouncement] = useState<{ id: string; title: string; message: string } | null>(null);
+  const [dismissedAnn, setDismissedAnn] = useState(false);
 
   function fetchLive(initial = false) {
     fetch("/api/dashboard")
@@ -98,6 +102,12 @@ export default function DashboardPage() {
 
   useEffect(() => {
     fetchLive(true);
+    fetch("/api/announcements")
+      .then((r) => r.json())
+      .then((d) => {
+        if (d?.announcement) setAnnouncement(d.announcement);
+      })
+      .catch(() => {});
     const timer = setInterval(() => fetchLive(false), 15000);
     return () => clearInterval(timer);
   }, []);
@@ -411,20 +421,43 @@ export default function DashboardPage() {
         </Link>
       </section>
 
+      {/* Pengumuman Global dari Founder SADEWO (jika aktif) */}
+      {announcement && !dismissedAnn && (
+        <div className="flex items-start justify-between gap-3 rounded-2xl border border-[#BBF7D0] bg-[#ECFDF3] px-4 py-3 text-xs animate-fade-up">
+          <div className="flex items-start gap-2.5 min-w-0">
+            <span className="mt-0.5 flex h-7 w-7 shrink-0 items-center justify-center rounded-xl bg-[#00B14F] text-white">
+              <Megaphone className="h-3.5 w-3.5" />
+            </span>
+            <div className="min-w-0">
+              <p className="font-extrabold text-[#00883D]">{announcement.title}</p>
+              <p className="mt-0.5 text-[#374151] leading-snug">{announcement.message}</p>
+            </div>
+          </div>
+          <button
+            type="button"
+            onClick={() => setDismissedAnn(true)}
+            className="shrink-0 p-1 text-[#6B7280] hover:text-[#111827] cursor-pointer"
+            aria-label="Tutup pengumuman"
+          >
+            <X className="h-3.5 w-3.5" />
+          </button>
+        </div>
+      )}
+
       {/* ================================================================
           3. 5-ICON FLOATING WHITE DOCK (GoSend / GoMart / GoTagihan Style)
       ================================================================ */}
       <section className="rounded-2xl border border-[#E5E7EB] bg-white px-2 py-3.5 shadow-xs animate-fade-up">
         <div className="grid grid-cols-5 gap-1">
           <Link
-            href="/stok-prediksi"
+            href="/pesanan"
             className="flex flex-col items-center gap-1.5 active:scale-90 transition-transform"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-[#ECFDF3] text-[#00B14F]">
-              <ShoppingBag className="h-5 w-5" strokeWidth={2.1} />
+              <ClipboardList className="h-5 w-5" strokeWidth={2.1} />
             </div>
             <span className="text-[10.5px] font-semibold text-[#111827] text-center leading-tight">
-              Stok
+              Pesanan
             </span>
           </Link>
 
