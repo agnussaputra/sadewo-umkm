@@ -101,9 +101,16 @@ export default function PublicStorefrontPage() {
         body: JSON.stringify({ query: aiQuery.trim() }),
       });
       const data = await res.json();
-      if (data.greeting) setAiGreeting(data.greeting);
-      if (Array.isArray(data.recommendedProductIds)) {
-        setRecommendedIds(data.recommendedProductIds);
+      if (!res.ok) {
+        setAiGreeting(data.error || "Maaf, asisten belanja sedang sibuk. Coba lagi sebentar ya.");
+      } else {
+        if (data.greeting) setAiGreeting(data.greeting);
+        const ids = Array.isArray(data.recommendedProductIds)
+          ? data.recommendedProductIds
+          : Array.isArray(data.recommendedIds)
+          ? data.recommendedIds
+          : [];
+        setRecommendedIds(ids);
       }
     } finally {
       setAiLoading(false);

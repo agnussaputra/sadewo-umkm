@@ -11,7 +11,7 @@ export async function POST(
   try {
     const { slug } = await context.params;
     const body = await req.json();
-    const preference = String(body.preference || "").trim();
+    const preference = String(body.preference || body.query || "").trim();
 
     if (!preference) {
       return NextResponse.json({ error: "Tulis atau ucapkan apa yang sedang kamu cari" }, { status: 400 });
@@ -89,6 +89,7 @@ WAJIB balas JSON valid dengan key:
     return NextResponse.json({
       greeting,
       recommendedIds,
+      recommendedProductIds: recommendedIds,
       aiEngine: modelUsed ? `Groq AI Shopper (${modelUsed})` : "Asisten Pintar SADEWO",
     });
   } catch (err) {

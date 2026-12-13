@@ -1,3 +1,5 @@
+export const maxDuration = 60;
+
 import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
 
@@ -13,9 +15,9 @@ export async function POST(
   try {
     const { slug } = await context.params;
     const body = await req.json();
-    const customerName = String(body.customerName || "").trim();
-    const customerWa = String(body.customerWa || "").replace(/[^0-9]/g, "");
-    const paymentMethod = String(body.paymentMethod || "qris");
+    const customerName = String(body.customerName || body.buyerName || "").trim();
+    const customerWa = String(body.customerWa || body.buyerWhatsapp || "").replace(/[^0-9]/g, "");
+    const paymentMethod = String(body.paymentMethod || "qris").toLowerCase();
     const items: CartOrderItem[] = Array.isArray(body.items) ? body.items : [];
 
     if (!customerName || customerWa.length < 9) {

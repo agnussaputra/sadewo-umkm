@@ -4,7 +4,7 @@ import { useEffect, useState } from "react";
 import { useParams } from "next/navigation";
 import Link from "next/link";
 import { CheckCircle2, Loader2, MessageCircle, Share2, Store, Receipt } from "lucide-react";
-import { formatRupiah } from "@/lib/format";
+import { formatRupiah, normalizeWaNumber } from "@/lib/format";
 
 interface OrderDetail {
   invoiceCode: string;
@@ -54,7 +54,7 @@ export default function LacakPesananPage() {
 
   const waSummary = `Halo ${order.store.name}! Saya ${order.customerName} sudah memesan dengan kode struk ${order.invoiceCode} total ${formatRupiah(order.totalAmount)} (${order.paymentMethod.toUpperCase()}). Mohon diproses ya!`;
   const waHref = order.store.whatsapp
-    ? `https://wa.me/${order.store.whatsapp}?text=${encodeURIComponent(waSummary)}`
+    ? `https://wa.me/${normalizeWaNumber(order.store.whatsapp)}?text=${encodeURIComponent(waSummary)}`
     : null;
 
   return (

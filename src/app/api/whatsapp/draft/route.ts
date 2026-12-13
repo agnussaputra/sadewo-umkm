@@ -12,6 +12,7 @@ export async function POST(req: Request) {
   try {
     const body = await req.json();
     const segment = String(body.segment || "semua");
+    const promoGoal = String(body.promoGoal || "").trim();
 
     const [store, productsRes] = await Promise.all([
       getActiveStore(session.storeId),
@@ -35,7 +36,7 @@ Tulis 1 pesan promo WhatsApp yang hangat, sopan, singkat (maksimal 3 kalimat), m
 
     const aiMsg = await callGroqChat(
       systemPrompt,
-      `Toko: ${store?.name || "Toko Kami"}. Target: ${segLabel[segment] || "semua pelanggan"}. Produk unggulan: ${featured}.`,
+      `Toko: ${store?.name || "Toko Kami"}. Target: ${segLabel[segment] || "semua pelanggan"}. Produk unggulan: ${featured}.${promoGoal ? ` Tujuan / promo khusus: ${promoGoal}.` : ""}`,
       false
     );
 
@@ -51,7 +52,9 @@ Tulis 1 pesan promo WhatsApp yang hangat, sopan, singkat (maksimal 3 kalimat), m
       semua: `Halo Kak {nama}! Spesial hari ini di ${store?.name || "toko kami"}, ${featured} lagi ready dan ada penawaran hemat. Yuk pesan lewat WhatsApp sekarang sebelum kehabisan!`,
     };
 
-    return NextResponse.json({ message: fallbacks[segment] || fallbacks.semua });
+    const baseFallback = fallbacks[segment] || fallbacks.semua;
+    const finalFallback = promoGoal ? `${baseFallback} (${promoGoal})` : baseFallback;
+    return NextResponse.json({ message: finalFallback });
   } catch (err) {
     console.error("whatsapp draft error:", err);
     return NextResponse.json({ error: "Gagal membuat draf promo WA" }, { status: 500 });
