@@ -31,6 +31,45 @@ interface Props {
   compact?: boolean;
 }
 
+
+function compressImageFile(file: File, maxDim = 1280, quality = 0.82): Promise<string> {
+  return new Promise((resolve, reject) => {
+    const reader = new FileReader();
+    reader.onerror = () => reject(new Error("Gagal membaca file gambar"));
+    reader.onload = () => {
+      const img = new Image();
+      img.onerror = () => resolve(String(reader.result));
+      img.onload = () => {
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) {
+            h = Math.round((h * maxDim) / w);
+            w = maxDim;
+          } else {
+            w = Math.round((w * maxDim) / h);
+            h = maxDim;
+          }
+        }
+        const canvas = document.createElement("canvas");
+        canvas.width = w;
+        canvas.height = h;
+        const ctx = canvas.getContext("2d");
+        if (!ctx) {
+          resolve(String(reader.result));
+          return;
+        }
+        ctx.fillStyle = "#FFFFFF";
+        ctx.fillRect(0, 0, w, h);
+        ctx.drawImage(img, 0, 0, w, h);
+        resolve(canvas.toDataURL("image/jpeg", quality));
+      };
+      img.src = String(reader.result);
+    };
+    reader.readAsDataURL(file);
+  });
+}
+
 export default function QuickReceiptScanner({ receiptExample, onSaved }: Props) {
   const [preview, setPreview] = useState<string | null>(null);
   const [scanning, setScanning] = useState(false);
@@ -45,21 +84,16 @@ export default function QuickReceiptScanner({ receiptExample, onSaved }: Props) 
   async function handleFileSelect(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 7 * 1024 * 1024) {
-      setError("Ukuran foto maksimal 7 MB.");
-      return;
-    }
     setError("");
     setSuccessMsg("");
     setItems([]);
-
-    const reader = new FileReader();
-    reader.onload = async () => {
-      const dataUrl = String(reader.result);
+    try {
+      const dataUrl = await compressImageFile(file, 1280, 0.82);
       setPreview(dataUrl);
       await scanPhoto(dataUrl);
-    };
-    reader.readAsDataURL(file);
+    } catch {
+      setError("Gagal memproses file foto. Coba pilih foto lain.");
+    }
   }
 
   async function scanPhoto(dataUrl: string) {
@@ -71,16 +105,23 @@ export default function QuickReceiptScanner({ receiptExample, onSaved }: Props) 
         headers: { "Content-Type": "application/json" },
         body: JSON.stringify({ imageDataUrl: dataUrl, saveNow: autoSave }),
       });
-      const data = await res.json();
+      const rawText = await res.text();
+      let data: Record<string, unknown> = {};
+      try {
+        data = JSON.parse(rawText);
+      } catch {
+        setError(`Server mengembalikan respons tak terduga (HTTP ${res.status}). Coba foto ulang atau periksa GEMINI_API_KEY di Vercel.`);
+        return;
+      }
       if (!res.ok) {
-        setError(data.error || "Gagal membaca foto nota");
+        setError(String(data.error || `Gagal membaca foto nota (HTTP ${res.status})`));
       } else {
-        setItems(data.items || []);
-        setSummary(data.summary || "Rincian nota berhasil dibaca.");
-        setEngine(data.aiEngine || "Vision AI");
-        if (autoSave && data.savedCount > 0) {
+        setItems((data.items as ScannedReceiptItem[]) || []);
+        setSummary(String(data.summary || "Rincian nota berhasil dibaca."));
+        setEngine(String(data.aiEngine || "Vision AI"));
+        if (autoSave && Number(data.savedCount || 0) > 0) {
           setSuccessMsg(
-            `Tersimpan otomatis: ${data.updatedCount || 0} stok ditambah & ${data.createdCount || 0} barang baru masuk.`
+            `Tersimpan otomatis: ${Number(data.updatedCount || 0)} stok ditambah & ${Number(data.createdCount || 0)} barang baru masuk.`
           );
           if (onSaved) onSaved();
         }

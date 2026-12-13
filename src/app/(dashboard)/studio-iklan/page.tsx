@@ -112,6 +112,20 @@ export default function StudioIklanPage() {
   const [shareMsg, setShareMsg] = useState("");
   const [error, setError] = useState("");
 
+  // Pre-fill otomatis jika dipanggil dari Perintah Suara SADEWO Voice Agent
+  useEffect(() => {
+    if (typeof window === "undefined") return;
+    const sp = new URLSearchParams(window.location.search);
+    const qProduct = sp.get("product");
+    const qPrice = sp.get("price");
+    const qHeadline = sp.get("headline");
+    const qPromo = sp.get("promo");
+    if (qProduct) setProductName(qProduct);
+    if (qPrice && /^\d+$/.test(qPrice)) setPrice(qPrice);
+    if (qHeadline) setHeadline(qHeadline);
+    if (qPromo) setPromoNote(qPromo);
+  }, []);
+
   useEffect(() => {
     fetch("/api/ai-promo")
       .then((r) => r.json())
@@ -140,14 +154,29 @@ export default function StudioIklanPage() {
   function handleReferencePhotoUpload(e: React.ChangeEvent<HTMLInputElement>) {
     const file = e.target.files?.[0];
     if (!file) return;
-    if (file.size > 6 * 1024 * 1024) {
-      setError("Ukuran foto maksimal 6 MB agar cepat diproses Nano Banana AI.");
-      return;
-    }
     const reader = new FileReader();
     reader.onload = () => {
-      setReferencePhoto(String(reader.result));
-      setError("");
+      const img = new Image();
+      img.onload = () => {
+        const maxDim = 1024;
+        let w = img.width;
+        let h = img.height;
+        if (w > maxDim || h > maxDim) {
+          if (w >= h) { h = Math.round((h * maxDim) / w); w = maxDim; }
+          else { w = Math.round((w * maxDim) / h); h = maxDim; }
+        }
+        const c = document.createElement("canvas");
+        c.width = w; c.height = h;
+        const ctx = c.getContext("2d");
+        if (ctx) {
+          ctx.drawImage(img, 0, 0, w, h);
+          setReferencePhoto(c.toDataURL("image/jpeg", 0.82));
+        } else {
+          setReferencePhoto(String(reader.result));
+        }
+        setError("");
+      };
+      img.src = String(reader.result);
     };
     reader.readAsDataURL(file);
   }

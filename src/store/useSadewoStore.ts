@@ -6,6 +6,7 @@ export interface StoreSummary {
   id: string;
   name: string;
   slug?: string;
+  whatsapp_number?: string;
   category: string;
   subscription_plan: "free" | "pro" | "b2b";
   ai_token_balance: number;

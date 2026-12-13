@@ -1,44 +1,116 @@
 "use client";
 
-import { useState } from "react";
-import { Bot, X, Send, Sparkles, Loader2 } from "lucide-react";
+import { useState, useRef, useEffect } from "react";
+import { useRouter } from "next/navigation";
+import {
+  Sparkles,
+  X,
+  Send,
+  Loader2,
+  Bot,
+  Mic,
+  Volume2,
+  VolumeX,
+  CheckCircle2,
+  ArrowUpRight,
+  MessageCircle,
+} from "lucide-react";
+import VoiceMicButton from "@/components/VoiceMicButton";
 
-const QUICK_PROMPTS = [
+interface ActionResult {
+  type: "record_sale" | "restock_product" | "create_poster" | "send_wa_promo" | "add_customer" | "navigate";
+  title: string;
+  summary: string;
+  href?: string;
+  ctaLabel?: string;
+  waLinks?: { name: string; phone: string; waUrl: string }[];
+}
+
+interface ChatMessage {
+  role: "user" | "ai";
+  text: string;
+  poweredBy?: string;
+  actionResult?: ActionResult | null;
+}
+
+const QUICK_COMMANDS = [
+  "Buatin poster promo produk terlaris",
+  "Kirim promo WA ke pelanggan lama",
   "Stok apa yang harus dibeli minggu ini?",
-  "Siapa pelanggan lama yang perlu disapa?",
-  "Cara naikkan omzet minggu ini?",
+  "Catat penjualan minyak goreng 2",
 ];
 
 export default function SadewoCopilot() {
+  const router = useRouter();
   const [open, setOpen] = useState(false);
   const [input, setInput] = useState("");
   const [loading, setLoading] = useState(false);
-  const [messages, setMessages] = useState<{ role: "user" | "ai"; text: string; via?: string }[]>([
+  const [voiceReplyEnabled, setVoiceReplyEnabled] = useState(false);
+  const [messages, setMessages] = useState<ChatMessage[]>([
     {
       role: "ai",
-      text: "Halo! Saya SADEWO AI, asisten bisnis 24 jam kamu. Tanya apa saja soal stok, omzet, atau ide promo toko kamu.",
+      text: "Halo! Saya Asisten Aksi SADEWO. Tekan tombol Bicara atau ketik perintah — saya bisa langsung catat penjualan, tambah stok, siapkan poster promo, atau kirim pesan WhatsApp ke pelanggan kamu.",
     },
   ]);
+  const endRef = useRef<HTMLDivElement>(null);
 
-  async function askCopilot(questionText: string) {
-    const q = questionText.trim();
-    if (!q || loading) return;
-    setMessages((prev) => [...prev, { role: "user", text: q }]);
+  useEffect(() => {
+    endRef.current?.scrollIntoView({ behavior: "smooth" });
+  }, [messages, open]);
+
+  function speakIndonesian(text: string) {
+    if (!voiceReplyEnabled || typeof window === "undefined" || !("speechSynthesis" in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = "id-ID";
+      utter.rate = 1.05;
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // ignore
+    }
+  }
+
+  async function sendQuestion(q?: string) {
+    const text = (q ?? input).trim();
+    if (!text || loading) return;
     setInput("");
+    setMessages((prev) => [...prev, { role: "user", text }]);
     setLoading(true);
+
     try {
       const res = await fetch("/api/ai-copilot", {
         method: "POST",
         headers: { "Content-Type": "application/json" },
-        body: JSON.stringify({ question: q }),
+        body: JSON.stringify({ question: text }),
       });
       const data = await res.json();
+      const replyText = data.reply || data.error || "Maaf, coba ucapkan perintah sekali lagi.";
+      const actionResult: ActionResult | null = data.actionResult || null;
+
       setMessages((prev) => [
         ...prev,
-        { role: "ai", text: data.reply || data.error || "Maaf, coba tanya lagi ya.", via: data.poweredBy },
+        {
+          role: "ai",
+          text: replyText,
+          poweredBy: data.poweredBy,
+          actionResult,
+        },
       ]);
+
+      speakIndonesian(replyText);
+
+      // Jika perintahnya membuka halaman (navigate), langsung navigasi halus
+      if (actionResult?.type === "navigate" && actionResult.href) {
+        setTimeout(() => {
+          router.push(actionResult.href!);
+        }, 700);
+      }
     } catch {
-      setMessages((prev) => [...prev, { role: "ai", text: "Koneksi terputus, coba lagi." }]);
+      setMessages((prev) => [
+        ...prev,
+        { role: "ai", text: "Koneksi terganggu. Coba lagi sebentar ya." },
+      ]);
     } finally {
       setLoading(false);
     }
@@ -46,83 +118,176 @@ export default function SadewoCopilot() {
 
   return (
     <>
+      {/* Floating Editorial Voice & Action Trigger */}
       {!open && (
         <button
-          type="button"
           onClick={() => setOpen(true)}
-          className="fixed bottom-20 right-4 z-40 inline-flex items-center gap-2 rounded-full bg-gradient-to-r from-slate-900 to-emerald-900 px-4 py-3 text-xs font-bold text-white shadow-lg ring-2 ring-white transition hover:scale-105 md:bottom-6 md:right-6"
+          aria-label="Buka Perintah Suara dan AI SADEWO"
+          className="fixed bottom-20 lg:bottom-6 right-4 lg:right-6 z-40 flex items-center gap-2.5 bg-[#1B4332] hover:bg-[#143326] text-white pl-3.5 pr-4 py-3 rounded-full shadow-lg border border-[#2D6A4F]/40 transition-all cursor-pointer"
         >
-          <Sparkles className="h-4 w-4 text-emerald-400" />
-          Tanya AI
+          <span className="w-7 h-7 rounded-full bg-white/15 flex items-center justify-center">
+            <Mic className="w-3.5 h-3.5 text-[#D8F3DC]" />
+          </span>
+          <span className="text-sm font-semibold tracking-tight">Perintah AI</span>
         </button>
       )}
 
+      {/* Actionable Voice & Chat Drawer */}
       {open && (
-        <div className="fixed bottom-20 right-4 z-50 flex w-[calc(100vw-2rem)] max-w-sm flex-col overflow-hidden rounded-3xl border border-slate-200 bg-white shadow-2xl md:bottom-6 md:right-6">
-          <div className="flex items-center justify-between bg-slate-900 px-4 py-3.5 text-white">
+        <div className="fixed bottom-4 right-4 left-4 sm:left-auto z-50 sm:w-[410px] bg-white rounded-2xl shadow-2xl border border-[#E6E3DC] flex flex-col overflow-hidden max-h-[82vh]">
+          {/* Header */}
+          <div className="bg-[#1B4332] text-white px-4 py-3.5 flex items-center justify-between">
             <div className="flex items-center gap-2.5">
-              <div className="flex h-8 w-8 items-center justify-center rounded-xl bg-emerald-600">
-                <Bot className="h-4 w-4 text-white" />
+              <div className="w-9 h-9 rounded-xl bg-white/15 flex items-center justify-center">
+                <Bot className="w-5 h-5 text-[#D8F3DC]" />
               </div>
               <div>
-                <p className="text-sm font-bold leading-none">SADEWO AI Co-Pilot</p>
-                <p className="mt-0.5 text-[10px] text-emerald-300">Asisten Bisnis Pribadi 24 Jam</p>
+                <p className="text-sm font-bold leading-tight tracking-tight">SADEWO Voice Agent</p>
+                <p className="text-[11px] text-[#D8F3DC]/90">Bicara langsung • Eksekusi otomatis</p>
               </div>
             </div>
-            <button onClick={() => setOpen(false)} className="rounded-lg p-1 text-slate-400 hover:bg-white/10 hover:text-white">
-              <X className="h-4 w-4" />
-            </button>
+            <div className="flex items-center gap-1">
+              <button
+                onClick={() => setVoiceReplyEnabled((v) => !v)}
+                title={voiceReplyEnabled ? "Matikan suara balasan" : "Aktifkan suara balasan AI"}
+                className="p-2 rounded-lg hover:bg-white/10 text-white/85 cursor-pointer"
+              >
+                {voiceReplyEnabled ? <Volume2 className="w-4 h-4" /> : <VolumeX className="w-4 h-4" />}
+              </button>
+              <button
+                onClick={() => setOpen(false)}
+                className="p-2 rounded-lg hover:bg-white/10 text-white/85 cursor-pointer"
+                aria-label="Tutup panel AI"
+              >
+                <X className="w-4 h-4" />
+              </button>
+            </div>
           </div>
 
-          <div className="h-72 space-y-2.5 overflow-y-auto bg-slate-50 p-3.5">
+          {/* Messages */}
+          <div className="flex-1 overflow-y-auto p-4 space-y-3 bg-[#F7F6F2] min-h-[260px]">
             {messages.map((m, idx) => (
-              <div key={idx} className={`flex ${m.role === "user" ? "justify-end" : "justify-start"}`}>
+              <div key={idx} className={`flex flex-col ${m.role === "user" ? "items-end" : "items-start"}`}>
                 <div
-                  className={`max-w-[85%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
+                  className={`max-w-[88%] rounded-2xl px-3.5 py-2.5 text-xs leading-relaxed ${
                     m.role === "user"
-                      ? "bg-emerald-600 text-white"
-                      : "border border-slate-200 bg-white text-slate-800 shadow-2xs"
+                      ? "bg-[#1B4332] text-white rounded-br-sm"
+                      : "bg-white text-[#141413] border border-[#E6E3DC] rounded-bl-sm shadow-xs"
                   }`}
                 >
                   <p className="whitespace-pre-line">{m.text}</p>
-                  {m.via && <p className="mt-1 text-[10px] font-semibold text-emerald-600">{m.via}</p>}
+
+                  {/* Kartu Aksi Nyata yang Sudah Dieksekusi */}
+                  {m.actionResult && (
+                    <div className="mt-2.5 pt-2.5 border-t border-[#E6E3DC] space-y-2">
+                      <div className="flex items-start gap-2 bg-[#E9F5EE] text-[#1B4332] rounded-xl p-2.5">
+                        <CheckCircle2 className="w-4 h-4 shrink-0 mt-0.5" />
+                        <div className="min-w-0">
+                          <p className="font-bold text-[11px]">{m.actionResult.title}</p>
+                          <p className="text-[11px] text-[#2D6A4F] leading-snug mt-0.5">
+                            {m.actionResult.summary}
+                          </p>
+                        </div>
+                      </div>
+
+                      {/* Tombol Direct WhatsApp ke Pelanggan Real */}
+                      {m.actionResult.waLinks && m.actionResult.waLinks.length > 0 && (
+                        <div className="space-y-1.5">
+                          {m.actionResult.waLinks.map((w, wIdx) => (
+                            <a
+                              key={wIdx}
+                              href={w.waUrl}
+                              target="_blank"
+                              rel="noopener noreferrer"
+                              className="flex items-center justify-between gap-2 w-full px-3 py-2 rounded-xl bg-[#25D366]/10 hover:bg-[#25D366]/20 text-[#14532D] border border-[#25D366]/30 text-[11px] font-semibold transition-colors"
+                            >
+                              <span className="flex items-center gap-1.5 truncate">
+                                <MessageCircle className="w-3.5 h-3.5 shrink-0 text-[#16A34A]" />
+                                Kirim WA ke {w.name}
+                              </span>
+                              <ArrowUpRight className="w-3.5 h-3.5 shrink-0" />
+                            </a>
+                          ))}
+                        </div>
+                      )}
+
+                      {/* Tombol Aksi Navigasi / Generate Poster */}
+                      {m.actionResult.href && (
+                        <button
+                          onClick={() => {
+                            setOpen(false);
+                            router.push(m.actionResult!.href!);
+                          }}
+                          className="w-full flex items-center justify-center gap-1.5 px-3 py-2 rounded-xl bg-[#141413] hover:bg-[#2B2B29] text-white text-[11px] font-semibold transition-colors cursor-pointer"
+                        >
+                          <Sparkles className="w-3.5 h-3.5" />
+                          {m.actionResult.ctaLabel || "Buka Halaman"}
+                          <ArrowUpRight className="w-3.5 h-3.5" />
+                        </button>
+                      )}
+                    </div>
+                  )}
+
+                  {m.poweredBy && (
+                    <p className="text-[9px] text-[#8E8B82] mt-1.5">{m.poweredBy}</p>
+                  )}
                 </div>
               </div>
             ))}
+
+            {loading && (
+              <div className="flex justify-start">
+                <div className="bg-white border border-[#E6E3DC] rounded-2xl px-3.5 py-2.5 text-xs text-[#5C5B57] flex items-center gap-2">
+                  <Loader2 className="w-3.5 h-3.5 animate-spin text-[#1B4332]" />
+                  SADEWO sedang mengeksekusi perintah...
+                </div>
+              </div>
+            )}
+            <div ref={endRef} />
           </div>
 
-          <div className="flex flex-wrap gap-1.5 border-t border-slate-100 bg-white px-3 py-2">
-            {QUICK_PROMPTS.map((qp) => (
+          {/* Contoh Perintah Cepat */}
+          <div className="px-3 py-2 bg-white border-t border-[#E6E3DC] flex gap-1.5 overflow-x-auto">
+            {QUICK_COMMANDS.map((q) => (
               <button
-                key={qp}
-                type="button"
-                onClick={() => askCopilot(qp)}
-                className="rounded-full bg-slate-100 px-2.5 py-1 text-[10px] font-semibold text-slate-700 hover:bg-emerald-50 hover:text-emerald-700"
+                key={q}
+                onClick={() => sendQuestion(q)}
+                disabled={loading}
+                className="shrink-0 text-[11px] font-medium px-2.5 py-1 rounded-full bg-[#F7F6F2] hover:bg-[#E9F5EE] text-[#141413] hover:text-[#1B4332] border border-[#E6E3DC] transition-colors cursor-pointer"
               >
-                {qp}
+                {q}
               </button>
             ))}
           </div>
 
+          {/* Input + Big Voice Button */}
           <form
             onSubmit={(e) => {
               e.preventDefault();
-              askCopilot(input);
+              sendQuestion();
             }}
-            className="flex gap-2 border-t border-slate-100 bg-white p-3"
+            className="p-3 bg-white border-t border-[#E6E3DC] flex items-center gap-2"
           >
+            <VoiceMicButton
+              compact
+              label="Bicara"
+              onTranscript={(text) => setInput(text)}
+              onAutoSubmit={(text) => sendQuestion(text)}
+            />
             <input
+              type="text"
               value={input}
               onChange={(e) => setInput(e.target.value)}
-              placeholder="Ketik pertanyaan kamu..."
-              className="flex-1 rounded-xl border border-slate-200 bg-slate-50 px-3 py-2 text-xs outline-none focus:border-emerald-500 focus:bg-white"
+              placeholder="Atau ketik perintah..."
+              className="flex-1 min-w-0 px-3 py-2 rounded-xl border border-[#E6E3DC] bg-[#F7F6F2] text-xs text-[#141413] placeholder:text-[#8E8B82] focus:outline-none focus:border-[#1B4332] focus:bg-white"
             />
             <button
               type="submit"
-              disabled={loading}
-              className="inline-flex items-center justify-center rounded-xl bg-slate-900 px-3 text-white hover:bg-slate-800 disabled:opacity-60"
+              disabled={loading || !input.trim()}
+              className="p-2.5 rounded-xl bg-[#141413] hover:bg-[#2B2B29] text-white disabled:opacity-40 cursor-pointer shrink-0"
+              aria-label="Kirim perintah"
             >
-              {loading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Send className="h-4 w-4" />}
+              <Send className="w-4 h-4" />
             </button>
           </form>
         </div>

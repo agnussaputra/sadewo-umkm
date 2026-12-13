@@ -5,159 +5,227 @@ import { Mic, Square, Loader2 } from "lucide-react";
 
 interface VoiceMicButtonProps {
   onTranscript: (text: string) => void;
+  onAutoSubmit?: (text: string) => void;
   label?: string;
   compact?: boolean;
+  className?: string;
 }
 
-interface SpeechRecognitionLike {
+type SpeechRecInstance = {
   lang: string;
   interimResults: boolean;
+  continuous: boolean;
   maxAlternatives: number;
   start: () => void;
   stop: () => void;
-  onresult: ((ev: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
-  onerror: (() => void) | null;
+  onresult: ((e: { results: ArrayLike<ArrayLike<{ transcript: string }>> }) => void) | null;
+  onerror: ((e: { error?: string }) => void) | null;
   onend: (() => void) | null;
-}
+};
 
 export default function VoiceMicButton({
   onTranscript,
+  onAutoSubmit,
   label = "Bicara",
   compact = false,
+  className = "",
 }: VoiceMicButtonProps) {
-  const [recording, setRecording] = useState(false);
-  const [processing, setProcessing] = useState(false);
-  const [statusTip, setStatusTip] = useState("");
-  const recorderRef = useRef<MediaRecorder | null>(null);
-  const speechRef = useRef<SpeechRecognitionLike | null>(null);
-  const chunksRef = useRef<BlobPart[]>([]);
+  const [status, setStatus] = useState<"idle" | "listening" | "processing">("idle");
+  const [error, setError] = useState("");
+  const [liveHint, setLiveHint] = useState("");
+  const mediaRecorderRef = useRef<MediaRecorder | null>(null);
+  const chunksRef = useRef<Blob[]>([]);
+  const recognitionRef = useRef<SpeechRecInstance | null>(null);
+  const finalTranscriptRef = useRef<string>("");
 
-  async function toggleRecording() {
-    if (processing) return;
-
-    if (recording) {
-      if (speechRef.current) {
-        speechRef.current.stop();
-        speechRef.current = null;
-      }
-      if (recorderRef.current) {
-        recorderRef.current.stop();
-      }
-      setRecording(false);
-      return;
+  function deliverText(rawText: string) {
+    const clean = rawText.trim();
+    if (!clean) return;
+    onTranscript(clean);
+    if (onAutoSubmit) {
+      onAutoSubmit(clean);
     }
+  }
 
-    setStatusTip("");
-
-    // Mode 1: Instant Web Speech API (id-ID) on Android/Chrome
-    const win = window as unknown as {
-      SpeechRecognition?: new () => SpeechRecognitionLike;
-      webkitSpeechRecognition?: new () => SpeechRecognitionLike;
-    };
-    const SpeechCtor = win.SpeechRecognition || win.webkitSpeechRecognition;
-
-    if (SpeechCtor) {
-      try {
-        const recognition = new SpeechCtor();
-        recognition.lang = "id-ID";
-        recognition.interimResults = false;
-        recognition.maxAlternatives = 1;
-        recognition.onresult = (ev) => {
-          const text = ev.results?.[0]?.[0]?.transcript?.trim();
-          if (text) {
-            onTranscript(text);
-            setStatusTip("Suara masuk!");
-            setTimeout(() => setStatusTip(""), 2000);
-          }
-        };
-        recognition.onerror = () => {
-          setRecording(false);
-          setStatusTip("Coba ucapkan lagi");
-        };
-        recognition.onend = () => {
-          setRecording(false);
-          speechRef.current = null;
-        };
-        speechRef.current = recognition;
-        recognition.start();
-        setRecording(true);
-        return;
-      } catch {
-        // Fallback to Groq Whisper below
-      }
-    }
-
-    // Mode 2: Groq Whisper Large v3 Turbo Server Fallback
+  async function startCloudAudioRecording() {
+    setError("");
+    setLiveHint("Merekam suara...");
     try {
       const stream = await navigator.mediaDevices.getUserMedia({ audio: true });
-      const mimeType = MediaRecorder.isTypeSupported("audio/webm") ? "audio/webm" : "audio/mp4";
-      const recorder = new MediaRecorder(stream, { mimeType });
+      const mimeType = MediaRecorder.isTypeSupported("audio/webm;codecs=opus")
+        ? "audio/webm;codecs=opus"
+        : MediaRecorder.isTypeSupported("audio/webm")
+        ? "audio/webm"
+        : "audio/mp4";
+
+      const recorder = new MediaRecorder(stream, mimeType ? { mimeType } : undefined);
       chunksRef.current = [];
 
       recorder.ondataavailable = (ev) => {
-        if (ev.data.size > 0) chunksRef.current.push(ev.data);
+        if (ev.data && ev.data.size > 0) chunksRef.current.push(ev.data);
       };
 
       recorder.onstop = async () => {
         stream.getTracks().forEach((t) => t.stop());
-        const blob = new Blob(chunksRef.current, { type: mimeType });
-        if (blob.size < 500) {
-          setStatusTip("Suara terlalu singkat");
-          return;
-        }
-        setProcessing(true);
+        setStatus("processing");
+        setLiveHint("AI menerjemahkan suara...");
         try {
-          const form = new FormData();
-          form.append("audio", blob, mimeType.includes("mp4") ? "voice.mp4" : "voice.webm");
-          const res = await fetch("/api/ai-voice", { method: "POST", body: form });
+          const blob = new Blob(chunksRef.current, { type: mimeType || "audio/webm" });
+          const ext = (mimeType || "").includes("mp4") ? "m4a" : "webm";
+          const fd = new FormData();
+          fd.append("audio", blob, `perintah.${ext}`);
+
+          const res = await fetch("/api/ai-voice", { method: "POST", body: fd });
           const data = await res.json();
-          if (res.ok && data.transcript) {
-            onTranscript(data.transcript);
-            setStatusTip("Suara masuk!");
-            setTimeout(() => setStatusTip(""), 2000);
+          if (!res.ok) {
+            setError(data.error || "Gagal memproses suara.");
+          } else if (data.text) {
+            deliverText(data.text);
           } else {
-            setStatusTip(data.error || "Gagal membaca suara");
+            setError("Suara tidak tertangkap. Coba bicara lebih jelas.");
           }
         } catch {
-          setStatusTip("Gagal kirim audio");
+          setError("Koneksi terganggu saat mengirim suara.");
         } finally {
-          setProcessing(false);
+          setStatus("idle");
+          setLiveHint("");
         }
       };
 
-      recorderRef.current = recorder;
+      mediaRecorderRef.current = recorder;
       recorder.start();
-      setRecording(true);
+      setStatus("listening");
     } catch {
-      setStatusTip("Izinkan mikrofon di browser");
+      setStatus("idle");
+      setLiveHint("");
+      setError("Izin mikrofon ditolak browser. Aktifkan izin mic di pengaturan browser HP.");
     }
   }
 
+  function handleToggle() {
+    setError("");
+
+    if (status === "listening") {
+      if (recognitionRef.current) {
+        try {
+          recognitionRef.current.stop();
+        } catch {
+          // ignore
+        }
+        recognitionRef.current = null;
+      }
+      if (mediaRecorderRef.current && mediaRecorderRef.current.state !== "inactive") {
+        mediaRecorderRef.current.stop();
+      }
+      return;
+    }
+
+    if (status === "processing") return;
+
+    // Cek Web Speech API (instan di Chrome Android & Desktop)
+    const win = window as unknown as {
+      SpeechRecognition?: new () => SpeechRecInstance;
+      webkitSpeechRecognition?: new () => SpeechRecInstance;
+    };
+    const SpeechRec = win.SpeechRecognition || win.webkitSpeechRecognition;
+
+    if (SpeechRec) {
+      try {
+        const rec = new SpeechRec();
+        rec.lang = "id-ID";
+        rec.interimResults = true;
+        rec.continuous = false;
+        rec.maxAlternatives = 1;
+        finalTranscriptRef.current = "";
+
+        rec.onresult = (event) => {
+          let combined = "";
+          for (let i = 0; i < event.results.length; i++) {
+            const item = event.results[i]?.[0]?.transcript;
+            if (item) combined += item + " ";
+          }
+          const trimmed = combined.trim();
+          if (trimmed) {
+            finalTranscriptRef.current = trimmed;
+            setLiveHint(trimmed);
+            onTranscript(trimmed);
+          }
+        };
+
+        rec.onerror = (ev) => {
+          recognitionRef.current = null;
+          setStatus("idle");
+          setLiveHint("");
+          // Fallback otomatis ke Gemini Cloud Audio jika Web Speech gagal (misal iOS/WebView/network)
+          if (ev?.error !== "aborted") {
+            startCloudAudioRecording();
+          }
+        };
+
+        rec.onend = () => {
+          recognitionRef.current = null;
+          setStatus("idle");
+          setLiveHint("");
+          if (finalTranscriptRef.current) {
+            const text = finalTranscriptRef.current;
+            finalTranscriptRef.current = "";
+            if (onAutoSubmit) {
+              onAutoSubmit(text);
+            }
+          }
+        };
+
+        recognitionRef.current = rec;
+        rec.start();
+        setStatus("listening");
+        setLiveHint("Mendengarkan...");
+        return;
+      } catch {
+        // Fallback ke Cloud Audio
+      }
+    }
+
+    startCloudAudioRecording();
+  }
+
   return (
-    <div className="inline-flex items-center gap-2">
+    <div className={`inline-flex flex-col items-start gap-1 ${className}`}>
       <button
         type="button"
-        onClick={toggleRecording}
-        disabled={processing}
-        title="Rekam perintah suara (Voice AI id-ID + Groq Whisper)"
-        className={`inline-flex items-center justify-center gap-1.5 rounded-xl font-extrabold transition ${
+        onClick={handleToggle}
+        disabled={status === "processing"}
+        title="Tekan untuk bicara perintah dalam bahasa Indonesia"
+        className={`inline-flex items-center justify-center gap-1.5 rounded-xl font-semibold transition-all cursor-pointer ${
           compact ? "px-3 py-2 text-xs" : "px-3.5 py-2.5 text-xs"
         } ${
-          recording
-            ? "animate-pulse bg-rose-600 text-white shadow-sm"
-            : "border border-slate-200 bg-slate-50 text-slate-800 hover:border-emerald-500 hover:bg-emerald-50 hover:text-emerald-700"
-        } disabled:opacity-60`}
+          status === "listening"
+            ? "bg-rose-600 text-white shadow-sm ring-4 ring-rose-500/20 animate-pulse"
+            : status === "processing"
+            ? "bg-[#ECEAE4] text-[#5C5B57] cursor-wait"
+            : "bg-[#1B4332] hover:bg-[#143326] text-white shadow-sm"
+        }`}
       >
-        {processing ? (
-          <Loader2 className="h-3.5 w-3.5 animate-spin" />
-        ) : recording ? (
-          <Square className="h-3.5 w-3.5 fill-current" />
+        {status === "processing" ? (
+          <Loader2 className="w-3.5 h-3.5 animate-spin" />
+        ) : status === "listening" ? (
+          <Square className="w-3.5 h-3.5 fill-current" />
         ) : (
-          <Mic className="h-3.5 w-3.5 text-emerald-600" />
+          <Mic className="w-3.5 h-3.5" />
         )}
-        <span>{processing ? "Memproses..." : recording ? "Stop" : label}</span>
+        <span>
+          {status === "processing"
+            ? "Memproses..."
+            : status === "listening"
+            ? "Stop"
+            : label}
+        </span>
       </button>
-      {statusTip && <span className="text-[11px] font-semibold text-emerald-700">{statusTip}</span>}
+      {liveHint && (
+        <span className="text-[11px] text-[#1B4332] font-medium max-w-[220px] truncate">
+          “{liveHint}”
+        </span>
+      )}
+      {error && <span className="text-[11px] text-rose-600 max-w-[240px] leading-snug">{error}</span>}
     </div>
   );
 }
