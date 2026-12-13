@@ -1,3 +1,5 @@
+export const maxDuration = 60;
+
 import { NextResponse } from "next/server";
 import { getAuthUser } from "@/lib/auth";
 import { query } from "@/lib/db";
@@ -9,8 +11,8 @@ export async function POST(req: Request) {
     if (!auth) return NextResponse.json({ error: "Belum masuk" }, { status: 401 });
 
     const body = await req.json();
-    let buyerMessage = String(body.buyerMessage || "").trim();
-    const screenshotDataUrl = String(body.screenshotDataUrl || "");
+    let buyerMessage = String(body.buyerMessage || body.chatText || "").trim();
+    const screenshotDataUrl = String(body.screenshotDataUrl || body.imageBase64 || "");
 
     const [storeRes, prodRes] = await Promise.all([
       query<{ name: string; category: string }>("SELECT name, category FROM stores WHERE id = $1", [auth.storeId]),
@@ -49,7 +51,8 @@ export async function POST(req: Request) {
     const sysPrompt = `Kamu adalah Master Sales Closing WhatsApp untuk UMKM Indonesia bernama SADEWO.
 Berdasarkan data stok ASLI toko dan pesan calon pembeli, buat 3 opsi balasan siap kirim agar pembeli langsung jadi beli (closing) dan tidak kabur.
 WAJIB balas JSON valid dengan key:
-- detected_intent: analisis singkat niat/keberatan pembeli (contoh: "Pembeli ragu soal harga & ingin tahu stok")
+- diagnosis: parsed.detected_intent || "Analisis chat pembeli",
+        detected_intent: analisis singkat niat/keberatan pembeli (contoh: "Pembeli ragu soal harga & ingin tahu stok")
 - replies: array tepat 3 objek [{ "style": "Ramah & Cepat" | "Persuasif + Upsell Paket" | "Solusi Hemat / Alternatif", "text": "isi balasan WA siap kirim yang natural seperti manusia" }]`;
 
     const usrPrompt = `Toko: ${store.name} (${store.category})

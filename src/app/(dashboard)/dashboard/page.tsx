@@ -52,6 +52,7 @@ export default function DashboardPage() {
     shareText: string;
   } | null>(null);
   const [copied, setCopied] = useState(false);
+  const [copiedStoreLink, setCopiedStoreLink] = useState(false);
 
   function fetchLive(initial = false) {
     fetch("/api/dashboard")
@@ -133,16 +134,72 @@ export default function DashboardPage() {
               {data?.store?.name || "Toko UMKM"}
             </h1>
           </div>
-          <Link
-            href={`/toko/${storeSlug}`}
-            target="_blank"
-            className="shrink-0 inline-flex items-center gap-1.5 rounded-lg bg-white/95 hover:bg-white px-3.5 py-2 text-xs font-semibold text-[#141413] transition"
-          >
-            Etalase
-            <ArrowUpRight className="h-3.5 w-3.5" />
-          </Link>
+          <div className="flex items-center gap-1.5 shrink-0">
+            <button
+              type="button"
+              onClick={() => {
+                const url = `${window.location.origin}/toko/${storeSlug}`;
+                navigator.clipboard.writeText(url);
+                setCopiedStoreLink(true);
+                setTimeout(() => setCopiedStoreLink(false), 1800);
+              }}
+              title="Salin link Etalase untuk dibagikan ke WhatsApp"
+              className="inline-flex items-center gap-1 rounded-lg bg-white/15 hover:bg-white/25 backdrop-blur-sm border border-white/25 px-2.5 py-2 text-xs font-semibold text-white transition cursor-pointer"
+            >
+              {copiedStoreLink ? <Check className="h-3.5 w-3.5 text-emerald-300" /> : <Copy className="h-3.5 w-3.5" />}
+              <span className="hidden sm:inline">{copiedStoreLink ? "Disalin" : "Salin Link"}</span>
+            </button>
+            <Link
+              href={`/toko/${storeSlug}`}
+              target="_blank"
+              className="inline-flex items-center gap-1.5 rounded-lg bg-white/95 hover:bg-white px-3.5 py-2 text-xs font-semibold text-[#141413] transition"
+            >
+              Etalase
+              <ArrowUpRight className="h-3.5 w-3.5" />
+            </Link>
+          </div>
         </div>
       </div>
+
+
+      {/* Panduan Mulai Cepat untuk Pemilik UMKM Baru */}
+      {((data?.kpi?.txCount30d ?? 0) === 0 || (data?.kpi?.customerCount ?? 0) === 0) && (
+        <div className="rounded-2xl bg-white border border-[#E6E3DC] p-4 sm:p-5 space-y-3">
+          <div className="flex items-center justify-between gap-2">
+            <div>
+              <p className="text-[10px] font-bold uppercase tracking-wider text-[#1B4332]">Mulai dalam 3 Menit</p>
+              <h2 className="text-sm font-bold text-[#141413]">Langkah Cepat Siapkan Toko Kamu</h2>
+            </div>
+            <span className="text-[11px] font-semibold px-2.5 py-1 rounded-full bg-[#E9F5EE] text-[#1B4332]">
+              Siap Jualan
+            </span>
+          </div>
+          <div className="grid sm:grid-cols-3 gap-2.5 text-xs">
+            <button
+              type="button"
+              onClick={() => setShowReceiptModal(true)}
+              className="text-left p-3 rounded-xl bg-[#F7F6F2] hover:bg-[#E9F5EE] border border-[#E6E3DC] transition cursor-pointer"
+            >
+              <p className="font-bold text-[#141413]">1. Foto Nota Belanja</p>
+              <p className="text-[11px] text-[#5C5B57] mt-0.5">Isi stok barang otomatis tanpa ketik manual.</p>
+            </button>
+            <Link
+              href="/studio-iklan"
+              className="block p-3 rounded-xl bg-[#F7F6F2] hover:bg-[#E9F5EE] border border-[#E6E3DC] transition"
+            >
+              <p className="font-bold text-[#141413]">2. Buat Poster Promo</p>
+              <p className="text-[11px] text-[#5C5B57] mt-0.5">Buat poster iklan 0% typo untuk Status WA &amp; IG.</p>
+            </Link>
+            <Link
+              href="/whatsapp"
+              className="block p-3 rounded-xl bg-[#F7F6F2] hover:bg-[#E9F5EE] border border-[#E6E3DC] transition"
+            >
+              <p className="font-bold text-[#141413]">3. Sapa Pelanggan WA</p>
+              <p className="text-[11px] text-[#5C5B57] mt-0.5">Bagikan link Etalase &amp; promo ke kontak pelanggan.</p>
+            </Link>
+          </div>
+        </div>
+      )}
 
       {/* Tactile 4-Icon Quick Action Dock */}
       <div className="grid grid-cols-4 gap-2.5 sm:gap-3">

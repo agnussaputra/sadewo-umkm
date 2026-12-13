@@ -2,12 +2,18 @@ import { NextResponse } from "next/server";
 import { getActiveStore, getSession } from "@/lib/auth";
 import { query } from "@/lib/db";
 import { billingSchema } from "@/lib/validators";
+import { COMMERCIAL_PLANS } from "@/lib/billing-plans";
 
-const PLANS = {
-  token_25k: { amount: 25000, tokens: 25, plan: null as null | "pro" | "b2b", label: "Top-Up Token Eceran (+25 Konten AI)" },
-  pro_149k: { amount: 149000, tokens: 300, plan: "pro" as const, label: "Langganan SaaS Pro Bulanan" },
-  b2b_499k: { amount: 499000, tokens: 1000, plan: "b2b" as const, label: "Lisensi B2B & Multi-Cabang" },
-};
+export const maxDuration = 60;
+
+function canUseDemoUpgrade(email?: string | null): boolean {
+  if (process.env.ALLOW_DEMO_UPGRADE === "true") return true;
+  if (!email) return false;
+  const admins = (process.env.ADMIN_EMAIL || "bastukagnus@gmail.com")
+    .split(",")
+    .map((e) => e.trim().toLowerCase());
+  return admins.includes(email.trim().toLowerCase());
+}
 
 export async function GET() {
   const session = await getSession();
@@ -21,12 +27,24 @@ export async function GET() {
     ),
   ]);
 
-  return NextResponse.json({ store, history: historyRes.rows });
+  return NextResponse.json({
+    store,
+    history: historyRes.rows,
+    canDemoUpgrade: canUseDemoUpgrade(session.email),
+  });
 }
 
+// POST: Aktivasi instan khusus Mode Demo Presentasi atau Owner Admin (bukan untuk pembeli biasa!)
 export async function POST(req: Request) {
   const session = await getSession();
   if (!session) return NextResponse.json({ error: "Unauthorized" }, { status: 401 });
+
+  if (!canUseDemoUpgrade(session.email)) {
+    return NextResponse.json(
+      { error: "Aktivasi instan hanya tersedia untuk Owner/Demo. Silakan gunakan tombol Bayar & Aktifkan Sekarang." },
+      { status: 403 }
+    );
+  }
 
   try {
     const body = await req.json();
@@ -35,7 +53,7 @@ export async function POST(req: Request) {
       return NextResponse.json({ error: "Paket tidak valid" }, { status: 400 });
     }
 
-    const planInfo = PLANS[parsed.data.plan_code];
+    const planInfo = COMMERCIAL_PLANS[parsed.data.plan_code];
 
     await query(
       `INSERT INTO subscriptions (store_id, plan_code, amount_idr, tokens_added, payment_status, valid_until)

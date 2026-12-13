@@ -1,3 +1,5 @@
+export const maxDuration = 60;
+
 import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
 import { callGroqChatWithMeta } from "@/lib/groq";

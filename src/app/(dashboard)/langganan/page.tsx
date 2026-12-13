@@ -123,6 +123,7 @@ export default function LanggananPage() {
   const [notice, setNotice] = useState("");
   const [copiedKey, setCopiedKey] = useState("");
   const [showOwnerGuide, setShowOwnerGuide] = useState(false);
+  const [canDemoUpgrade, setCanDemoUpgrade] = useState(false);
 
   async function loadBilling() {
     const [bRes, gRes] = await Promise.all([
@@ -130,6 +131,7 @@ export default function LanggananPage() {
       fetch("/api/billing/checkout").then((r) => r.json()).catch(() => null),
     ]);
     if (bRes.history) setHistory(bRes.history);
+    if (typeof bRes.canDemoUpgrade === "boolean") setCanDemoUpgrade(bRes.canDemoUpgrade);
     if (bRes.store && user) setSessionData(user, bRes.store);
     if (gRes && gRes.gatewayMode) setGateway(gRes);
   }
@@ -409,23 +411,42 @@ export default function LanggananPage() {
                   Bayar &amp; Aktifkan Sekarang
                 </button>
 
-                <button
-                  type="button"
-                  onClick={() => handleDemoActivate(p.code)}
-                  disabled={isBusy || isDemoBusy}
-                  className={`w-full py-2 px-3 rounded-xl text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
-                    p.highlight
-                      ? "bg-white/10 hover:bg-white/15 text-white/85"
-                      : "bg-[#F7F6F2] hover:bg-[#ECEAE4] text-[#5C5B57]"
-                  }`}
-                >
-                  {isDemoBusy ? "Mengaktifkan..." : "Simulasi Aktifkan Instan (Demo Presentasi)"}
-                </button>
+                {canDemoUpgrade && (
+                  <button
+                    type="button"
+                    onClick={() => handleDemoActivate(p.code)}
+                    disabled={isBusy || isDemoBusy}
+                    className={`w-full py-2 px-3 rounded-xl text-[11px] font-semibold transition-colors cursor-pointer disabled:opacity-50 ${
+                      p.highlight
+                        ? "bg-white/10 hover:bg-white/15 text-white/85"
+                        : "bg-[#F7F6F2] hover:bg-[#ECEAE4] text-[#5C5B57]"
+                    }`}
+                  >
+                    {isDemoBusy ? "Mengaktifkan..." : "Simulasi Aktifkan Instan (Mode Owner/Demo)"}
+                  </button>
+                )}
               </div>
             </div>
           );
         })}
       </div>
+
+      {canDemoUpgrade && (
+        <div className="bg-[#1B4332] text-white rounded-2xl p-4 flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+          <div>
+            <p className="text-xs font-bold">Panel Owner SADEWO Aktif</p>
+            <p className="text-[11px] text-white/80">
+              Kelola seluruh toko UMKM yang mendaftar dan konfirmasi transfer langganan 1-klik di Panel Owner.
+            </p>
+          </div>
+          <a
+            href="/admin"
+            className="inline-flex items-center justify-center gap-1.5 px-4 py-2.5 rounded-xl bg-[#E9C46A] hover:bg-[#DFB553] text-[#141413] text-xs font-bold shrink-0"
+          >
+            Buka Panel Owner (/admin)
+          </a>
+        </div>
+      )}
 
       {/* Status Payment Gateway Komersial + Panduan Owner Jual ke UMKM */}
       <div className="bg-white rounded-2xl border border-[#E6E3DC] p-5 space-y-3">

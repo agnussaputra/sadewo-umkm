@@ -117,6 +117,7 @@ async function tryCloudflareFlux2Edit(
   const models = [
     { id: "@cf/black-forest-labs/flux-2-klein-4b", label: "Cloudflare FLUX.2 AI Photo Editor + Tipografi Anti-Typo" },
     { id: "@cf/black-forest-labs/flux-2-klein-9b", label: "Cloudflare FLUX.2 9B Photo Editor + Tipografi Anti-Typo" },
+    { id: "@cf/black-forest-labs/flux-2-dev", label: "Cloudflare FLUX.2 Dev Studio Editor + Tipografi Anti-Typo" },
   ];
 
   for (const m of models) {
@@ -232,7 +233,7 @@ export async function generateFullPosterAI(
   // 1A. JIKA USER UPLOAD FOTO PRODUK ASLI + CLOUDFLARE AKTIF:
   // Edit foto produk asli tersebut dengan Cloudflare FLUX.2 (ubah latar & pencahayaan jadi studio komersial, pertahankan bentuk/kemasan produk asli dari image 0!)
   if (opts.referenceImageBase64 && opts.referenceMimeType && cfAccount && cfToken) {
-    const editPrompt = `Take the exact product from image 0, keep its exact shape, packaging, label, and identity completely faithful, and transform the background and lighting into an ultra-appetizing commercial studio advertising photoshoot. ${cleanPrompt}`;
+    const editPrompt = `Commercial still life product photography. Place only the main product item from image 0 neatly on a clean wooden tabletop in a warm, softly lit studio cafe background. Remove any hands, people, and messy clutter from the background. Keep the product container and colors faithful, professional softbox lighting, shallow depth of field, no people, no text, no letters, no watermark.`;
     const cfEdit = await tryCloudflareFlux2Edit(
       cfAccount,
       cfToken,

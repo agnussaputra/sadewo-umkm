@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import SadewoLogo from "@/components/SadewoLogo";
 import { useRouter } from "next/navigation";
 import { Sparkles, Loader2 } from "lucide-react";
 
@@ -55,13 +56,10 @@ export default function LoginPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4 py-10">
-      <div className="w-full max-w-md rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm sm:p-8">
-        <Link href="/" className="inline-flex items-center gap-2.5 text-sm font-extrabold text-slate-900">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white">
-            S
-          </span>
-          SADEWO AI
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] px-4 py-10">
+      <div className="w-full max-w-md rounded-3xl border border-[#E6E3DC] bg-white p-7 shadow-sm sm:p-8">
+        <Link href="/" className="inline-flex items-center">
+          <SadewoLogo size="md" />
         </Link>
 
         <h1 className="mt-5 text-2xl font-extrabold text-slate-900">Masuk ke Dasbor Toko</h1>
@@ -71,7 +69,7 @@ export default function LoginPage() {
           type="button"
           onClick={handleDemoLogin}
           disabled={demoLoading}
-          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-emerald-600 px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-emerald-700 disabled:opacity-60"
+          className="mt-5 flex w-full items-center justify-center gap-2 rounded-xl bg-[#1B4332] px-4 py-3 text-sm font-bold text-white shadow-xs transition hover:bg-[#143326] disabled:opacity-60"
         >
           {demoLoading ? <Loader2 className="h-4 w-4 animate-spin" /> : <Sparkles className="h-4 w-4" />}
           Coba Akun Demo Instan

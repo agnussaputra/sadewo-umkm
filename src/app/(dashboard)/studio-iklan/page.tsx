@@ -180,42 +180,49 @@ async function composeZeroTypoPosterPng(bgUrl: string, meta: PosterOverlayMeta):
         return lines.slice(0, maxLines);
       };
 
-      // Main Headline (bottom area)
-      ctx.font = "900 72px sans-serif";
-      const headLines = wrapLines(meta.headline || meta.productName, w - 168, 2);
-      const baseBotY = h - 320;
-      ctx.fillStyle = "#FFFFFF";
-      headLines.forEach((line, idx) => {
-        ctx.fillText(line, 84, baseBotY + idx * 84);
-      });
+      // Bottom-Up Layout (Dijamin 0% tumpang tindih antara Judul, Catatan, Harga, dan CTA WA!)
+      let bottomY = h - 74;
 
-      // Subtext / Promo Note
-      let cursorY = baseBotY + headLines.length * 84 + 8;
-      if (meta.promoNote) {
-        ctx.font = "500 32px sans-serif";
-        ctx.fillStyle = "rgba(255,255,255,0.88)";
-        ctx.fillText(meta.promoNote.slice(0, 52), 84, cursorY);
-        cursorY += 54;
-      }
-
-      // Price Tag Pill + CTA
-      if (meta.priceLabel) {
-        ctx.font = "900 46px sans-serif";
-        const pw = Math.min(480, ctx.measureText(meta.priceLabel).width + 64);
-        ctx.fillStyle = accent;
-        ctx.beginPath();
-        ctx.roundRect(84, cursorY, pw, 82, 20);
-        ctx.fill();
-        ctx.fillStyle = "#141413";
-        ctx.fillText(meta.priceLabel, 116, cursorY + 56);
-      }
-
-      // Bottom CTA Strip
+      // 1. Bottom CTA Strip (paling bawah)
       if (meta.ctaText) {
         ctx.font = "700 28px sans-serif";
         ctx.fillStyle = "rgba(255,255,255,0.92)";
-        ctx.fillText(meta.ctaText.slice(0, 46), 84, h - 78);
+        ctx.fillText(meta.ctaText.slice(0, 46), 84, bottomY);
+        bottomY -= 50;
       }
+
+      // 2. Price Tag Pill (selalu tepat di atas CTA dengan jarak rapi)
+      if (meta.priceLabel) {
+        const pillH = 80;
+        const pillY = bottomY - pillH;
+        ctx.font = "900 44px sans-serif";
+        const pw = Math.min(480, ctx.measureText(meta.priceLabel).width + 64);
+        ctx.fillStyle = accent;
+        ctx.beginPath();
+        ctx.roundRect(84, pillY, pw, pillH, 20);
+        ctx.fill();
+        ctx.fillStyle = "#141413";
+        ctx.fillText(meta.priceLabel, 116, pillY + 54);
+        bottomY = pillY - 30;
+      }
+
+      // 3. Subtext / Promo Note (di atas harga)
+      if (meta.promoNote) {
+        ctx.font = "500 30px sans-serif";
+        ctx.fillStyle = "rgba(255,255,255,0.88)";
+        ctx.fillText(meta.promoNote.slice(0, 52), 84, bottomY);
+        bottomY -= 54;
+      }
+
+      // 4. Main Headline (1-2 baris, selalu rapi di atas subtext)
+      ctx.font = "900 68px sans-serif";
+      const headLines = wrapLines(meta.headline || meta.productName, w - 168, 2);
+      const lineStep = 78;
+      const firstLineY = bottomY - (headLines.length - 1) * lineStep;
+      ctx.fillStyle = "#FFFFFF";
+      headLines.forEach((line, idx) => {
+        ctx.fillText(line, 84, firstLineY + idx * lineStep);
+      });
 
       resolve(canvas.toDataURL("image/png"));
     };

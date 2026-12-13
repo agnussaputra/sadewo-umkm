@@ -2,6 +2,7 @@
 
 import { useState } from "react";
 import Link from "next/link";
+import SadewoLogo from "@/components/SadewoLogo";
 import { useRouter } from "next/navigation";
 import { Loader2, MailCheck } from "lucide-react";
 
@@ -75,13 +76,10 @@ export default function RegisterPage() {
   }
 
   return (
-    <div className="flex min-h-screen items-center justify-center bg-[#F8FAFC] px-4 py-10">
-      <div className="w-full max-w-lg rounded-3xl border border-slate-200/80 bg-white p-7 shadow-sm sm:p-8">
-        <Link href="/" className="inline-flex items-center gap-2.5 text-sm font-extrabold text-slate-900">
-          <span className="flex h-9 w-9 items-center justify-center rounded-xl bg-gradient-to-br from-emerald-600 to-teal-700 text-white">
-            S
-          </span>
-          SADEWO AI
+    <div className="flex min-h-screen items-center justify-center bg-[#F7F6F2] px-4 py-10">
+      <div className="w-full max-w-lg rounded-3xl border border-[#E6E3DC] bg-white p-7 shadow-sm sm:p-8">
+        <Link href="/" className="inline-flex items-center">
+          <SadewoLogo size="md" />
         </Link>
 
         <h1 className="mt-5 text-2xl font-extrabold text-slate-900">Buka Akun UMKM Gratis</h1>
@@ -166,7 +164,7 @@ export default function RegisterPage() {
                 type="button"
                 onClick={handleSendOtp}
                 disabled={sendingOtp}
-                className="inline-flex items-center gap-1.5 rounded-xl bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white hover:bg-emerald-700 disabled:opacity-60"
+                className="inline-flex items-center gap-1.5 rounded-xl bg-[#1B4332] px-3.5 py-2 text-xs font-bold text-white hover:bg-[#143326] disabled:opacity-60"
               >
                 {sendingOtp ? <Loader2 className="h-3.5 w-3.5 animate-spin" /> : <MailCheck className="h-3.5 w-3.5" />}
                 Kirim OTP
