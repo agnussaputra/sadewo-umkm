@@ -16,7 +16,7 @@ export const loginSchema = z.object({
 });
 
 export const productSchema = z.object({
-  sku: z.string().min(2, "SKU wajib diisi"),
+  sku: z.string().optional().default(""),
   name: z.string().min(2, "Nama produk wajib diisi"),
   category: z.string().default("Umum"),
   cost_price: z.coerce.number().min(0),
@@ -24,6 +24,7 @@ export const productSchema = z.object({
   stock_qty: z.coerce.number().int().min(0),
   min_stock_alert: z.coerce.number().int().min(0).default(5),
   unit: z.string().default("pcs"),
+  image_url: z.string().optional().nullable(),
 });
 
 export const transactionSchema = z.object({

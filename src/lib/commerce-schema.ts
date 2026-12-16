@@ -3,20 +3,24 @@ import { query } from "./db";
 let schemaEnsured = false;
 
 /**
- * Idempotent auto-migration for SADEWO v23.0 Commercial 3-Role features:
- * - Order status, fulfillment (pickup/delivery), address, notes, promo code on sales_transactions
+ * Idempotent auto-migration for SADEWO v23.0 - v24.0 Commercial features:
+ * - Order status, fulfillment (pickup/delivery), address, notes, promo code, cash/change on sales_transactions
+ * - Product image_url on products
  * - store_vouchers table for UMKM promo codes
  * - system_announcements table for Founder global broadcast to all UMKM
  */
 export async function ensureCommerceSchema(): Promise<void> {
   if (schemaEnsured) return;
   try {
+    await query(`ALTER TABLE products ADD COLUMN IF NOT EXISTS image_url TEXT`);
     await query(`ALTER TABLE sales_transactions ADD COLUMN IF NOT EXISTS order_status TEXT DEFAULT 'MENUNGGU'`);
     await query(`ALTER TABLE sales_transactions ADD COLUMN IF NOT EXISTS fulfillment_type TEXT DEFAULT 'pickup'`);
     await query(`ALTER TABLE sales_transactions ADD COLUMN IF NOT EXISTS delivery_address TEXT`);
     await query(`ALTER TABLE sales_transactions ADD COLUMN IF NOT EXISTS order_notes TEXT`);
     await query(`ALTER TABLE sales_transactions ADD COLUMN IF NOT EXISTS promo_code TEXT`);
     await query(`ALTER TABLE sales_transactions ADD COLUMN IF NOT EXISTS discount_amount NUMERIC DEFAULT 0`);
+    await query(`ALTER TABLE sales_transactions ADD COLUMN IF NOT EXISTS cash_received NUMERIC DEFAULT 0`);
+    await query(`ALTER TABLE sales_transactions ADD COLUMN IF NOT EXISTS change_amount NUMERIC DEFAULT 0`);
 
     await query(`
       CREATE TABLE IF NOT EXISTS store_vouchers (

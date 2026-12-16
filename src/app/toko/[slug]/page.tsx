@@ -45,6 +45,7 @@ interface PublicProduct {
   sell_price: number;
   stock_qty: number;
   unit: string;
+  image_url?: string | null;
 }
 
 export default function PublicStorefrontPage() {
@@ -404,7 +405,7 @@ export default function PublicStorefrontPage() {
           {filteredProducts.map((p, idx) => {
             const qty = cart[p.id] || 0;
             const isRec = recommendedIds.includes(p.id);
-            const imgUrl = getProductVisual(p.name, store.category, idx);
+            const imgUrl = p.image_url || getProductVisual(p.name, store.category, idx);
             return (
               <div
                 key={p.id}

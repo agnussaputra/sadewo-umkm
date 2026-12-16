@@ -28,6 +28,7 @@ import {
   Tag,
   Megaphone,
   ClipboardList,
+  Calculator,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
 import { getUmkmTheme, getProductVisual } from "@/lib/umkm-themes";
@@ -474,23 +475,17 @@ export default function DashboardPage() {
             </span>
           </Link>
 
-          <button
-            type="button"
-            onClick={handleRadarPromo}
-            disabled={radarLoading}
-            className="flex flex-col items-center gap-1.5 active:scale-90 transition-transform cursor-pointer disabled:opacity-60"
+          <Link
+            href="/kasir"
+            className="flex flex-col items-center gap-1.5 active:scale-90 transition-transform"
           >
             <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-50 text-sky-600">
-              {radarLoading ? (
-                <Loader2 className="h-5 w-5 animate-spin" />
-              ) : (
-                <Sparkles className="h-5 w-5" strokeWidth={2.1} />
-              )}
+              <Calculator className="h-5 w-5" strokeWidth={2.1} />
             </div>
             <span className="text-[10.5px] font-semibold text-[#111827] text-center leading-tight">
-              Ide Promo
+              Kasir POS
             </span>
-          </button>
+          </Link>
 
           <Link
             href="/ai-center"

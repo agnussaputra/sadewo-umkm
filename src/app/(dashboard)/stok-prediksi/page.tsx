@@ -17,10 +17,13 @@ import {
   Minus,
   X,
   RotateCcw,
+  ImagePlus,
 } from "lucide-react";
 import { formatRupiah } from "@/lib/format";
+import { compressProductImage } from "@/lib/image-upload";
 import VoiceMicButton from "@/components/VoiceMicButton";
 import QuickReceiptScanner from "@/components/QuickReceiptScanner";
+import SmartCsvProductImporter from "@/components/SmartCsvProductImporter";
 
 interface ProductRow {
   id: string;
@@ -31,6 +34,7 @@ interface ProductRow {
   sell_price: string;
   stock_qty: number;
   unit: string;
+  image_url?: string | null;
 }
 
 interface ForecastRow {
@@ -95,6 +99,7 @@ export default function StokPrediksiPage() {
     sell_price: string;
     stock_qty: string;
     unit: string;
+    image_url: string;
   } | null>(null);
   const [confirmDeleteId, setConfirmDeleteId] = useState<string | null>(null);
 
@@ -121,6 +126,7 @@ export default function StokPrediksiPage() {
     stock_qty: "20",
     min_stock_alert: "5",
     unit: "pcs",
+    image_url: "",
   });
 
   const [tx, setTx] = useState({
@@ -198,6 +204,34 @@ export default function StokPrediksiPage() {
     }
   }
 
+  async function handleQuickProductImage(productId: string, file: File) {
+    setBusy(true);
+    setError("");
+    setMsg("");
+    try {
+      const compressed = await compressProductImage(file);
+      const res = await fetch("/api/inventory", {
+        method: "PATCH",
+        headers: { "Content-Type": "application/json" },
+        body: JSON.stringify({
+          action: "update_image",
+          product_id: productId,
+          image_url: compressed,
+        }),
+      });
+      const data = await res.json();
+      if (!res.ok) setError(data.error || "Gagal menyimpan foto produk");
+      else {
+        setMsg(data.message || "Foto produk berhasil diperbarui!");
+        await loadData();
+      }
+    } catch (err) {
+      setError(err instanceof Error ? err.message : "Gagal memproses foto produk");
+    } finally {
+      setBusy(false);
+    }
+  }
+
   async function handleSaveEditProduct(e: React.FormEvent) {
     e.preventDefault();
     if (!editingProd) return;
@@ -217,6 +251,7 @@ export default function StokPrediksiPage() {
           sell_price: Number(editingProd.sell_price) || 0,
           stock_qty: Number(editingProd.stock_qty) || 0,
           unit: editingProd.unit || "pcs",
+          image_url: editingProd.image_url || null,
         }),
       });
       const data = await res.json();
@@ -361,7 +396,7 @@ export default function StokPrediksiPage() {
     if (!res.ok) setError(data.error || "Gagal menambah produk");
     else {
       setMsg("Produk baru berhasil ditambahkan!");
-      setNewProd({ ...newProd, sku: "", name: "" });
+      setNewProd({ ...newProd, sku: "", name: "", image_url: "" });
       loadData();
     }
   }
@@ -476,6 +511,9 @@ export default function StokPrediksiPage() {
           <a href="#sec-voice" className="shrink-0 rounded-full bg-white/18 hover:bg-white/25 border border-white/25 px-3.5 py-1.5 text-[11px] font-bold text-white active:scale-95 transition">
             Catat Suara AI
           </a>
+          <a href="#sec-csv-produk" className="shrink-0 rounded-full bg-white/18 hover:bg-white/25 border border-white/25 px-3.5 py-1.5 text-[11px] font-bold text-white active:scale-95 transition">
+            Import CSV Produk
+          </a>
           <a href="#sec-stok" className="shrink-0 rounded-full bg-[#B8F135] px-3.5 py-1.5 text-[11px] font-extrabold text-[#052E16] active:scale-95 transition">
             Daftar Stok ({products.length})
           </a>
@@ -484,6 +522,10 @@ export default function StokPrediksiPage() {
 
       <div id="sec-scan" className="scroll-mt-20">
         <QuickReceiptScanner onSaved={() => loadData()} />
+      </div>
+
+      <div id="sec-csv-produk" className="scroll-mt-20">
+        <SmartCsvProductImporter onImported={() => loadData()} />
       </div>
 
       {msg && <div className="rounded-2xl bg-emerald-50 px-4 py-3 text-xs font-bold text-emerald-700">{msg}</div>}
@@ -726,8 +768,37 @@ export default function StokPrediksiPage() {
                     key={p.id}
                     className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-3.5 flex flex-col justify-between gap-3"
                   >
-                    <div className="flex items-start justify-between gap-2">
-                      <div className="min-w-0">
+                    <div className="flex items-start justify-between gap-2.5">
+                      <label
+                        title="Tap untuk upload/ganti foto produk"
+                        className="relative h-14 w-14 shrink-0 overflow-hidden rounded-xl border border-[#E5E7EB] bg-white flex items-center justify-center cursor-pointer group"
+                      >
+                        {p.image_url ? (
+                          <>
+                            {/* eslint-disable-next-line @next/next/no-img-element */}
+                            <img src={p.image_url} alt={p.name} className="h-full w-full object-cover" />
+                            <span className="absolute inset-0 bg-black/40 opacity-0 group-hover:opacity-100 flex items-center justify-center transition">
+                              <Camera className="h-4 w-4 text-white" />
+                            </span>
+                          </>
+                        ) : (
+                          <div className="flex flex-col items-center justify-center text-[#9CA3AF] group-hover:text-[#00B14F] transition">
+                            <ImagePlus className="h-5 w-5" />
+                            <span className="text-[8.5px] font-bold mt-0.5">Foto</span>
+                          </div>
+                        )}
+                        <input
+                          type="file"
+                          accept="image/*"
+                          className="hidden"
+                          onChange={(e) => {
+                            const f = e.target.files?.[0];
+                            if (f) handleQuickProductImage(p.id, f);
+                            e.target.value = "";
+                          }}
+                        />
+                      </label>
+                      <div className="min-w-0 flex-1">
                         <div className="flex items-center gap-1.5 flex-wrap">
                           <span className="text-[10px] font-mono font-bold px-1.5 py-0.5 rounded bg-white border border-[#E5E7EB] text-[#4B5563]">
                             {p.sku}
@@ -798,6 +869,7 @@ export default function StokPrediksiPage() {
                               sell_price: String(Number(p.sell_price)),
                               stock_qty: String(p.stock_qty),
                               unit: p.unit,
+                              image_url: p.image_url || "",
                             })
                           }
                           className="inline-flex h-8 items-center gap-1 rounded-lg bg-white border border-[#E5E7EB] px-2.5 text-[11px] font-semibold text-[#111827] hover:bg-[#F1F5F9] cursor-pointer"
@@ -859,6 +931,59 @@ export default function StokPrediksiPage() {
               >
                 <X className="h-4 w-4" />
               </button>
+            </div>
+
+            <div className="rounded-2xl border border-[#E5E7EB] bg-[#F8FAFC] p-3 space-y-2">
+              <label className="block text-[11px] font-bold text-[#4B5563]">Foto Produk (Tampil di Etalase &amp; Kasir)</label>
+              <div className="flex items-center gap-3">
+                <div className="h-16 w-16 shrink-0 overflow-hidden rounded-xl border border-[#E5E7EB] bg-white flex items-center justify-center">
+                  {editingProd.image_url ? (
+                    /* eslint-disable-next-line @next/next/no-img-element */
+                    <img src={editingProd.image_url} alt={editingProd.name} className="h-full w-full object-cover" />
+                  ) : (
+                    <ImagePlus className="h-6 w-6 text-[#9CA3AF]" />
+                  )}
+                </div>
+                <div className="flex-1 space-y-1.5">
+                  <div className="flex flex-wrap gap-1.5">
+                    <label className="inline-flex items-center gap-1 rounded-lg bg-[#00B14F] hover:bg-[#009944] px-2.5 py-1.5 text-[11px] font-bold text-white cursor-pointer">
+                      <Camera className="h-3.5 w-3.5" /> Pilih Foto HP
+                      <input
+                        type="file"
+                        accept="image/*"
+                        className="hidden"
+                        onChange={async (e) => {
+                          const f = e.target.files?.[0];
+                          if (!f) return;
+                          try {
+                            const compressed = await compressProductImage(f);
+                            setEditingProd({ ...editingProd, image_url: compressed });
+                          } catch (err) {
+                            setError(err instanceof Error ? err.message : "Gagal membaca gambar");
+                          }
+                          e.target.value = "";
+                        }}
+                      />
+                    </label>
+                    {editingProd.image_url && (
+                      <button
+                        type="button"
+                        onClick={() => setEditingProd({ ...editingProd, image_url: "" })}
+                        className="inline-flex items-center gap-1 rounded-lg bg-rose-50 border border-rose-200 px-2 py-1.5 text-[11px] font-bold text-rose-700 cursor-pointer"
+                      >
+                        Hapus
+                      </button>
+                    )}
+                  </div>
+                  <input
+                    type="text"
+                    value={editingProd.image_url.startsWith("data:") ? "" : editingProd.image_url}
+                    onChange={(e) => setEditingProd({ ...editingProd, image_url: e.target.value })}
+                    placeholder="Atau tempel link gambar (https://...)"
+                    className="w-full rounded-lg border border-[#E5E7EB] bg-white px-2.5 py-1.5 text-[11px] outline-none focus:border-[#00B14F]"
+                  />
+                </div>
+              </div>
             </div>
 
             <div>
@@ -1078,10 +1203,50 @@ export default function StokPrediksiPage() {
               className="rounded-xl border border-slate-200 px-3 py-2 text-xs"
             />
           </div>
+          <div className="flex items-center gap-2.5 rounded-xl border border-slate-200 bg-slate-50 p-2">
+            <div className="h-11 w-11 shrink-0 overflow-hidden rounded-lg border border-slate-200 bg-white flex items-center justify-center">
+              {newProd.image_url ? (
+                /* eslint-disable-next-line @next/next/no-img-element */
+                <img src={newProd.image_url} alt="Preview" className="h-full w-full object-cover" />
+              ) : (
+                <ImagePlus className="h-4 w-4 text-slate-400" />
+              )}
+            </div>
+            <div className="flex-1 min-w-0 flex items-center gap-1.5">
+              <label className="inline-flex items-center gap-1 rounded-lg bg-emerald-600 hover:bg-emerald-700 px-2.5 py-1.5 text-[11px] font-bold text-white cursor-pointer">
+                <Camera className="h-3 w-3" /> {newProd.image_url ? "Ganti Foto" : "Foto Produk"}
+                <input
+                  type="file"
+                  accept="image/*"
+                  className="hidden"
+                  onChange={async (e) => {
+                    const f = e.target.files?.[0];
+                    if (!f) return;
+                    try {
+                      const compressed = await compressProductImage(f);
+                      setNewProd((prev) => ({ ...prev, image_url: compressed }));
+                    } catch (err) {
+                      setError(err instanceof Error ? err.message : "Gagal membaca foto");
+                    }
+                    e.target.value = "";
+                  }}
+                />
+              </label>
+              {newProd.image_url && (
+                <button
+                  type="button"
+                  onClick={() => setNewProd((prev) => ({ ...prev, image_url: "" }))}
+                  className="text-[11px] font-semibold text-rose-600 hover:underline cursor-pointer"
+                >
+                  Hapus
+                </button>
+              )}
+            </div>
+          </div>
           <button
             type="submit"
             disabled={busy}
-            className="w-full rounded-xl bg-slate-900 py-2 text-xs font-extrabold text-white hover:bg-emerald-700"
+            className="w-full rounded-xl bg-slate-900 py-2 text-xs font-extrabold text-white hover:bg-emerald-700 cursor-pointer"
           >
             Simpan Produk
           </button>

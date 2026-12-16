@@ -1,10 +1,12 @@
 import { NextResponse } from "next/server";
 import { query } from "@/lib/db";
+import { ensureCommerceSchema } from "@/lib/commerce-schema";
 
 export async function GET(
   _req: Request,
   context: { params: Promise<{ slug: string }> }
 ) {
+  await ensureCommerceSchema();
   try {
     const { slug } = await context.params;
     const storeRes = await query<{
@@ -35,8 +37,9 @@ export async function GET(
       sell_price: string;
       stock_qty: number;
       unit: string;
+      image_url: string | null;
     }>(
-      `SELECT id, sku, name, category, sell_price, stock_qty, unit
+      `SELECT id, sku, name, category, sell_price, stock_qty, unit, image_url
        FROM products
        WHERE store_id = $1 AND is_active = true
        ORDER BY stock_qty DESC, name ASC`,

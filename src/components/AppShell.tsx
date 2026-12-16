@@ -17,6 +17,7 @@ import {
   ShoppingBag,
   User,
   ClipboardList,
+  Calculator,
 } from "lucide-react";
 import { useSadewoStore } from "@/store/useSadewoStore";
 import SadewoCopilot from "@/components/SadewoCopilot";
@@ -25,6 +26,7 @@ import SadewoLogo from "@/components/SadewoLogo";
 
 const DESKTOP_NAV = [
   { href: "/dashboard", label: "Beranda", icon: Home },
+  { href: "/kasir", label: "Mode Kasir POS", icon: Calculator },
   { href: "/pesanan", label: "Pesanan & Laporan", icon: ClipboardList },
   { href: "/stok-prediksi", label: "Scan Nota & Stok", icon: ScanLine },
   { href: "/studio-iklan", label: "Studio Poster", icon: ImageIcon },
@@ -167,14 +169,21 @@ export default function AppShell({ children }: { children: React.ReactNode }) {
                 Owner
               </Link>
             )}
+            <Link
+              href="/kasir"
+              className="inline-flex items-center gap-1 rounded-lg bg-[#00B14F] px-2.5 py-1.5 text-[11px] font-bold text-white shadow-xs"
+            >
+              <Calculator className="h-3.5 w-3.5" />
+              Kasir
+            </Link>
             {store?.slug && (
               <Link
                 href={`/toko/${store.slug}`}
                 target="_blank"
-                className="inline-flex items-center gap-1 rounded-lg bg-white hairline px-2.5 py-1.5 text-[11px] font-semibold text-[#111827]"
+                className="inline-flex items-center gap-1 rounded-lg bg-white hairline px-2 py-1.5 text-[11px] font-semibold text-[#111827]"
               >
                 <Store className="h-3.5 w-3.5 text-[#00B14F]" />
-                Etalase
+                <span className="hidden xs:inline">Etalase</span>
               </Link>
             )}
             <Link
